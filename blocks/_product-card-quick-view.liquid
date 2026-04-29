@@ -1,0 +1,44 @@
+{%- assign product = closest.product -%}
+{%- assign quick_view_label = block.settings.label | default: 'Quick view' -%}
+
+<div class="product-card__action product-card__action--quick-view product-card__hover-only">
+  <button
+    type="button"
+    class="product-card__action-button product-card__quick-view__button"
+    data-fp-quick-view
+    data-product-url="{{ product.url }}"
+    aria-label="{{ quick_view_label | escape }}: {{ product.title | escape }}"
+  >
+    <span class="product-card__action-icon product-card__action-icon--quick-view" aria-hidden="true"></span>
+    <span class="product-card__quick-view__spinner" aria-hidden="true"></span>
+    {%- if block.settings.show_label -%}
+      <span class="product-card__action-label">{{ quick_view_label | escape }}</span>
+    {%- endif -%}
+  </button>
+</div>
+
+{% schema %}
+{
+  "name": "Product Card Quick View",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button label",
+      "default": "Quick view"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_label",
+      "label": "Show label",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Card Quick View"
+    }
+  ]
+}
+{% endschema %}

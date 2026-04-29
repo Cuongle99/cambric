@@ -1,0 +1,491 @@
+{%- liquid
+  assign direction = block.settings.direction | default: 'column'
+  assign width_mode = block.settings.width_mode | default: 'fill'
+  assign height_mode = block.settings.height_mode | default: 'fit'
+  assign align = block.settings.align | default: 'left'
+  assign position = block.settings.position | default: 'center'
+  assign bg_type = block.settings.background_type | default: 'none'
+  assign custom_class = block.settings.custom_class | strip
+  assign content_max_width = block.settings.content_max_width | strip | default: '100%'
+  assign row_gap = block.settings.row_gap | default: 0
+  assign column_gap = block.settings.column_gap | default: 0
+
+  assign align_items = 'flex-start'
+  case align
+    when 'center'
+      assign align_items = 'center'
+    when 'right'
+      assign align_items = 'flex-end'
+  endcase
+
+  
+
+  assign justify_content = 'center'
+  case position
+    when 'top'
+      assign justify_content = 'flex-start'
+    when 'bottom'
+      assign justify_content = 'flex-end'
+    when 'space-between'
+      assign justify_content = 'space-between'
+  endcase
+-%}
+
+<div
+  class="block-group animate--slide-up{% if request.visual_preview_mode %} is-visible{% endif %} block-group--width-{{ width_mode }} block-group--height-{{ height_mode }}{% if bg_type == 'image' and block.settings.background_image != blank %} block-group--has-bg-image{% endif %}{% if bg_type == 'video' and block.settings.background_video != blank %} block-group--has-bg-video{% endif %}{% if custom_class != blank %} {{ custom_class }}{% endif %}"
+  style="
+    --block-group-direction: {{ direction }};
+    --block-group-align-items: {{ align_items }};
+    --block-group-justify-content: {{ justify_content }};
+    --block-group-text-alignment: {{ block.settings.text_align }};
+
+    --block-group-width-desktop: {{ block.settings.width_desktop | strip }};
+    --block-group-width-tablet: {{ block.settings.width_tablet | strip }};
+    --block-group-width-mobile: {{ block.settings.width_mobile | strip }};
+
+    --block-group-padding-top: clamp({{ block.settings.padding_top_mobile }}px, calc({{ block.settings.padding_top_mobile }}px + ({{ block.settings.padding_top }} - {{ block.settings.padding_top_mobile }}) * ((100vw - 768px) / 672)), {{ block.settings.padding_top }}px);
+    --block-group-padding-bottom: clamp({{ block.settings.padding_bottom_mobile }}px, calc({{ block.settings.padding_bottom_mobile }}px + ({{ block.settings.padding_bottom }} - {{ block.settings.padding_bottom_mobile }}) * ((100vw - 768px) / 672)), {{ block.settings.padding_bottom }}px);
+    --block-group-padding-left-desktop: {{ block.settings.padding_left }}px;
+    --block-group-padding-left-mobile: {{ block.settings.padding_left_mobile }}px;
+    --block-group-padding-right-desktop: {{ block.settings.padding_right }}px;
+    --block-group-padding-right-mobile: {{ block.settings.padding_right_mobile }}px;
+    --block-group-row-gap: {{ row_gap }}px;
+    --block-group-column-gap: {{ column_gap }}px;
+
+    {%- if bg_type == 'color' -%}
+      --block-group-bg-color: {{ block.settings.background_color }};
+    {%- else -%}
+      --block-group-bg-color: transparent;
+    {%- endif -%}
+    --block-group-border-width: {{ block.settings.border_width }}px;
+    --block-group-border-color: {{ block.settings.border_color }};
+    --block-group-radius: {{ block.settings.border_radius }}px;
+  "
+  {{ block.shopify_attributes }}
+>
+  {%- if bg_type == 'image' and block.settings.background_image != blank -%}
+    <div class="block-group__bg block-group__bg--image" aria-hidden="true">
+      {{
+        block.settings.background_image
+        | image_url: width: 2400
+        | image_tag:
+          loading: 'lazy',
+          widths: '320, 550, 750, 900, 1100, 1500, 2000, 2400',
+          sizes: '100vw',
+          class: 'block-group__bg-media',
+          alt: ''
+      }}
+    </div>
+  {%- endif -%}
+
+  {%- if bg_type == 'video' and block.settings.background_video != blank -%}
+    <div class="block-group__bg block-group__bg--video" aria-hidden="true">
+      {{
+        block.settings.background_video
+        | video_tag:
+          autoplay: true,
+          loop: true,
+          muted: true,
+          controls: false,
+          class: 'block-group__bg-media'
+      }}
+    </div>
+  {%- endif -%}
+
+  <div class="block-group__inner" style="--block-group-content-max-width: {{ content_max_width }};">
+    {%- content_for 'blocks' -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .block-group {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    border: var(--block-group-border-width, 0px) solid var(--block-group-border-color, transparent);
+    border-radius: var(--block-group-radius, 0px);
+    /* overflow: hidden; */
+    background: transparent;
+  }
+
+  .block-group--width-fill {
+    width: 100%;
+    max-width: 100%;
+    flex: 1;
+  }
+
+  .block-group--width-fit {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .block-group--width-fit .block-group__inner {
+    width: auto;
+  }
+
+  .block-group--width-custom {
+    width: var(--block-group-width-desktop, 100%);
+    max-width: 100%;
+  }
+
+  .block-group--height-fit {
+    height: auto;
+  }
+
+  .block-group--height-fill {
+    align-self: stretch;
+  }
+
+  .block-group__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .block-group__bg-media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .block-group__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: var(--block-group-direction, column);
+    align-items: var(--block-group-align-items, flex-start);
+    justify-content: var(--block-group-justify-content, center);
+    text-align: var(--block-group-text-alignment, left);
+    width: 100%;
+    max-width: var(--block-group-content-max-width, 100%);
+    min-height: 100%;
+    row-gap: var(--block-group-row-gap, 0px);
+    column-gap: var(--block-group-column-gap, 0px);
+    padding-top: var(--block-group-padding-top, 0px);
+    padding-bottom: var(--block-group-padding-bottom, 0px);
+    padding-left: var(--block-group-padding-left-desktop, 0px);
+    padding-right: var(--block-group-padding-right-desktop, 0px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .block-group:not(.block-group--has-bg-image):not(.block-group--has-bg-video) {
+    background: var(--block-group-bg-color, transparent);
+  }
+
+  @media (max-width: 1024px) {
+    .block-group--width-custom {
+      width: var(--block-group-width-tablet, var(--block-group-width-desktop, 100%));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .block-group--width-custom {
+      width: var(--block-group-width-mobile, var(--block-group-width-tablet, var(--block-group-width-desktop, 100%)));
+    }
+
+    .block-group__inner {
+      padding-left: var(--block-group-padding-left-mobile, var(--block-group-padding-left-desktop, 0px));
+      padding-right: var(--block-group-padding-right-mobile, var(--block-group-padding-right-desktop, 0px));
+    }
+  
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Group",
+  "tag": null,
+  "blocks": [
+    { "type": "@theme" }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Width mode",
+      "default": "fill",
+      "options": [
+        { "value": "fit", "label": "Fit" },
+        { "value": "fill", "label": "Fill" },
+        { "value": "custom", "label": "Custom" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "width_desktop",
+      "label": "Width - desktop",
+      "default": "100%",
+      "visible_if": "{{ block.settings.width_mode == 'custom' }}",
+      "info": "Use any valid CSS width value like 100%, 480px, 30rem, 50vw"
+    },
+    {
+      "type": "text",
+      "id": "width_tablet",
+      "label": "Width - tablet",
+      "default": "100%",
+      "visible_if": "{{ block.settings.width_mode == 'custom' }}",
+      "info": "Use any valid CSS width value like 100%, 480px, 30rem, 50vw"
+    },
+    {
+      "type": "text",
+      "id": "width_mobile",
+      "label": "Width - mobile",
+      "default": "100%",
+      "visible_if": "{{ block.settings.width_mode == 'custom' }}",
+      "info": "Use any valid CSS width value like 100%, 480px, 30rem, 50vw"
+    },
+    {
+      "type": "text",
+      "id": "content_max_width",
+      "label": "Content max width",
+      "default": "100%",
+      "info": "Use any valid CSS width value like 100%, 1200px, 70rem. Leave empty to use 100%"
+    },
+    {
+      "type": "select",
+      "id": "height_mode",
+      "label": "Height mode",
+      "default": "fit",
+      "options": [
+        { "value": "fit", "label": "Fit" },
+        { "value": "fill", "label": "Fill" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "default": "column",
+      "options": [
+        { "value": "column", "label": "Vertical" },
+        { "value": "row", "label": "Horizontal" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Align",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text Align",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position",
+      "default": "center",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" },
+        { "value": "space-between", "label": "Space between" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "label": "Row gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top - desktop",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top - mobile",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom - desktop",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom - mobile",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left",
+      "label": "Left - desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "Left - mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right",
+      "label": "Right - desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "Right - mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "select",
+      "id": "background_type",
+      "label": "Background",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "color", "label": "Color" },
+        { "value": "image", "label": "Image" },
+        { "value": "video", "label": "Video" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#f3f4f6",
+      "visible_if": "{{ block.settings.background_type == 'color' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image",
+      "visible_if": "{{ block.settings.background_type == 'image' }}"
+    },
+    {
+      "type": "video",
+      "id": "background_video",
+      "label": "Background video",
+      "visible_if": "{{ block.settings.background_type == 'video' }}"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "alpha": true,
+      "default": "#d1d5db"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Radius",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Advanced"
+    },
+    {
+      "type": "text",
+      "id": "custom_class",
+      "label": "Custom class"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Group",
+      "category": "Layout"
+    }
+  ]
+}
+{% endschema %}

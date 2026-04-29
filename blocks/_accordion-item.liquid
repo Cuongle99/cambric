@@ -1,0 +1,33 @@
+<div class="block-accordion__item" {{ block.shopify_attributes }} data-accordion-item>
+  <button
+    class="block-accordion__trigger"
+    type="button"
+    aria-expanded="false"
+    aria-controls="accordion-{{ block.id }}"
+    data-accordion-trigger
+  >
+    <span class="block-accordion__icon">
+      <span class="block-accordion__icon--open" aria-hidden="true" data-icon-open></span>
+      <span class="block-accordion__icon--close" aria-hidden="true" data-icon-close hidden></span>
+    </span>
+    
+    <span class="block-accordion__title">{{ block.settings.title }}</span>
+    
+  </button>
+
+  <div class="block-accordion__panel" id="accordion-{{ block.id }}" hidden data-accordion-panel>
+    <div class="block-accordion__content rte">{{ block.settings.content }}</div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Accordion item",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Accordion item" },
+    { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Add your accordion content here.</p>" }
+  ],
+  "presets": [{ "name": "Accordion item" }]
+}
+{% endschema %}

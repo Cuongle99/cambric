@@ -1,0 +1,259 @@
+{%- liquid
+  assign words_list = block.settings.keywords | default: ''
+  assign words_gap = block.settings.gap | default: 8
+  assign keyword_font_family = block.settings.keyword_font_family
+  assign keyword_font_size = block.settings.keyword_font_size | default: 16
+  assign keyword_font_weight = block.settings.keyword_font_weight | default: '500'
+  assign keyword_text_transform = block.settings.keyword_text_transform | default: 'none'
+  assign keyword_color = block.settings.keyword_color | default: '#111111'
+  assign keyword_background = block.settings.keyword_background | default: 'transparent'
+  assign keyword_border_color = block.settings.keyword_border_color | default: 'transparent'
+  assign keyword_border_width = block.settings.keyword_border_width | default: 0
+  assign keyword_border_radius = block.settings.keyword_border_radius | default: 0
+  assign keyword_padding_vertical = block.settings.keyword_padding_vertical | default: 0
+  assign keyword_padding_horizontal = block.settings.keyword_padding_horizontal | default: 0
+  assign keyword_align = block.settings.keyword_align | default: 'left'
+  assign keywords = words_list | strip | newline_to_br | split: '<br />'
+-%}
+
+{%- if words_list != blank -%}
+  <div
+    class="words-list-block words-list-block--align-{{ keyword_align }}{% if block.settings.uppercase %} words-list-block--uppercase{% endif %}{% if block.settings.wrap %} words-list-block--wrap{% endif %}"
+    style="
+      --words-list-gap: {{ words_gap }}px;
+      --words-list-keyword-font-family: {{ keyword_font_family }};
+      --words-list-keyword-font-size: {{ keyword_font_size }}px;
+      --words-list-keyword-font-weight: {{ keyword_font_weight }};
+      --words-list-keyword-line-height: {{ block.settings.line_height }}%;
+      --words-list-keyword-text-transform: {{ keyword_text_transform }};
+      --words-list-keyword-color: {{ keyword_color }};
+      --words-list-keyword-background: {{ keyword_background }};
+      --words-list-keyword-border-color: {{ keyword_border_color }};
+      --words-list-keyword-border-width: {{ keyword_border_width }}px;
+      --words-list-keyword-border-radius: {{ keyword_border_radius }}px;
+      --words-list-keyword-padding-vertical: {{ keyword_padding_vertical }}px;
+      --words-list-keyword-padding-horizontal: {{ keyword_padding_horizontal }}px;
+    "
+    {{ block.shopify_attributes }}
+  >
+    {%- for keyword in keywords -%}
+      {%- assign keyword_item = keyword | strip -%}
+      {%- if keyword_item != blank -%}
+        <span class="words-list-block__keyword">{{ keyword_item }}</span>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{%- stylesheet -%}
+  .words-list-block {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--words-list-gap, 8px);
+  }
+
+  .words-list-block--align-left {
+    justify-content: flex-start;
+  }
+
+  .words-list-block--align-center {
+    justify-content: center;
+  }
+
+  .words-list-block--align-right {
+    justify-content: flex-end;
+  }
+
+  .words-list-block--wrap {
+    white-space: normal;
+  }
+
+  .words-list-block__keyword {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--words-list-keyword-padding-vertical, 0px) var(--words-list-keyword-padding-horizontal, 0px);
+    font-family: var(--words-list-keyword-font-family);
+    font-size: var(--words-list-keyword-font-size, 16px);
+    font-weight: var(--words-list-keyword-font-weight, 500);
+    text-transform: var(--words-list-keyword-text-transform, none);
+    color: var(--words-list-keyword-color, #111111);
+    background: var(--words-list-keyword-background, transparent);
+    border: var(--words-list-keyword-border-width, 0px) solid var(--words-list-keyword-border-color, transparent);
+    border-radius: var(--words-list-keyword-border-radius, 0px);
+    line-height: var(--words-list-keyword-line-height);
+    word-break: break-word;
+  }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Words list",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "textarea",
+      "id": "keywords",
+      "label": "Keywords",
+      "info": "Enter one keyword per line."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "keyword_align",
+      "label": "Alignment",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "wrap",
+      "label": "Allow wrap",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Keyword style"
+    },
+    {
+      "type": "select",
+      "id": "keyword_font_family",
+      "label": "Font family",
+      "default": "var(--font-primary--family)",
+      "options": [
+        { "value": "var(--font-primary--family)", "label": "Body font" },
+        { "value": "var(--font-heading--family)", "label": "Heading font" },
+        { "value": "var(--font-custom--family)", "label": "Base font" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "keyword_font_size",
+      "label": "Font size",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "keyword_font_weight",
+      "label": "Font weight",
+      "default": "500",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi bold" },
+        { "value": "700", "label": "Bold" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "line_height",
+      "label": "Line height",
+      "min": 80,
+      "max": 220,
+      "step": 2,
+      "unit": "%",
+      "default": 160
+    },
+    {
+      "type": "select",
+      "id": "keyword_text_transform",
+      "label": "Text transform",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "keyword_color",
+      "label": "Text color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "keyword_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "keyword_border_color",
+      "label": "Border color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "keyword_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "keyword_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "keyword_padding_vertical",
+      "label": "Padding vertical",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "keyword_padding_horizontal",
+      "label": "Padding horizontal",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Words list"
+    }
+  ]
+}
+{% endschema %}

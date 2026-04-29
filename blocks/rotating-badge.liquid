@@ -1,0 +1,420 @@
+{%- liquid
+  assign badge_text = block.settings.text | default: 'Successful transformations .'
+  assign badge_speed = block.settings.speed | default: 14
+  assign badge_size_mobile = block.settings.size_mobile | default: 130
+  assign badge_size_desktop = block.settings.size_desktop | default: 180
+  assign badge_center_size_mobile = block.settings.center_size_mobile | default: 54
+  assign badge_center_size_desktop = block.settings.center_size_desktop | default: 72
+  assign badge_ring_width_mobile = block.settings.ring_width_mobile | default: 12
+  assign badge_ring_width_desktop = block.settings.ring_width_desktop | default: 16
+  assign badge_text_color = block.settings.text_color | default: '#ffffff'
+  assign badge_text_weight = block.settings.text_weight | default: 800
+  assign badge_text_size_mobile = block.settings.text_size_mobile | default: 13
+  assign badge_text_size_desktop = block.settings.text_size_desktop | default: 14
+  assign badge_text_letter_spacing_mobile = block.settings.text_letter_spacing_mobile | default: 0
+  assign badge_text_letter_spacing_desktop = block.settings.text_letter_spacing_desktop | default: 0
+  assign badge_text_transform = block.settings.text_transform | default: 'none'
+  assign badge_text_length = badge_text | strip | size
+  if badge_text_length < 1
+    assign badge_text_length = 1
+  endif
+  assign badge_text_font_family = 'inherit'
+  case block.settings.text_font_family
+    when 'body'
+      assign badge_text_font_family = 'var(--font-primary--family, inherit)'
+    when 'heading'
+      assign badge_text_font_family = 'var(--font-heading--family, var(--font-primary--family, inherit))'
+    when 'custom'
+      assign badge_text_font_family = 'var(--font-custom--family, var(--font-primary--family, inherit))'
+  endcase
+  assign badge_center_bg = block.settings.center_bg | default: '#2ef0c0'
+  assign badge_center_color = block.settings.center_color | default: '#111111'
+  assign badge_ring_bg = block.settings.ring_bg | default: '#0f0f0f'
+ 
+  assign badge_center_icon = block.settings.center_icon
+  assign badge_icon_width_mobile = block.settings.icon_width_mobile | default: 56
+  assign badge_icon_width_desktop = block.settings.icon_width_desktop | default: 56
+  assign badge_link_url = block.settings.link_url
+-%}
+
+{%- if badge_text != blank -%}
+  <div
+    class="rotating-badge{% if request.visual_preview_mode %} is-visible{% endif %}{% if block.settings.custom_class != blank %} {{ block.settings.custom_class }}{% endif %}"
+    style="
+      --rotating-badge-size-mobile: {{ badge_size_mobile }}px;
+      --rotating-badge-size-desktop: {{ badge_size_desktop }}px;
+      --rotating-badge-center-size-mobile: {{ badge_center_size_mobile }}px;
+      --rotating-badge-center-size-desktop: {{ badge_center_size_desktop }}px;
+      --rotating-badge-ring-width-mobile: {{ badge_ring_width_mobile }}px;
+      --rotating-badge-ring-width-desktop: {{ badge_ring_width_desktop }}px;
+      --rotating-badge-text-color: {{ badge_text_color }};
+      --rotating-badge-text-weight: {{ badge_text_weight }};
+      --rotating-badge-text-font-family: {{ badge_text_font_family }};
+      --rotating-badge-text-transform: {{ badge_text_transform }};
+      --rotating-badge-text-size-mobile: {{ badge_text_size_mobile }}px;
+      --rotating-badge-text-size-desktop: {{ badge_text_size_desktop }}px;
+      --rotating-badge-text-letter-spacing-mobile: {{ badge_text_letter_spacing_mobile }}%;
+      --rotating-badge-text-letter-spacing-desktop: {{ badge_text_letter_spacing_desktop }}%;
+      --rotating-badge-text-letter-spacing-mobile: {{ badge_text_letter_spacing_mobile }}%;
+      --rotating-badge-center-bg: {{ badge_center_bg }};
+      --rotating-badge-center-color: {{ badge_center_color }};
+      --rotating-badge-ring-bg: {{ badge_ring_bg }};
+      --rotating-badge-speed: {{ badge_speed }}s;
+      --rotating-badge-icon-width-mobile: {{ badge_icon_width_mobile }}px;
+      --rotating-badge-icon-width-desktop: {{ badge_icon_width_desktop }}px;
+    "
+    {{ block.shopify_attributes }}
+  >
+    <div class="rotating-badge__wrap">
+      <svg class="rotating-badge__svg" viewBox="0 0 250.5 250.5" xmlns="http://www.w3.org/2000/svg" width="250.5" height="250.5" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="rotating-badge-path-{{ block.id }}" d="M25,125.25a100.25,100.25 0 1,1 200.5,0a100.25,100.25 0 1,1 -200.5,0" pathLength="1000" />
+        </defs>
+
+        <path d="M25,125.25a100.25,100.25 0 1,1 200.5,0a100.25,100.25 0 1,1 -200.5,0" fill="var(--rotating-badge-ring-bg)" />
+
+        <text class="rotating-badge__text">
+          <textPath id="rotating-badge-textpath-{{ block.id }}" href="#rotating-badge-path-{{ block.id }}" startOffset="50%" text-anchor="middle">
+            <a href="{{ badge_link_url | default: '#' }}" rel="noreferrer" target="_blank">{{ badge_text | strip }}</a>
+          </textPath>
+        </text>
+      </svg>
+
+      <div class="rotating-badge__center" aria-hidden="true">
+        {%- if badge_center_icon != blank -%}
+          <span class="rotating-badge__icon">{{ badge_center_icon }}</span>
+        {%- else -%}
+          <span class="rotating-badge__icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 2.5l2.1 4.25 4.7.68-3.4 3.31.8 4.67L12 13.07 7.8 15.41l.8-4.67-3.4-3.31 4.7-.68L12 2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M12 10.9a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z" fill="currentColor"/>
+              <path d="M12 13.6c-2.65 0-4.8 2.02-4.8 4.5V19h9.6v-.9c0-2.48-2.15-4.5-4.8-4.5Z" fill="currentColor"/>
+            </svg>
+          </span>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .rotating-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rotating-badge__wrap {
+    position: relative;
+    width: var(--rotating-badge-size-mobile);
+    height: var(--rotating-badge-size-mobile);
+    display: grid;
+    place-items: center;
+  }
+
+  .rotating-badge__svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    animation: rotating-badge-spin var(--rotating-badge-speed) linear infinite;
+    transform-origin: 50% 50%;
+  }
+
+  .rotating-badge__text {
+    fill: var(--rotating-badge-text-color);
+    font-family: var(--rotating-badge-text-font-family, inherit);
+    font-size: var(--rotating-badge-text-size-mobile);
+    font-weight: var(--rotating-badge-text-weight, 800);
+    letter-spacing: var(--rotating-badge-text-letter-spacing-mobile, 0);
+    text-transform: var(--rotating-badge-text-transform, none);
+  }
+
+  .rotating-badge__text a {
+    fill: var(--rotating-badge-text-color);
+    text-decoration: none;
+  }
+
+  .rotating-badge__text textPath {
+    dominant-baseline: middle;
+  }
+
+  .rotating-badge__center {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: var(--rotating-badge-center-size-mobile);
+    height: var(--rotating-badge-center-size-mobile);
+    border-radius: 50%;
+    background: var(--rotating-badge-center-bg);
+    display: grid;
+    place-items: center;
+    color: var(--rotating-badge-center-color);
+    box-shadow: 0 0 0 var(--rotating-badge-ring-width-mobile) var(--rotating-badge-ring-bg);
+    z-index: 1;
+  }
+
+  .rotating-badge__icon {
+    width: var(--rotating-badge-icon-width-mobile, 56%);
+    height: var(--rotating-badge-icon-width-mobile, 56%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rotating-badge__icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    .rotating-badge__wrap {
+      width: var(--rotating-badge-size-desktop);
+      height: var(--rotating-badge-size-desktop);
+    }
+
+    .rotating-badge__center {
+      width: var(--rotating-badge-center-size-desktop);
+      height: var(--rotating-badge-center-size-desktop);
+      box-shadow: 0 0 0 var(--rotating-badge-ring-width-desktop) var(--rotating-badge-ring-bg);
+    }
+
+    .rotating-badge__text {
+      font-size: var(--rotating-badge-text-size-desktop);
+      letter-spacing: var(--rotating-badge-text-letter-spacing-desktop, 0);
+    }
+
+    .rotating-badge__icon {
+      width: var(--rotating-badge-icon-width-desktop, 56%);
+      height: var(--rotating-badge-icon-width-desktop, 56%);
+    }
+  }
+
+  @keyframes rotating-badge-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Rotating badge",
+  "tag": null,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Circular text",
+      "default": "SUCCESSFUL TRANSFORMATIONS"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Text link URL"
+    },
+    {
+      "type": "text",
+      "id": "custom_class",
+      "label": "Class"
+    },
+    { "type": "header", "content": "Layout" },
+   
+    {
+      "type": "number",
+      "id": "size_desktop",
+      "label": "Badge size - desktop (px)",
+      "default": 180
+    },
+    {
+      "type": "number",
+      "id": "size_mobile",
+      "label": "Badge size - mobile (px)",
+      "default": 130
+    },
+    {
+      "type": "range",
+      "id": "center_size_desktop",
+      "label": "Center size - desktop",
+      "min": 24,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "center_size_mobile",
+      "label": "Center size - mobile",
+      "min": 20,
+      "max": 140,
+      "step": 2,
+      "unit": "px",
+      "default": 54
+    },
+    {
+      "type": "range",
+      "id": "ring_width_desktop",
+      "label": "Ring thickness - desktop",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "ring_width_mobile",
+      "label": "Ring thickness - mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Rotation speed",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "unit": "s",
+      "default": 14
+    },
+    { "type": "header", "content": "Text style" },
+    {
+      "type": "select",
+      "id": "text_font_family",
+      "label": "Text font family",
+      "default": "heading",
+      "options": [
+        { "value": "body", "label": "Body font" },
+        { "value": "heading", "label": "Heading font" },
+        { "value": "custom", "label": "Custom font" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text transform",
+      "default": "uppercase",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "text_weight",
+      "label": "Text weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 800
+    },
+    {
+      "type": "range",
+      "id": "text_size_desktop",
+      "label": "Text size - desktop",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "label": "Text size - mobile",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "text_letter_spacing_desktop",
+      "label": "Letter spacing - desktop",
+      "min": -50,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_letter_spacing_mobile",
+      "label": "Letter spacing - mobile",
+      "min": -50,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    },
+    { "type": "header", "content": "Colors" },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Circular text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "center_bg",
+      "label": "Center background",
+      "default": "#2ef0c0"
+    },
+    {
+      "type": "color",
+      "id": "center_color",
+      "label": "Center icon color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "ring_bg",
+      "label": "Ring background",
+      "default": "#0f0f0f"
+    },
+    { "type": "header", "content": "Center icon" },
+    {
+      "type": "html",
+      "id": "center_icon",
+      "label": "Center SVG",
+      "info": "Optional inline SVG. Leave blank to use default icon."
+    },
+    {
+      "type": "range",
+      "id": "icon_width_desktop",
+      "label": "Icon width - desktop",
+      "min": 20,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "icon_width_mobile",
+      "label": "Icon width - mobile",
+      "min": 20,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rotating badge",
+      "settings": {
+        "text": "SUCCESSFUL TRANSFORMATIONS"
+      }
+    }
+  ]
+}
+{% endschema %}

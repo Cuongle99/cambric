@@ -1,0 +1,524 @@
+{%- liquid
+  assign marquee_text_1 = block.settings.text_1
+  assign marquee_text_2 = block.settings.text_2
+  assign marquee_text_3 = block.settings.text_3
+  assign marquee_text_4 = block.settings.text_4
+  assign marquee_text_5 = block.settings.text_5
+  assign marquee_icon_svg = block.settings.icon_svg
+  assign marquee_repeat = block.settings.repeat | default: 6
+  assign marquee_direction = block.settings.direction
+  assign marquee_pause_on_hover = block.settings.pause_on_hover
+  assign marquee_speed = block.settings.speed | default: 24
+  assign marquee_gap_mobile = block.settings.gap_mobile | default: 24
+  assign marquee_gap_desktop = block.settings.gap_desktop | default: 40
+  assign marquee_icon_gap_mobile = block.settings.icon_gap_mobile | default: 8
+  assign marquee_icon_gap_desktop = block.settings.icon_gap_desktop | default: 10
+  assign marquee_icon_size_mobile = block.settings.icon_size_mobile | default: 16
+  assign marquee_icon_size_desktop = block.settings.icon_size_desktop | default: 18
+  assign marquee_height_mobile = block.settings.height_mobile | default: block.settings.height
+  assign marquee_font_family = 'var(--font-primary--family)'
+
+  case block.settings.font_family
+    when 'heading'
+      assign marquee_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign marquee_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+-%}
+
+<div
+  class="block-text-marquee{% if marquee_pause_on_hover %} block-text-marquee--pause-on-hover{% endif %}{% if request.visual_preview_mode %} is-visible{% endif %}{% if block.settings.custom_class != blank %} {{ block.settings.custom_class | escape }}{% endif %}"
+  style="
+    --text-marquee-color: {{ block.settings.color }};
+    --text-marquee-background: {{ block.settings.background }};
+    --text-marquee-height: {{ block.settings.height }}px;
+    --text-marquee-height-mobile: {{ marquee_height_mobile }}px;
+    --text-marquee-font-family: {{ marquee_font_family }};
+    --text-marquee-font-size: clamp({{ block.settings.font_size_mobile }}px, calc({{ block.settings.font_size_mobile }}px + ({{ block.settings.font_size_desktop }} - {{ block.settings.font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.font_size_desktop }}px);
+    --text-marquee-font-weight: {{ block.settings.font_weight }};
+    --text-marquee-line-height: {{ block.settings.line_height | divided_by: 100.0 }};
+    --text-marquee-transform: {{ block.settings.text_transform }};
+    --text-marquee-gap-mobile: {{ marquee_gap_mobile }}px;
+    --text-marquee-gap-desktop: {{ marquee_gap_desktop }}px;
+    --text-marquee-speed: {{ marquee_speed }}s;
+    --text-marquee-direction: {% if marquee_direction == 'right' %}reverse{% else %}normal{% endif %};
+    --text-marquee-icon-color: {{ block.settings.icon_color }};
+    --text-marquee-icon-size-mobile: {{ marquee_icon_size_mobile }}px;
+    --text-marquee-icon-size-desktop: {{ marquee_icon_size_desktop }}px;
+    --text-marquee-icon-gap-mobile: {{ marquee_icon_gap_mobile }}px;
+    --text-marquee-icon-gap-desktop: {{ marquee_icon_gap_desktop }}px;
+  "
+  {{ block.shopify_attributes }}
+>
+  {%- if marquee_text_1 != blank or marquee_text_2 != blank or marquee_text_3 != blank or marquee_text_4 != blank or marquee_text_5 != blank or marquee_icon_svg != blank -%}
+    <div class="block-text-marquee__viewport" aria-label="{{ block.settings.aria_label | default: marquee_text_1 | escape }}">
+      <div class="block-text-marquee__track">
+        {%- for i in (1..marquee_repeat) -%}
+          <span class="block-text-marquee__item">
+            {%- assign marquee_has_content = false -%}
+            {%- if marquee_text_1 != blank -%}
+              <span class="block-text-marquee__text">{{ marquee_text_1 }}</span>
+              {%- assign marquee_has_content = true -%}
+              {%- if marquee_has_content and marquee_icon_svg != blank -%}
+                <span class="block-text-marquee__icon" aria-hidden="true">{{ marquee_icon_svg }}</span>
+              {%- endif -%}
+            {%- endif -%}
+            {%- if marquee_text_2 != blank -%}
+              <span class="block-text-marquee__text">{{ marquee_text_2 }}</span>
+              {%- if marquee_has_content and marquee_icon_svg != blank -%}
+                <span class="block-text-marquee__icon" aria-hidden="true">{{ marquee_icon_svg }}</span>
+              {%- endif -%}
+              {%- assign marquee_has_content = true -%}
+            {%- endif -%}
+            {%- if marquee_text_3 != blank -%}
+              <span class="block-text-marquee__text">{{ marquee_text_3 }}</span>
+              {%- if marquee_has_content and marquee_icon_svg != blank -%}
+                <span class="block-text-marquee__icon" aria-hidden="true">{{ marquee_icon_svg }}</span>
+              {%- endif -%}
+              {%- assign marquee_has_content = true -%}
+            {%- endif -%}
+            {%- if marquee_text_4 != blank -%}
+              <span class="block-text-marquee__text">{{ marquee_text_4 }}</span>
+              {%- if marquee_has_content and marquee_icon_svg != blank -%}
+                <span class="block-text-marquee__icon" aria-hidden="true">{{ marquee_icon_svg }}</span>
+              {%- endif -%}
+              {%- assign marquee_has_content = true -%}
+            {%- endif -%}
+            {%- if marquee_text_5 != blank -%}
+              <span class="block-text-marquee__text">{{ marquee_text_5 }}</span>
+              {%- if marquee_has_content and marquee_icon_svg != blank -%}
+                <span class="block-text-marquee__icon" aria-hidden="true">{{ marquee_icon_svg }}</span>
+              {%- endif -%}
+            {%- endif -%}
+          </span>
+        {%- endfor -%}
+        {%- for i in (1..marquee_repeat) -%}
+          <span class="block-text-marquee__item" aria-hidden="true">
+            {%- assign marquee_has_content = false -%}
+            {%- if marquee_text_1 != blank -%}
+              <span class="block-text-marquee__text">{{ marquee_text_1 }}</span>
+              
+              {%- assign marquee_has_content = true -%}
+              {%- if marquee_has_content and marquee_icon_svg != blank -%}
+                <span class="block-text-marquee__icon" aria-hidden="true">{{ marquee_icon_svg }}</span>
+              {%- endif -%}
+            {%- endif -%}
+            {%- if marquee_text_2 != blank -%}
+              
+              <span class="block-text-marquee__text">{{ marquee_text_2 }}</span>
+              {%- if marquee_has_content and marquee_icon_svg != blank -%}
+                <span class="block-text-marquee__icon" aria-hidden="true">{{ marquee_icon_svg }}</span>
+              {%- endif -%}
+              {%- assign marquee_has_content = true -%}
+            {%- endif -%}
+            {%- if marquee_text_3 != blank -%}
+              
+              <span class="block-text-marquee__text">{{ marquee_text_3 }}</span>
+              {%- if marquee_has_content and marquee_icon_svg != blank -%}
+                <span class="block-text-marquee__icon" aria-hidden="true">{{ marquee_icon_svg }}</span>
+              {%- endif -%}
+              {%- assign marquee_has_content = true -%}
+            {%- endif -%}
+            {%- if marquee_text_4 != blank -%}
+              
+              <span class="block-text-marquee__text">{{ marquee_text_4 }}</span>
+              {%- if marquee_has_content and marquee_icon_svg != blank -%}
+                <span class="block-text-marquee__icon" aria-hidden="true">{{ marquee_icon_svg }}</span>
+              {%- endif -%}
+              {%- assign marquee_has_content = true -%}
+            {%- endif -%}
+            {%- if marquee_text_5 != blank -%}
+              
+              <span class="block-text-marquee__text">{{ marquee_text_5 }}</span>
+              {%- if marquee_has_content and marquee_icon_svg != blank -%}
+                <span class="block-text-marquee__icon" aria-hidden="true">{{ marquee_icon_svg }}</span>
+              {%- endif -%}
+            {%- endif -%}
+          </span>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .block-text-marquee {
+    display: block;
+    width: 100%;
+    
+    background: var(--text-marquee-background, transparent);
+    color: var(--text-marquee-color, var(--color-text));
+    font-family: var(--text-marquee-font-family, var(--font-primary--family));
+    font-size: var(--text-marquee-font-size, var(--type-body-size));
+    font-weight: var(--text-marquee-font-weight, var(--font-primary--weight));
+    line-height: var(--text-marquee-line-height, 1.2);
+    text-transform: var(--text-marquee-transform, none);
+    overflow: hidden;
+  }
+
+  .block-text-marquee__viewport {
+    overflow: hidden;
+    white-space: nowrap;
+    height: 100%;
+  }
+
+  .block-text-marquee__track {
+    display: inline-flex;
+    align-items: center;
+    width: max-content;
+    min-height: var(--text-marquee-height-mobile, var(--text-marquee-height, auto));
+    gap: var(--text-marquee-gap-mobile, 24px);
+    will-change: transform;
+    animation: text-marquee-scroll var(--text-marquee-speed, 24s) linear infinite;
+    animation-direction: var(--text-marquee-direction, normal);
+  }
+
+  .block-text-marquee--pause-on-hover:hover .block-text-marquee__track {
+    animation-play-state: paused;
+  }
+
+  .block-text-marquee__item {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--text-marquee-icon-gap-mobile, 8px);
+    color: inherit;
+    letter-spacing: inherit;
+    white-space: nowrap;
+  }
+
+  .block-text-marquee__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--text-marquee-icon-size-mobile, 16px);
+    height: var(--text-marquee-icon-size-mobile, 16px);
+    color: var(--text-marquee-icon-color, currentColor);
+    flex: 0 0 auto;
+  }
+
+  .block-text-marquee__icon :is(svg, img) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    
+
+    .block-text-marquee__track {
+      min-height: var(--text-marquee-height, auto);
+      gap: var(--text-marquee-gap-desktop, 40px);
+    }
+
+    .block-text-marquee__item {
+      gap: var(--text-marquee-icon-gap-desktop, 10px);
+    }
+
+    .block-text-marquee__icon {
+      width: var(--text-marquee-icon-size-desktop, 18px);
+      height: var(--text-marquee-icon-size-desktop, 18px);
+    }
+  }
+
+  @keyframes text-marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Text marquee",
+  "tag": null,
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "text_1",
+      "label": "Text 1",
+      "default": "Free shipping on orders over $75"
+    },
+    {
+      "type": "liquid",
+      "id": "text_2",
+      "label": "Text 2"
+    },
+    {
+      "type": "liquid",
+      "id": "text_3",
+      "label": "Text 3",
+      "visible_if": "{{ block.settings.text_2 != blank }}"
+    },
+    {
+      "type": "liquid",
+      "id": "text_4",
+      "label": "Text 4",
+      "visible_if": "{{ block.settings.text_3 != blank }}"
+    },
+    {
+      "type": "liquid",
+      "id": "text_5",
+      "label": "Text 5",
+      "visible_if": "{{ block.settings.text_4 != blank }}"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color",
+      "default": "#111827"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Height",
+      "min": 24,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "Height - mobile",
+      "min": 24,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "text",
+      "id": "custom_class",
+      "label": "Custom class"
+    },
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "Aria label"
+    },
+    {
+      "type": "header",
+      "content": "Icon svg"
+    },
+    {
+      "type": "liquid",
+      "id": "icon_svg",
+      "label": "SVG code"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#111827"
+    },
+    {
+      "type": "range",
+      "id": "icon_size_desktop",
+      "label": "Icon size",
+      "min": 8,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "icon_size_mobile",
+      "label": "Icon size - mobile",
+      "min": 8,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "icon_gap_desktop",
+      "label": "Icon gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "icon_gap_mobile",
+      "label": "Icon gap - mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Text style"
+    },
+    {
+      "type": "select",
+      "id": "font_family",
+      "label": "Font family",
+      "default": "body",
+      "options": [
+        {
+          "value": "body",
+          "label": "Body font"
+        },
+        {
+          "value": "heading",
+          "label": "Heading font"
+        },
+        {
+          "value": "custom",
+          "label": "Custom font"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "font_weight",
+      "label": "Font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "font_size_desktop",
+      "label": "Font size",
+      "min": 10,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "label": "Font size - mobile",
+      "min": 10,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "line_height",
+      "label": "Line height",
+      "min": 80,
+      "max": 220,
+      "step": 5,
+      "unit": "%",
+      "default": 120
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text transform",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "lowercase",
+          "label": "Lowercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "Capitalize"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Speed",
+      "min": 8,
+      "max": 60,
+      "step": 1,
+      "unit": "s",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "repeat",
+      "label": "Repeat count",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "label": "Gap",
+      "min": 12,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "Gap - mobile",
+      "min": 12,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "Text marquee",
+      "settings": {
+        "text_1": "Free shipping on orders over $75",
+        "icon_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor' aria-hidden='true'><path d='M8 2l1.94 3.93L14 6.5l-3 2.93.71 4.14L8 11.8l-3.71 1.77L5 9.43 2 6.5l4.06-.57L8 2z'/></svg>"
+      }
+    }
+  ]
+}
+{% endschema %}

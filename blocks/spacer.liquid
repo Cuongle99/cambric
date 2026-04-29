@@ -1,0 +1,46 @@
+{%- liquid
+  assign spacer_height_desktop = block.settings.height_desktop | default: 40
+  assign spacer_height_mobile = block.settings.height_mobile | default: 24
+-%} 
+
+<div
+  class="block-spacer"
+  aria-hidden="true"
+  style="
+    --spacer-height: clamp({{ spacer_height_mobile }}px, calc({{ spacer_height_mobile }}px + ({{ spacer_height_desktop }} - {{ spacer_height_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ spacer_height_desktop }}px);
+    --spacer-height-mobile: {{ spacer_height_mobile }}px;
+  "
+  {{ block.shopify_attributes }}
+></div>
+
+{% stylesheet %}
+  .block-spacer {
+    display: block;
+    width: 100%;
+    height: var(--spacer-height, 24px);
+    flex-shrink: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (max-width: 749px) {
+    .block-spacer {
+      height: var(--spacer-height-mobile, 24px);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Spacer",
+  "tag": null,
+  "settings": [
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "height_desktop", "label": "Height - desktop", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 40, "info": "Used as the max height in clamp()." },
+    { "type": "range", "id": "height_mobile", "label": "Height - mobile", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 24, "info": "Used as the min height in clamp()." }
+  ],
+  "presets": [
+    { "name": "Spacer" }
+  ]
+}
+{% endschema %}

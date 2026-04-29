@@ -1,0 +1,55 @@
+ap-scrolling-text {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  position: relative;
+  
+  /* Inherit custom properties if defined, or supply defaults */
+  background-color: var(--scroll-bg, transparent);
+  color: var(--scroll-color, inherit);
+  padding: var(--scroll-padding, 1rem 0);
+  font-size: var(--scroll-size, 1.25rem);
+  text-transform: var(--scroll-transform, uppercase);
+  font-weight: var(--scroll-weight, 600);
+}
+
+.scrolling-text__wrapper {
+  display: flex;
+  white-space: nowrap;
+  width: max-content;
+  /* Tránh lag animation trên webkit */
+  will-change: transform;
+  
+  /* Fallback in case JS hasn't run yet */
+  animation: scroll-left var(--scroll-duration, 15s) linear infinite;
+}
+
+.scrolling-text__content, 
+.scrolling-text__clone {
+  display: flex;
+  align-items: center;
+  padding-right: var(--scroll-gap, 2rem);
+}
+
+/* Hover to pause */
+ap-scrolling-text:hover .scrolling-text__wrapper {
+  animation-play-state: paused;
+}
+
+@keyframes scroll-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% * (var(--scroll-clones-total, 2) - 1) / var(--scroll-clones-total, 2)));
+  }
+}
+
+@keyframes scroll-right {
+  from {
+    transform: translateX(calc(-100% * (var(--scroll-clones-total, 2) - 1) / var(--scroll-clones-total, 2)));
+  }
+  to {
+    transform: translateX(0);
+  }
+}

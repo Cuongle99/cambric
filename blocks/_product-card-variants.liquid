@@ -1,0 +1,140 @@
+{%- assign product = closest.product -%}
+
+{%- liquid
+  assign option_names = block.settings.option_name | default: 'Color, Colour, Màu sắc' | split: ','
+  assign target_option = empty
+  for name in option_names
+    assign clean_name = name | strip | downcase
+    for option in product.options_with_values
+      assign current_name = option.name | downcase
+      if current_name == clean_name
+        assign target_option = option
+        break
+      endif
+    endfor
+    if target_option != empty
+      break
+    endif
+  endfor
+
+  assign limit = block.settings.limit | default: 5
+  assign swatch_size = block.settings.swatch_size | default: 24
+  assign swatch_shape = block.settings.swatch_shape | default: 'round'
+  if swatch_shape == 'round'
+    assign border_radius = '50%'
+  else
+    assign border_radius = '4px'
+  endif
+-%}
+
+{%- if target_option != empty and target_option.values.size > 0 -%}
+  <ap-product-card-variants class="product-card__variants" style="--swatch-size: {{ swatch_size }}px; --swatch-radius: {{ border_radius }};" {{ block.shopify_attributes }}>
+    <div class="product-card__variants-list">
+      {%- for value in target_option.values limit: limit -%}
+        {%- assign option_position = 'option' | append: target_option.position -%}
+        {%- assign variant_for_value = product.variants | where: option_position, value | first -%}
+        
+        {%- if variant_for_value -%}
+          {%- liquid
+            assign v_image = variant_for_value.featured_image | default: product.featured_image
+            assign image_url = v_image | image_url: width: 900
+            assign image_srcset = ''
+            if v_image != blank
+              capture image_srcset
+                echo v_image | image_url: width: 250 | append: ' 250w, '
+                echo v_image | image_url: width: 400 | append: ' 400w, '
+                echo v_image | image_url: width: 550 | append: ' 550w, '
+                echo v_image | image_url: width: 720 | append: ' 720w, '
+                echo v_image | image_url: width: 900 | append: ' 900w'
+              endcapture
+              assign image_srcset = image_srcset | strip_newlines | replace: '  ', ''
+            endif
+            
+            assign price = variant_for_value.price | money
+            assign compare_price = ''
+            assign is_sale = false
+            if variant_for_value.compare_at_price > variant_for_value.price
+              assign compare_price = variant_for_value.compare_at_price | money
+              assign is_sale = true
+            endif
+          -%}
+          
+          <button type="button" class="product-card__variant-swatch"
+            aria-label="{{ value | escape }}"
+            title="{{ value | escape }}"
+            data-target-img="{{ image_url }}"
+            data-target-srcset="{{ image_srcset }}"
+            data-target-price="{{ price | escape }}"
+            data-target-compare="{{ compare_price | escape }}"
+            data-target-sale="{{ is_sale }}"
+            style="background-color: {{ value | downcase | escape | replace: ' ', '' }};"
+          ></button>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if target_option.values.size > limit -%}
+        <a href="{{ product.url }}" class="product-card__variant-more" aria-label="View all variants">
+          +{{ target_option.values.size | minus: limit }}
+        </a>
+      {%- endif -%}
+    </div>
+  </ap-product-card-variants>
+
+
+  
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product Card Variants",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "option_name",
+      "label": "Option name to match",
+      "default": "Color, Colour, Màu sắc",
+      "info": "Comma-separated list of variant option names to display as swatches."
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "label": "Max swatches to show",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "swatch_size",
+      "min": 16,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Swatch size",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "swatch_shape",
+      "label": "Swatch shape",
+      "options": [
+        {
+          "value": "round",
+          "label": "Round"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        }
+      ],
+      "default": "round"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Card Variants"
+    }
+  ]
+}
+{% endschema %}

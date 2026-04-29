@@ -1,0 +1,29 @@
+{%- assign article = closest.article -%}
+{%- if article != blank -%}
+  <div class="blog-card__content">
+    {{ article.content | strip_html | truncatewords: block.settings.words_limit }}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Blog card content",
+  "tag": null,
+  "settings": [
+    {
+      "type": "range",
+      "id": "words_limit",
+      "label": "Words limit",
+      "min": 20,
+      "max": 120,
+      "step": 1,
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog card content"
+    }
+  ]
+}
+{% endschema %}

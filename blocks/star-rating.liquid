@@ -1,0 +1,211 @@
+{%- liquid
+  assign rating_value = block.settings.rating | default: 4.5
+  assign rating_max = block.settings.maximum_rating | default: 5
+  assign rating_percent = rating_value | times: 100.0 | divided_by: rating_max
+
+  assign number_font_family = 'var(--font-primary--family)'
+  case block.settings.number_font_family
+    when 'heading'
+      assign number_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign number_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+
+  assign text_font_family = 'var(--font-primary--family)'
+  case block.settings.text_font_family
+    when 'heading'
+      assign text_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign text_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+-%}
+
+<div
+  class="block-star-rating block-star-rating--align-{{ block.settings.alignment }}"
+  style="
+    --star-rating-gap: clamp({{ block.settings.gap_mobile }}px, calc({{ block.settings.gap_mobile }}px + ({{ block.settings.gap_desktop }} - {{ block.settings.gap_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.gap_desktop }}px);
+    --star-rating-star-gap: clamp({{ block.settings.icon_gap_mobile }}px, calc({{ block.settings.icon_gap_mobile }}px + ({{ block.settings.icon_gap_desktop }} - {{ block.settings.icon_gap_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.icon_gap_desktop }}px);
+    --star-rating-icon-size: clamp({{ block.settings.icon_size_mobile }}px, calc({{ block.settings.icon_size_mobile }}px + ({{ block.settings.icon_size_desktop }} - {{ block.settings.icon_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.icon_size_desktop }}px);
+    --star-rating-icon-color: {{ block.settings.icon_color }};
+    --star-rating-icon-empty-color: {{ block.settings.icon_empty_color }};
+    --star-rating-fill-width: {{ rating_percent }}%;
+    --star-rating-number-color: {{ block.settings.number_color }};
+    --star-rating-number-family: {{ number_font_family }};
+    --star-rating-number-size: clamp({{ block.settings.number_font_size_mobile }}px, calc({{ block.settings.number_font_size_mobile }}px + ({{ block.settings.number_font_size_desktop }} - {{ block.settings.number_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.number_font_size_desktop }}px);
+    --star-rating-number-weight: {{ block.settings.number_font_weight }};
+    --star-rating-number-line-height: {{ block.settings.number_line_height | divided_by: 100.0 }};
+    --star-rating-text-color: {{ block.settings.text_color }};
+    --star-rating-text-family: {{ text_font_family }};
+    --star-rating-text-size: clamp({{ block.settings.text_font_size_mobile }}px, calc({{ block.settings.text_font_size_mobile }}px + ({{ block.settings.text_font_size_desktop }} - {{ block.settings.text_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.text_font_size_desktop }}px);
+    --star-rating-text-weight: {{ block.settings.text_font_weight }};
+    --star-rating-text-line-height: {{ block.settings.text_line_height | divided_by: 100.0 }};
+    --star-rating-text-transform: {{ block.settings.text_text_transform }};
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="block-star-rating__inner">
+    <div class="block-star-rating__stars" aria-label="Rated {{ rating_value }} out of {{ rating_max }} stars">
+      <div class="block-star-rating__stars-base" aria-hidden="true">
+        {%- for i in (1..5) -%}
+          <span class="block-star-rating__star">★</span>
+        {%- endfor -%}
+      </div>
+      <div class="block-star-rating__stars-fill" aria-hidden="true">
+        {%- for i in (1..5) -%}
+          <span class="block-star-rating__star">★</span>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- if block.settings.show_score -%}
+      <div class="block-star-rating__score">{{ rating_value }}</div>
+    {%- endif -%}
+
+    {%- if block.settings.show_review_count and block.settings.review_count != blank -%}
+      <div class="block-star-rating__reviews">({{ block.settings.review_count }})</div>
+    {%- endif -%}
+
+    {%- if block.settings.show_label and block.settings.label != blank -%}
+      <div class="block-star-rating__label">{{ block.settings.label }}</div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .block-star-rating {
+    width: 100%;
+  }
+
+  .block-star-rating__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--star-rating-gap, 10px);
+  }
+
+  .block-star-rating__stars {
+    position: relative;
+    display: inline-flex;
+    line-height: 1;
+  }
+
+  .block-star-rating__stars-base,
+  .block-star-rating__stars-fill {
+    display: inline-flex;
+    gap: var(--star-rating-star-gap, 4px);
+  }
+
+  .block-star-rating__stars-base {
+    color: var(--star-rating-icon-empty-color, #d1d5db);
+  }
+
+  .block-star-rating__stars-fill {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: var(--star-rating-fill-width, 100%);
+    overflow: hidden;
+    color: var(--star-rating-icon-color, #f59e0b);
+    white-space: nowrap;
+  }
+
+  .block-star-rating__star {
+    font-size: var(--star-rating-icon-size, 18px);
+  }
+
+  .block-star-rating__score {
+    font-family: var(--star-rating-number-family, inherit);
+    font-size: var(--star-rating-number-size, 16px);
+    line-height: var(--star-rating-number-line-height, 1.2);
+    font-weight: var(--star-rating-number-weight, 700);
+    color: var(--star-rating-number-color, currentColor);
+  }
+
+  .block-star-rating__reviews,
+  .block-star-rating__label {
+    font-family: var(--star-rating-text-family, inherit);
+    font-size: var(--star-rating-text-size, 14px);
+    line-height: var(--star-rating-text-line-height, 1.4);
+    font-weight: var(--star-rating-text-weight, 400);
+    color: var(--star-rating-text-color, currentColor);
+    text-transform: var(--star-rating-text-transform, none);
+  }
+
+  .block-star-rating--align-left .block-star-rating__inner {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .block-star-rating--align-center .block-star-rating__inner {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .block-star-rating--align-right .block-star-rating__inner {
+    justify-content: flex-end;
+    text-align: right;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Star rating",
+  "tag": null,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "number", "id": "rating", "label": "Rating", "default": 4 },
+    { "type": "number", "id": "maximum_rating", "label": "Maximum rating", "default": 5 },
+    { "type": "text", "id": "review_count", "label": "Review count", "default": "2,350" },
+    { "type": "text", "id": "label", "label": "Label", "default": "Reviews" },
+    { "type": "checkbox", "id": "show_score", "label": "Show score", "default": true },
+    { "type": "checkbox", "id": "show_review_count", "label": "Show review count", "default": true },
+    { "type": "checkbox", "id": "show_label", "label": "Show label", "default": true },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "alignment", "label": "Alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ] },
+    { "type": "range", "id": "gap_desktop", "label": "Gap desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "gap_mobile", "label": "Gap mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 8 },
+    { "type": "header", "content": "Number" },
+    { "type": "color", "id": "number_color", "label": "Color", "default": "#111827" },
+    { "type": "range", "id": "number_font_size_desktop", "label": "Font size desktop", "min": 10, "max": 48, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "number_font_size_mobile", "label": "Font size mobile", "min": 10, "max": 40, "step": 1, "unit": "px", "default": 15 },
+    { "type": "select", "id": "number_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "number_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 700 },
+    { "type": "range", "id": "number_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 120 },
+    { "type": "header", "content": "Text" },
+    { "type": "color", "id": "text_color", "label": "Color", "default": "#6b7280" },
+    { "type": "range", "id": "text_font_size_desktop", "label": "Font size desktop", "min": 10, "max": 36, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "text_font_size_mobile", "label": "Font size mobile", "min": 10, "max": 32, "step": 1, "unit": "px", "default": 13 },
+    { "type": "select", "id": "text_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "text_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 400 },
+    { "type": "range", "id": "text_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 140 },
+    { "type": "select", "id": "text_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] },
+    { "type": "header", "content": "Icon" },
+    { "type": "color", "id": "icon_color", "label": "Color", "default": "#f59e0b" },
+    { "type": "color", "id": "icon_empty_color", "label": "Empty color", "default": "#d1d5db" },
+    { "type": "range", "id": "icon_size_desktop", "label": "Font size desktop", "min": 10, "max": 40, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "icon_size_mobile", "label": "Font size mobile", "min": 10, "max": 36, "step": 1, "unit": "px", "default": 17 },
+    { "type": "range", "id": "icon_gap_desktop", "label": "Gap desktop", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 4 },
+    { "type": "range", "id": "icon_gap_mobile", "label": "Gap mobile", "min": 0, "max": 16, "step": 1, "unit": "px", "default": 3 }
+  ],
+  "presets": [
+    { "name": "Star rating" }
+  ]
+}
+{% endschema %}

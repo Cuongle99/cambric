@@ -1,0 +1,39 @@
+{%- assign product = closest.product -%}
+<h3
+      class="product-card__title"
+      style="
+        --fp-card-title-color: {{ block.settings.color }};
+        --fp-card-title-lines: {{ block.settings.lines_to_show }};
+      "
+    >
+      <a href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+
+{% schema %}
+{
+  "name": "Product Card Title",
+  "tag": null,
+  "settings": [
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color",
+      "default": "#111827"
+    },
+    {
+      "type": "range",
+      "id": "lines_to_show",
+      "label": "Lines to show",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Card Title"
+    }
+  ]
+}
+{% endschema %}

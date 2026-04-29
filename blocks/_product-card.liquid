@@ -1,0 +1,29 @@
+{%- assign product = closest.product -%}
+
+<div class="product-card" {{ block.shopify_attributes }}>
+  {%- content_for 'blocks', closest.product: product -%}
+</div>
+
+{% schema %}
+{
+  "name": "Product Card",
+  "tag": null,
+  "blocks": [
+    { "type": "_product-card-media" },
+    { "type": "_product-card-meta" }
+  ],
+  "settings": [],
+  "presets": [
+    {
+      "name": "Product Card",
+      "blocks": [
+        {
+          "type": "_product-card-media"
+        }, {
+          "type": "_product-card-meta"
+        }
+      ],
+    }
+  ]
+}
+{% endschema %}

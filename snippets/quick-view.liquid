@@ -1,0 +1,11 @@
+<ap-quick-view class="quick-view-root">
+  <dialog class="quick-view__dialog" data-quick-view-dialog aria-label="Quick view">
+    <button type="button" class="quick-view__close" data-quick-view-close aria-label="Close quick view">
+      <span aria-hidden="true">
+        {%- render 'icons', icon: 'close' -%}
+      </span>
+    </button>
+    <p class="quick-view__status" data-quick-view-status aria-live="polite"></p>
+    <div class="quick-view__body" data-quick-view-body></div>
+  </dialog>
+</ap-quick-view>

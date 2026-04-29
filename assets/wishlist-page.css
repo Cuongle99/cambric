@@ -1,0 +1,208 @@
+ap-wishlist-page.wishlist-page__app {
+  display: block;
+}
+
+.wishlist-page__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.wishlist-page__title {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+.wishlist-page__count {
+  margin: 0;
+  color: var(--color-muted, #6b7280);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.wishlist-page__grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wishlist-page__item {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  border: 1px solid #e7e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  min-height: 148px;
+}
+
+.wishlist-page__item-image-link,
+.wishlist-page__item-image-placeholder {
+  width: 110px;
+  min-height: 148px;
+  background: #f3f4f6;
+  display: block;
+}
+
+.wishlist-page__item-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wishlist-page__item-body {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 14px 12px 0;
+}
+
+.wishlist-page__item-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.wishlist-page__item-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wishlist-page__item-title a:hover {
+  text-decoration: underline;
+}
+
+.wishlist-page__item-price {
+  margin: 0;
+  color: var(--color-heading, #111827);
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.wishlist-page__item-actions {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.wishlist-page__item-add,
+.wishlist-page__item-remove {
+  min-height: 38px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.1;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wishlist-page__item-add {
+  border: 1px solid var(--color-button, #111827);
+  background: var(--color-button, #111827);
+  color: var(--color-button-text, #ffffff);
+}
+
+.wishlist-page__item-add:hover {
+  border-color: var(--color-button-hover, #1f2937);
+  background: var(--color-button-hover, #1f2937);
+  color: var(--color-button-text-hover, #ffffff);
+}
+
+.wishlist-page__item-remove {
+  border: 1px solid #dadce1;
+  background: #ffffff;
+  color: var(--color-text, #111827);
+  padding: 0 12px;
+}
+
+.wishlist-page__item-remove:hover {
+  border-color: #b7bbc3;
+}
+
+.wishlist-page__item-add.is-loading {
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.wishlist-page__empty {
+  border: 1px dashed #d9dce2;
+  border-radius: 12px;
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.wishlist-page__empty-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.8vw, 1.7rem);
+  line-height: 1.2;
+}
+
+.wishlist-page__empty-copy {
+  margin: 10px auto 0;
+  max-width: 480px;
+  color: var(--color-muted, #6b7280);
+  line-height: 1.5;
+}
+
+.wishlist-page__empty-button {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 6px;
+  border: 1px solid var(--color-button, #111827);
+  background: var(--color-button, #111827);
+  color: var(--color-button-text, #ffffff);
+  text-decoration: none;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.wishlist-page__empty-button:hover {
+  border-color: var(--color-button-hover, #1f2937);
+  background: var(--color-button-hover, #1f2937);
+  color: var(--color-button-text-hover, #ffffff);
+}
+
+@media (max-width: 991px) {
+  .wishlist-page__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .wishlist-page__header {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .wishlist-page__item {
+    grid-template-columns: 94px minmax(0, 1fr);
+    min-height: 132px;
+  }
+
+  .wishlist-page__item-image-link,
+  .wishlist-page__item-image-placeholder {
+    width: 94px;
+    min-height: 132px;
+  }
+
+  .wishlist-page__item-body {
+    padding: 12px 12px 12px 0;
+  }
+
+  .wishlist-page__item-title {
+    font-size: 15px;
+  }
+}
+

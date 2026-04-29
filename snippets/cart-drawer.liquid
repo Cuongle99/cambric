@@ -1,0 +1,183 @@
+<ap-cart-drawer
+  class="cart-drawer"
+  data-free-shipping-threshold="1000000"
+  data-free-shipping-away-label="You're [amount] away from FREE SHIPPING!"
+  data-free-shipping-hit-label="You have unlocked FREE SHIPPING!"
+  data-free-shipping-empty-label="Free Shipping for all orders of [amount]"
+>
+  <dialog
+    id="CartDrawerPanel"
+    class="cart-drawer__panel"
+    aria-label="Shopping cart"
+    aria-hidden="true"
+    tabindex="-1"
+  >
+    <header class="cart-drawer__header">
+      <p class="cart-drawer__title">Shopping cart</p>
+      <button type="button" class="cart-drawer__icon-button" data-cart-drawer-close aria-label="Close cart">
+        {%- render 'icons', icon: 'close' -%}
+      </button>
+    </header>
+
+    <section class="cart-drawer__shipping" data-cart-drawer-shipping>
+      <div class="cart-drawer__shipping-track">
+        <div class="cart-drawer__shipping-progress">
+          <span class="cart-drawer__shipping-progress-bar" data-cart-drawer-shipping-bar></span>
+        </div>
+        <div class="cart-drawer__shipping-milestones" aria-hidden="true">
+          <span class="cart-drawer__shipping-milestone">
+            {%- render 'icons', icon: 'shipping' -%}
+          </span>
+        </div>
+      </div>
+      <p class="cart-drawer__shipping-message" data-cart-drawer-shipping-message></p>
+    </section>
+
+    <div class="cart-drawer__content">
+      <p class="cart-drawer__status" data-cart-drawer-status aria-live="polite"></p>
+      <div class="cart-drawer__items" data-cart-drawer-items></div>
+      <section class="cart-drawer__empty-state" data-cart-drawer-empty-state hidden>
+        <h2 class="cart-drawer__empty-title">Your cart is empty</h2>
+        <p class="cart-drawer__empty-copy">You may check out all the available products and buy some in the shop</p>
+        <a
+          href="{{ routes.all_products_collection_url | default: routes.root_url }}"
+          class="cart-drawer__empty-button"
+        >
+          <span>Return to shop</span>
+          <span class="cart-drawer__empty-button-icon" aria-hidden="true">
+            {%- render 'icons', icon: 'arrow-up-right' -%}
+          </span>
+        </a>
+      </section>
+    </div>
+
+    <section class="cart-drawer__benefits" aria-label="Cart tools">
+      <button type="button" class="cart-drawer__benefit-icon" data-cart-drawer-tool-trigger="note" aria-expanded="false">
+        {%- render 'icons', icon: 'note' -%}
+        <span class="visually-hidden">Add Order Note</span>
+      </button>
+      <button type="button" class="cart-drawer__benefit-icon" data-cart-drawer-tool-trigger="shipping" aria-expanded="false">
+        {%- render 'icons', icon: 'shipping' -%}
+        <span class="visually-hidden">Estimate Shipping</span>
+      </button>
+      <button type="button" class="cart-drawer__benefit-icon" data-cart-drawer-tool-trigger="discount" aria-expanded="false">
+        {%- render 'icons', icon: 'discount' -%}
+        <span class="visually-hidden">Add discount code</span>
+      </button>
+    </section>
+
+    <dialog class="cart-drawer__tool-dialog" data-cart-drawer-tool-dialog aria-label="Cart tools" aria-hidden="true" tabindex="-1">
+      <section class="cart-drawer__tool-panel">
+        <article class="cart-drawer__tool-view" data-cart-drawer-tool-view="note" hidden>
+          <header class="cart-drawer__tool-header">
+            <span class="cart-drawer__tool-header-icon" aria-hidden="true">
+              {%- render 'icons', icon: 'note' -%}
+            </span>
+            <p class="cart-drawer__tool-title">Add Order Note</p>
+          </header>
+          <form class="cart-drawer__tool-form" data-cart-drawer-tool-form="note">
+            
+            <textarea
+              class="cart-drawer__tool-textarea"
+              id="CartDrawerNote"
+              name="note"
+              rows="4"
+              placeholder="How can we help you?"
+              data-cart-drawer-note-input
+            ></textarea>
+            <div class="cart-drawer__tool-actions">
+              <button type="submit" class="cart-drawer__tool-submit">Save note</button>
+              <button type="button" class="cart-drawer__tool-close" data-cart-drawer-tool-close>Cancel</button>
+            </div>
+            <p class="cart-drawer__tool-feedback" data-cart-drawer-tool-feedback="note" aria-live="polite"></p>
+          </form>
+        </article>
+
+        <article class="cart-drawer__tool-view" data-cart-drawer-tool-view="shipping" hidden>
+          <header class="cart-drawer__tool-header">
+            <span class="cart-drawer__tool-header-icon" aria-hidden="true">
+              {%- render 'icons', icon: 'shipping' -%}
+            </span>
+            <p class="cart-drawer__tool-title">Estimate Shipping</p>
+          </header>
+          <form class="cart-drawer__tool-form" data-cart-drawer-tool-form="shipping">
+            <label class="cart-drawer__tool-label" for="CartDrawerShippingCountry">Country</label>
+            <div class="cart-drawer__tool-select-wrap">
+              <select class="cart-drawer__tool-input cart-drawer__tool-select" id="CartDrawerShippingCountry" name="country" required>
+                <option value="">---</option>
+                <option value="Vietnam">Vietnam</option>
+                <option value="United States">United States</option>
+                <option value="Canada">Canada</option>
+                <option value="Australia">Australia</option>
+              </select>
+              <span class="cart-drawer__tool-select-caret" aria-hidden="true">
+                <svg viewBox="0 0 12 8" fill="none">
+                  <path d="M1 1.5 6 6.5 11 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+            </div>
+            <label class="cart-drawer__tool-label" for="CartDrawerShippingZip">Zip code</label>
+            <input class="cart-drawer__tool-input" id="CartDrawerShippingZip" type="text" name="zip" placeholder="" required>
+            <div class="cart-drawer__tool-actions">
+              <button type="submit" class="cart-drawer__tool-submit">Estimate</button>
+              <button type="button" class="cart-drawer__tool-close" data-cart-drawer-tool-close>Cancel</button>
+            </div>
+            <div class="cart-drawer__tool-feedback" data-cart-drawer-shipping-results aria-live="polite"></div>
+          </form>
+        </article>
+
+        <article class="cart-drawer__tool-view" data-cart-drawer-tool-view="discount" hidden>
+          <header class="cart-drawer__tool-header">
+            <span class="cart-drawer__tool-header-icon" aria-hidden="true">
+              {%- render 'icons', icon: 'discount' -%}
+            </span>
+            <p class="cart-drawer__tool-title">Add discount code</p>
+          </header>
+          <form class="cart-drawer__tool-form" data-cart-drawer-tool-form="discount">
+           
+            <input
+              class="cart-drawer__tool-input"
+              id="CartDrawerDiscountCode"
+              type="text"
+              name="discount_code"
+              placeholder="Enter discount code"
+              autocomplete="off"
+              required
+            >
+            <div class="cart-drawer__tool-actions">
+              <button type="submit" class="cart-drawer__tool-submit">Apply code</button>
+              <button type="button" class="cart-drawer__tool-close" data-cart-drawer-tool-close>Cancel</button>
+            </div>
+            <p class="cart-drawer__tool-feedback" data-cart-drawer-tool-feedback="discount" aria-live="polite"></p>
+            <p class="cart-drawer__tool-note">The code will be attached to checkout.</p>
+          </form>
+        </article>
+      </section>
+    </dialog>
+
+    <footer class="cart-drawer__footer">
+      <div class="cart-drawer__subtotal-row">
+        <p class="cart-drawer__subtotal-label">Subtotal</p>
+        <p class="cart-drawer__subtotal-value" data-cart-drawer-subtotal>0</p>
+      </div>
+      <p class="cart-drawer__tax-note">
+        Tax included
+        <a href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">shipping</a>
+        calculated at checkout.
+      </p>
+      <label class="cart-drawer__terms">
+        <input type="checkbox" data-cart-drawer-terms>
+        <span>
+          I agree with the
+          <a href="{{ shop.terms_of_service.url | default: '/policies/terms-of-service' }}">terms and conditions</a>
+        </span>
+      </label>
+      <div class="cart-drawer__actions">
+        <a href="{{ routes.cart_url }}" class="cart-drawer__button cart-drawer__button--secondary">View cart</a>
+        <a href="/checkout" class="cart-drawer__button cart-drawer__button--primary" data-cart-drawer-checkout aria-disabled="true">
+          Check out
+        </a>
+      </div>
+    </footer>
+  </dialog>
+</ap-cart-drawer>

@@ -1,0 +1,74 @@
+:root {
+  --duration-short: 0.3s;
+  --duration-default: 0.5s;
+  --duration-long: 0.8s;
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Base Animation Classes */
+  .animate--fade-in {
+    opacity: 0;
+    transition: opacity var(--duration-default) var(--ease-in-out);
+    will-change: opacity;
+  }
+
+  .animate--slide-up {
+    opacity: 0;
+    transform: translateY(3rem);
+    transition: opacity var(--duration-default) var(--ease-in-out),
+      transform var(--duration-default) var(--ease-out-expo);
+    will-change: opacity, transform;
+  }
+
+  .animate--slide-left {
+    opacity: 0;
+    transform: translateX(3rem);
+    transition: opacity var(--duration-default) var(--ease-in-out),
+      transform var(--duration-default) var(--ease-out-expo);
+    will-change: opacity, transform;
+  }
+
+  .animate--slide-right {
+    opacity: 0;
+    transform: translateX(-3rem);
+    transition: opacity var(--duration-default) var(--ease-in-out),
+      transform var(--duration-default) var(--ease-out-expo);
+    will-change: opacity, transform;
+  }
+
+  .animate--zoom-in {
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity var(--duration-default) var(--ease-in-out),
+      transform var(--duration-default) var(--ease-out-expo);
+    will-change: opacity, transform;
+  }
+
+  /* Success States triggered by JS */
+  .is-visible .animate--fade-in,
+  .animate--fade-in.is-visible {
+    opacity: 1;
+  }
+
+  .is-visible .animate--slide-up,
+  .animate--slide-up.is-visible,
+  .is-visible .animate--slide-left,
+  .animate--slide-left.is-visible,
+  .is-visible .animate--slide-right,
+  .animate--slide-right.is-visible,
+  .is-visible .animate--zoom-in,
+  .animate--zoom-in.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Staggering utility */
+  .animate-stagger > [class*="animate--"]:nth-child(1) { transition-delay: 0ms; }
+  .animate-stagger > [class*="animate--"]:nth-child(2) { transition-delay: 100ms; }
+  .animate-stagger > [class*="animate--"]:nth-child(3) { transition-delay: 200ms; }
+  .animate-stagger > [class*="animate--"]:nth-child(4) { transition-delay: 300ms; }
+  .animate-stagger > [class*="animate--"]:nth-child(5) { transition-delay: 400ms; }
+  .animate-stagger > [class*="animate--"]:nth-child(6) { transition-delay: 500ms; }
+}

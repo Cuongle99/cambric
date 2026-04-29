@@ -1,0 +1,373 @@
+{%- liquid
+  assign text_font_family = 'var(--font-primary--family)'
+  case block.settings.text_font_family
+    when 'heading'
+      assign text_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign text_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+
+  assign label_font_family = 'var(--font-primary--family)'
+  case block.settings.label_font_family
+    when 'heading'
+      assign label_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign label_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+
+  assign input_font_family = 'var(--font-primary--family)'
+  case block.settings.input_font_family
+    when 'heading'
+      assign input_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign input_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+
+  assign button_font_family = 'var(--font-primary--family)'
+  case block.settings.button_font_family
+    when 'heading'
+      assign button_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign button_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+-%}
+
+<div
+  class="block-form block-form--align-{{ block.settings.alignment }}"
+  style="
+    --form-gap: clamp({{ block.settings.gap_mobile }}px, calc({{ block.settings.gap_mobile }}px + ({{ block.settings.gap_desktop }} - {{ block.settings.gap_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.gap_desktop }}px);
+    --form-field-gap: clamp({{ block.settings.field_gap_mobile }}px, calc({{ block.settings.field_gap_mobile }}px + ({{ block.settings.field_gap_desktop }} - {{ block.settings.field_gap_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.field_gap_desktop }}px);
+    --form-card-padding-x: clamp({{ block.settings.card_padding_x_mobile }}px, calc({{ block.settings.card_padding_x_mobile }}px + ({{ block.settings.card_padding_x_desktop }} - {{ block.settings.card_padding_x_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.card_padding_x_desktop }}px);
+    --form-card-padding-y: clamp({{ block.settings.card_padding_y_mobile }}px, calc({{ block.settings.card_padding_y_mobile }}px + ({{ block.settings.card_padding_y_desktop }} - {{ block.settings.card_padding_y_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.card_padding_y_desktop }}px);
+    --form-card-radius: {{ block.settings.card_radius }}px;
+    --form-card-border-width: {{ block.settings.card_border_width }}px;
+    --form-card-border-color: {{ block.settings.card_border_color }};
+    --form-card-background: {{ block.settings.card_background }};
+    --form-text-color: {{ block.settings.text_color }};
+    --form-text-family: {{ text_font_family }};
+    --form-text-size: clamp({{ block.settings.text_font_size_mobile }}px, calc({{ block.settings.text_font_size_mobile }}px + ({{ block.settings.text_font_size_desktop }} - {{ block.settings.text_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.text_font_size_desktop }}px);
+    --form-text-weight: {{ block.settings.text_font_weight }};
+    --form-text-line-height: {{ block.settings.text_line_height | divided_by: 100.0 }};
+    --form-text-transform: {{ block.settings.text_text_transform }};
+    --form-label-color: {{ block.settings.label_color }};
+    --form-label-family: {{ label_font_family }};
+    --form-label-size: clamp({{ block.settings.label_font_size_mobile }}px, calc({{ block.settings.label_font_size_mobile }}px + ({{ block.settings.label_font_size_desktop }} - {{ block.settings.label_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.label_font_size_desktop }}px);
+    --form-label-weight: {{ block.settings.label_font_weight }};
+    --form-label-line-height: {{ block.settings.label_line_height | divided_by: 100.0 }};
+    --form-label-transform: {{ block.settings.label_text_transform }};
+    --form-input-color: {{ block.settings.input_color }};
+    --form-input-placeholder: {{ block.settings.input_placeholder_color }};
+    --form-input-family: {{ input_font_family }};
+    --form-input-size: clamp({{ block.settings.input_font_size_mobile }}px, calc({{ block.settings.input_font_size_mobile }}px + ({{ block.settings.input_font_size_desktop }} - {{ block.settings.input_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.input_font_size_desktop }}px);
+    --form-input-weight: {{ block.settings.input_font_weight }};
+    --form-input-line-height: {{ block.settings.input_line_height | divided_by: 100.0 }};
+    --form-input-background: {{ block.settings.input_background }};
+    --form-input-border-color: {{ block.settings.input_border_color }};
+    --form-input-border-width: {{ block.settings.input_border_width }}px;
+    --form-input-radius: {{ block.settings.input_radius }}px;
+    --form-input-padding-x: clamp({{ block.settings.input_padding_x_mobile }}px, calc({{ block.settings.input_padding_x_mobile }}px + ({{ block.settings.input_padding_x_desktop }} - {{ block.settings.input_padding_x_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.input_padding_x_desktop }}px);
+    --form-input-padding-y: clamp({{ block.settings.input_padding_y_mobile }}px, calc({{ block.settings.input_padding_y_mobile }}px + ({{ block.settings.input_padding_y_desktop }} - {{ block.settings.input_padding_y_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.input_padding_y_desktop }}px);
+    --form-button-color: {{ block.settings.button_color }};
+    --form-button-background: {{ block.settings.button_background }};
+    --form-button-family: {{ button_font_family }};
+    --form-button-size: clamp({{ block.settings.button_font_size_mobile }}px, calc({{ block.settings.button_font_size_mobile }}px + ({{ block.settings.button_font_size_desktop }} - {{ block.settings.button_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.button_font_size_desktop }}px);
+    --form-button-weight: {{ block.settings.button_font_weight }};
+    --form-button-line-height: {{ block.settings.button_line_height | divided_by: 100.0 }};
+    --form-button-transform: {{ block.settings.button_text_transform }};
+    --form-button-radius: {{ block.settings.button_radius }}px;
+    --form-button-padding-x: clamp({{ block.settings.button_padding_x_mobile }}px, calc({{ block.settings.button_padding_x_mobile }}px + ({{ block.settings.button_padding_x_desktop }} - {{ block.settings.button_padding_x_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.button_padding_x_desktop }}px);
+    --form-button-padding-y: clamp({{ block.settings.button_padding_y_mobile }}px, calc({{ block.settings.button_padding_y_mobile }}px + ({{ block.settings.button_padding_y_desktop }} - {{ block.settings.button_padding_y_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.button_padding_y_desktop }}px);
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="block-form__inner">
+
+    {% form 'contact', class: 'block-form__form' %}
+      <div class="block-form__fields">
+        {%- if block.settings.show_name -%}
+          <div class="block-form__field">
+            <label class="block-form__label" for="FormName">{{ block.settings.name_label }}</label>
+            <input class="block-form__input" id="FormName" type="text" name="contact[name]" {% if block.settings.name_required %}required{% endif %}>
+          </div>
+        {%- endif -%}
+
+        {%- if block.settings.show_email -%}
+          <div class="block-form__field">
+            <label class="block-form__label" for="FormEmail">{{ block.settings.email_label }}</label>
+            <input class="block-form__input" id="FormEmail" type="email" name="contact[email]" {% if block.settings.email_required %}required{% endif %}>
+          </div>
+        {%- endif -%}
+
+        {%- if block.settings.show_phone -%}
+          <div class="block-form__field">
+            <label class="block-form__label" for="FormPhone">{{ block.settings.phone_label }}</label>
+            <input class="block-form__input" id="FormPhone" type="tel" name="contact[phone]" {% if block.settings.phone_required %}required{% endif %}>
+          </div>
+        {%- endif -%}
+
+        {%- if block.settings.show_message -%}
+          <div class="block-form__field block-form__field--full">
+            <label class="block-form__label" for="FormMessage">{{ block.settings.message_label }}</label>
+            <textarea class="block-form__input block-form__textarea" id="FormMessage" name="contact[body]" rows="5" {% if block.settings.message_required %}required{% endif %}></textarea>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if form.posted_successfully? -%}
+        <p class="block-form__success">{{ block.settings.success_message }}</p>
+      {%- endif -%}
+      {%- if form.errors -%}
+        <div class="block-form__errors">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+
+      <button class="block-form__button" type="submit">{{ block.settings.button_text }}</button>
+    {% endform %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .block-form {
+    display: block;
+    width: 100%;
+  }
+
+  .block-form__inner {
+    width: 100%;
+    display: grid;
+    gap: var(--form-gap, 16px);
+    padding: var(--form-card-padding-y, 24px) var(--form-card-padding-x, 24px);
+    background: var(--form-card-background, #ffffff);
+    border: var(--form-card-border-width, 1px) solid var(--form-card-border-color, #e5e7eb);
+    border-radius: var(--form-card-radius, 16px);
+  }
+
+  .block-form__description {    font-size: var(--form-text-size, 16px);
+    line-height: var(--form-text-line-height, 1.5);
+    font-weight: var(--form-text-weight, 400);
+    color: var(--form-text-color, currentColor);
+    text-transform: var(--form-text-transform, none);
+  }
+
+  .block-form__form {
+    display: grid;
+    gap: var(--form-gap, 16px);
+  }
+
+  .block-form__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--form-field-gap, 12px);
+  }
+
+  .block-form__field {
+    display: grid;
+    gap: 8px;
+  }
+
+  .block-form__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .block-form__label {
+    font-family: var(--form-label-family, inherit);
+    font-size: var(--form-label-size, 14px);
+    line-height: var(--form-label-line-height, 1.4);
+    font-weight: var(--form-label-weight, 500);
+    color: var(--form-label-color, currentColor);
+    text-transform: var(--form-label-transform, none);
+  }
+
+  .block-form__input,
+  .block-form__textarea {
+    appearance: none;
+    width: 100%;
+    border: var(--form-input-border-width, 1px) solid var(--form-input-border-color, #d1d5db);
+    border-radius: var(--form-input-radius, 12px);
+    background: var(--form-input-background, #ffffff);
+    color: var(--form-input-color, currentColor);
+    font-family: var(--form-input-family, inherit);
+    font-size: var(--form-input-size, 14px);
+    line-height: var(--form-input-line-height, 1.4);
+    font-weight: var(--form-input-weight, 400);
+    padding: var(--form-input-padding-y, 14px) var(--form-input-padding-x, 16px);
+  }
+
+  .block-form__input::placeholder,
+  .block-form__textarea::placeholder {
+    color: var(--form-input-placeholder, #9ca3af);
+  }
+
+  .block-form__textarea {
+    resize: vertical;
+    min-height: 140px;
+  }
+
+  .block-form__button {
+    justify-self: start;
+    border: 0;
+    border-radius: var(--form-button-radius, 999px);
+    background: var(--form-button-background, #111827);
+    color: var(--form-button-color, #ffffff);
+    font-family: var(--form-button-family, inherit);
+    font-size: var(--form-button-size, 14px);
+    line-height: var(--form-button-line-height, 1.2);
+    font-weight: var(--form-button-weight, 700);
+    text-transform: var(--form-button-transform, none);
+    padding: var(--form-button-padding-y, 14px) var(--form-button-padding-x, 24px);
+    cursor: pointer;
+  }
+
+  .block-form__success {
+    margin: 0;
+    color: #16a34a;
+  }
+
+  .block-form__errors {
+    color: #dc2626;
+  }
+
+  .block-form--align-center .block-form__inner {
+    text-align: center;
+  }
+
+  .block-form--align-center .block-form__button {
+    justify-self: center;
+  }
+
+  .block-form--align-right .block-form__inner {
+    text-align: right;
+  }
+
+  .block-form--align-right .block-form__button {
+    justify-self: end;
+  }
+
+  @media (max-width: 749px) {
+    .block-form__fields {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Contact Form",
+  "tag": null,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "success_message", "label": "Success message", "default": "Thanks for reaching out." },
+    { "type": "header", "content": "Fields" },
+    { "type": "checkbox", "id": "show_name", "label": "Show name", "default": true },
+    { "type": "checkbox", "id": "show_email", "label": "Show email", "default": true },
+    { "type": "checkbox", "id": "show_phone", "label": "Show phone", "default": false },
+    { "type": "checkbox", "id": "show_message", "label": "Show message", "default": true },
+    { "type": "checkbox", "id": "name_required", "label": "Name required", "default": false },
+    { "type": "checkbox", "id": "email_required", "label": "Email required", "default": true },
+    { "type": "checkbox", "id": "phone_required", "label": "Phone required", "default": false },
+    { "type": "checkbox", "id": "message_required", "label": "Message required", "default": false },
+    { "type": "text", "id": "name_label", "label": "Name label", "default": "Name" },
+    { "type": "text", "id": "email_label", "label": "Email label", "default": "Email" },
+    { "type": "text", "id": "phone_label", "label": "Phone label", "default": "Phone" },
+    { "type": "text", "id": "message_label", "label": "Message label", "default": "Message" },
+    { "type": "text", "id": "button_text", "label": "Button text", "default": "Send message" },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "alignment", "label": "Alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ] },
+    { "type": "range", "id": "gap_desktop", "label": "Gap desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "gap_mobile", "label": "Gap mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "field_gap_desktop", "label": "Field gap desktop", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "field_gap_mobile", "label": "Field gap mobile", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "card_padding_x_desktop", "label": "Card padding horizontal desktop", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "card_padding_x_mobile", "label": "Card padding horizontal mobile", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "card_padding_y_desktop", "label": "Card padding vertical desktop", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "card_padding_y_mobile", "label": "Card padding vertical mobile", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "card_radius", "label": "Radius", "min": 0, "max": 36, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "card_border_width", "label": "Border width", "min": 0, "max": 6, "step": 1, "unit": "px", "default": 1 },
+    { "type": "color", "id": "card_border_color", "label": "Border color", "default": "#e5e7eb" },
+    { "type": "color", "id": "card_background", "label": "Background", "default": "#ffffff" },
+    { "type": "header", "content": "Text" },
+    { "type": "color", "id": "text_color", "label": "Color", "default": "#4b5563" },
+    { "type": "range", "id": "text_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 36, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "text_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 32, "step": 1, "unit": "px", "default": 14 },
+    { "type": "select", "id": "text_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "text_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 400 },
+    { "type": "range", "id": "text_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 150 },
+    { "type": "select", "id": "text_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] },
+    { "type": "header", "content": "Label" },
+    { "type": "color", "id": "label_color", "label": "Color", "default": "#374151" },
+    { "type": "range", "id": "label_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "label_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 13 },
+    { "type": "select", "id": "label_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "label_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 500 },
+    { "type": "range", "id": "label_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 140 },
+    { "type": "select", "id": "label_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] },
+    { "type": "header", "content": "Input" },
+    { "type": "color", "id": "input_color", "label": "Color", "default": "#111827" },
+    { "type": "color", "id": "input_placeholder_color", "label": "Placeholder color", "default": "#9ca3af" },
+    { "type": "color", "id": "input_background", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "input_border_color", "label": "Border color", "default": "#d1d5db" },
+    { "type": "range", "id": "input_border_width", "label": "Border width", "min": 0, "max": 6, "step": 1, "unit": "px", "default": 1 },
+    { "type": "range", "id": "input_radius", "label": "Radius", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "input_padding_x_desktop", "label": "Padding horizontal desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "input_padding_x_mobile", "label": "Padding horizontal mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "input_padding_y_desktop", "label": "Padding vertical desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "input_padding_y_mobile", "label": "Padding vertical mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 12 },
+    { "type": "select", "id": "input_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "input_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "input_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "input_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 400 },
+    { "type": "range", "id": "input_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 140 },
+    { "type": "header", "content": "Button" },
+    { "type": "color", "id": "button_color", "label": "Color", "default": "#ffffff" },
+    { "type": "color", "id": "button_background", "label": "Background", "default": "#111827" },
+    { "type": "range", "id": "button_radius", "label": "Radius", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 100 },
+    { "type": "range", "id": "button_padding_x_desktop", "label": "Padding horizontal desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "button_padding_x_mobile", "label": "Padding horizontal mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "button_padding_y_desktop", "label": "Padding vertical desktop", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "button_padding_y_mobile", "label": "Padding vertical mobile", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 12 },
+    { "type": "select", "id": "button_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "button_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "button_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "button_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 700 },
+    { "type": "range", "id": "button_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 120 },
+    { "type": "select", "id": "button_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] }
+  ],
+  "presets": [
+    { "name": "Contact Form" }
+  ]
+}
+{% endschema %}

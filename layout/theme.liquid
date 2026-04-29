@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    {% # Inlined CSS Variables %}
+    {% render 'css-variables' %}
+
+    {% comment %}
+      Typography is configured via font_picker settings.
+      Font faces and CSS variables are generated in snippets/css-variables.liquid.
+    {% endcomment %}
+
+    {% # Load and preload the critical CSS %}
+    {{ 'animations.css' | asset_url | stylesheet_tag }}
+    {{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'product-card.css' | asset_url | stylesheet_tag }}
+    {{ 'quick-view.css' | asset_url | stylesheet_tag }}
+    {{ 'cart-drawer.css' | asset_url | stylesheet_tag }}
+    {{ 'compare-drawer.css' | asset_url | stylesheet_tag }}
+    {{ 'compare-page.css' | asset_url | stylesheet_tag }}
+    {{ 'wishlist-page.css' | asset_url | stylesheet_tag }}
+    {{ 'custom.css' | asset_url | stylesheet_tag }}
+    
+    <script src="{{ 'animations.js' | asset_url }}" defer></script>
+    <script src="{{ 'swiper-bundle.min.js' | asset_url }}" defer></script>
+    <script src="{{ 'gsap.min.js' | asset_url }}" defer></script>
+    <script src="{{ 'compare.js' | asset_url }}" defer></script>
+    <script src="{{ 'wishlist.js' | asset_url }}" defer></script>
+    <script src="{{ 'ap-swiper.js' | asset_url }}" defer></script>
+    <script src="{{ 'ap-tabs.js' | asset_url }}" defer></script>
+    <script src="{{ 'ap-product.js' | asset_url }}" defer></script>
+    <script src="{{ 'ap-countdown.js' | asset_url }}" defer></script>
+    <script src="{{ 'quick-view.js' | asset_url }}" defer></script>
+    <script src="{{ 'ap-countdown.js' | asset_url }}" defer></script>
+    <script src="{{ 'cart-drawer.js' | asset_url }}" defer></script>
+    <script src="{{ 'custom.js' | asset_url }}" defer></script>
+
+    {% # Social, title, etc. %}
+    {% render 'meta-tags' %}
+
+    {{ content_for_header }}
+  </head>
+
+  <body
+    data-customer-id="{% if customer %}{{ customer.id }}{% endif %}"
+    data-customer-logged-in="{% if customer %}true{% else %}false{% endif %}"
+  >
+    {% sections 'header-group' %}
+
+    {{ content_for_layout }}
+
+    {% sections 'footer-group' %}
+    {% render 'quick-view' %}
+    {% render 'compare-drawer' %}
+    {% render 'cart-drawer' %}
+  </body>
+</html>

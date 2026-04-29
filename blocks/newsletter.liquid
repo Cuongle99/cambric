@@ -1,0 +1,286 @@
+{%- liquid
+  assign text_font_family = 'var(--font-primary--family)'
+  case block.settings.text_font_family
+    when 'heading'
+      assign text_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign text_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+
+  assign label_font_family = 'var(--font-primary--family)'
+  case block.settings.label_font_family
+    when 'heading'
+      assign label_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign label_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+
+  assign input_font_family = 'var(--font-primary--family)'
+  case block.settings.input_font_family
+    when 'heading'
+      assign input_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign input_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+
+  assign button_font_family = 'var(--font-primary--family)'
+  case block.settings.button_font_family
+    when 'heading'
+      assign button_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign button_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+-%}
+
+<div
+  class="block-newsletter block-newsletter--align-{{ block.settings.alignment }} block-newsletter--layout-{{ block.settings.form_layout }}"
+  style="
+    --newsletter-field-gap: clamp({{ block.settings.field_gap_mobile }}px, calc({{ block.settings.field_gap_mobile }}px + ({{ block.settings.field_gap_desktop }} - {{ block.settings.field_gap_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.field_gap_desktop }}px);
+    --newsletter-input-color: {{ block.settings.input_color }};
+    --newsletter-input-placeholder: {{ block.settings.input_placeholder_color }};
+    --newsletter-input-family: {{ input_font_family }};
+    --newsletter-input-size: clamp({{ block.settings.input_font_size_mobile }}px, calc({{ block.settings.input_font_size_mobile }}px + ({{ block.settings.input_font_size_desktop }} - {{ block.settings.input_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.input_font_size_desktop }}px);
+    --newsletter-input-weight: {{ block.settings.input_font_weight }};
+    --newsletter-input-line-height: {{ block.settings.input_line_height | divided_by: 100.0 }};
+    --newsletter-input-background: {{ block.settings.input_background }};
+    --newsletter-input-border-color: {{ block.settings.input_border_color }};
+    --newsletter-input-border-width: {{ block.settings.input_border_width }}px;
+    --newsletter-input-radius: {{ block.settings.input_radius }}px;
+    --newsletter-input-padding-x: clamp({{ block.settings.input_padding_x_mobile }}px, calc({{ block.settings.input_padding_x_mobile }}px + ({{ block.settings.input_padding_x_desktop }} - {{ block.settings.input_padding_x_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.input_padding_x_desktop }}px);
+    --newsletter-input-padding-y: clamp({{ block.settings.input_padding_y_mobile }}px, calc({{ block.settings.input_padding_y_mobile }}px + ({{ block.settings.input_padding_y_desktop }} - {{ block.settings.input_padding_y_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.input_padding_y_desktop }}px);
+    --newsletter-button-color: {{ block.settings.button_color }};
+    --newsletter-button-background: {{ block.settings.button_background }};
+    --newsletter-button-family: {{ button_font_family }};
+    --newsletter-button-size: clamp({{ block.settings.button_font_size_mobile }}px, calc({{ block.settings.button_font_size_mobile }}px + ({{ block.settings.button_font_size_desktop }} - {{ block.settings.button_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.button_font_size_desktop }}px);
+    --newsletter-button-weight: {{ block.settings.button_font_weight }};
+    --newsletter-button-line-height: {{ block.settings.button_line_height | divided_by: 100.0 }};
+    --newsletter-button-transform: {{ block.settings.button_text_transform }};
+    --newsletter-button-radius: {{ block.settings.button_radius }}px;
+    --newsletter-button-padding-x: clamp({{ block.settings.button_padding_x_mobile }}px, calc({{ block.settings.button_padding_x_mobile }}px + ({{ block.settings.button_padding_x_desktop }} - {{ block.settings.button_padding_x_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.button_padding_x_desktop }}px);
+    --newsletter-button-padding-y: clamp({{ block.settings.button_padding_y_mobile }}px, calc({{ block.settings.button_padding_y_mobile }}px + ({{ block.settings.button_padding_y_desktop }} - {{ block.settings.button_padding_y_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.button_padding_y_desktop }}px);
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="block-newsletter__inner">
+    {% form 'customer', class: 'block-newsletter__form' %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+
+      {%- if form.posted_successfully? -%}
+        <p class="block-newsletter__success">{{ block.settings.success_message }}</p>
+      {%- endif -%}
+
+      {%- if form.errors -%}
+        <div class="block-newsletter__errors">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+
+      <div class="block-newsletter__fields">
+        <input
+          class="block-newsletter__input"
+          id="NewsletterEmail-{{ block.id }}"
+          type="email"
+          name="contact[email]"
+          value="{{ form.email }}"
+          autocapitalize="off"
+          autocomplete="email"
+          placeholder="{{ block.settings.email_placeholder }}"
+          aria-label="{{ block.settings.email_placeholder }}"
+          required
+        >
+
+        <button class="block-newsletter__button" type="submit">{{ block.settings.button_text }}</button>
+      </div>
+    {% endform %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .block-newsletter {
+    display: block;
+    width: 100%;
+  }
+
+  .block-newsletter__inner {
+    width: 100%;
+    display: grid;
+    gap: var(--newsletter-gap, 16px);
+  }
+
+  .block-newsletter__form {
+    display: block;
+  }
+
+  .block-newsletter__fields {
+    display: grid;
+    gap: var(--newsletter-field-gap, 12px);
+  }
+
+  .block-newsletter__input,
+  .block-newsletter__button {
+    min-height: 48px;
+  }
+
+  .block-newsletter__input {
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    border: var(--newsletter-input-border-width, 1px) solid var(--newsletter-input-border-color, #d1d5db);
+    border-radius: var(--newsletter-input-radius, 12px);
+    background: var(--newsletter-input-background, #ffffff);
+    color: var(--newsletter-input-color, currentColor);
+    font-family: var(--newsletter-input-family, inherit);
+    font-size: var(--newsletter-input-size, 14px);
+    line-height: var(--newsletter-input-line-height, 1.4);
+    font-weight: var(--newsletter-input-weight, 400);
+    padding: var(--newsletter-input-padding-y, 14px) var(--newsletter-input-padding-x, 16px);
+  }
+
+  .block-newsletter__input::placeholder {
+    color: var(--newsletter-input-placeholder, #9ca3af);
+  }
+
+  .block-newsletter__button {
+    border: 0;
+    border-radius: var(--newsletter-button-radius, 999px);
+    background: var(--newsletter-button-background, #111827);
+    color: var(--newsletter-button-color, #ffffff);
+    font-family: var(--newsletter-button-family, inherit);
+    font-size: var(--newsletter-button-size, 14px);
+    line-height: var(--newsletter-button-line-height, 1.2);
+    font-weight: var(--newsletter-button-weight, 700);
+    text-transform: var(--newsletter-button-transform, none);
+    padding: var(--newsletter-button-padding-y, 14px) var(--newsletter-button-padding-x, 24px);
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .block-newsletter--layout-horizontal .block-newsletter__fields {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+  }
+
+  .block-newsletter--layout-horizontal .block-newsletter__input,
+  .block-newsletter--layout-horizontal .block-newsletter__button {
+    height: 100%;
+  }
+
+  .block-newsletter--layout-horizontal .block-newsletter__button {
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .block-newsletter__success {
+    margin: 0;
+    color: #16a34a;
+  }
+
+  .block-newsletter__errors {
+    color: #dc2626;
+  }
+
+  .block-newsletter--align-center .block-newsletter__inner {
+    text-align: center;
+  }
+
+  .block-newsletter--align-right .block-newsletter__inner {
+    text-align: right;
+  }
+
+  @media (max-width: 749px) {
+    .block-newsletter--layout-horizontal .block-newsletter__fields {
+      grid-template-columns: 1fr;
+    }
+
+    .block-newsletter--layout-horizontal .block-newsletter__input,
+    .block-newsletter--layout-horizontal .block-newsletter__button {
+      height: auto;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "tag": null,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "email_placeholder", "label": "Email placeholder", "default": "Enter your email" },
+    { "type": "text", "id": "button_text", "label": "Button text", "default": "Subscribe" },
+    { "type": "text", "id": "success_message", "label": "Success message", "default": "Thanks for subscribing!" },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "alignment", "label": "Alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ] },
+    { "type": "select", "id": "form_layout", "label": "Form layout", "default": "vertical", "options": [
+      { "value": "vertical", "label": "Vertical" },
+      { "value": "horizontal", "label": "Horizontal" }
+    ] },
+    { "type": "range", "id": "field_gap_desktop", "label": "Field gap desktop", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "field_gap_mobile", "label": "Field gap mobile", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 10 },
+    { "type": "header", "content": "Text" },
+    { "type": "color", "id": "text_color", "label": "Color", "default": "#111827" },
+    { "type": "range", "id": "text_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 36, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "text_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 32, "step": 1, "unit": "px", "default": 20 },
+    { "type": "select", "id": "text_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "text_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 700 },
+    { "type": "range", "id": "text_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 120 },
+    { "type": "select", "id": "text_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] },
+    { "type": "header", "content": "Input" },
+    { "type": "color", "id": "input_color", "label": "Color", "default": "#111827" },
+    { "type": "color", "id": "input_placeholder_color", "label": "Placeholder color", "default": "#9ca3af" },
+    { "type": "color", "id": "input_background", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "input_border_color", "label": "Border color", "default": "#d1d5db" },
+    { "type": "range", "id": "input_border_width", "label": "Border width", "min": 0, "max": 6, "step": 1, "unit": "px", "default": 1 },
+    { "type": "range", "id": "input_radius", "label": "Radius", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "input_padding_x_desktop", "label": "Padding horizontal desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "input_padding_x_mobile", "label": "Padding horizontal mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "input_padding_y_desktop", "label": "Padding vertical desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "input_padding_y_mobile", "label": "Padding vertical mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 12 },
+    { "type": "select", "id": "input_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "input_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "input_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "input_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 400 },
+    { "type": "range", "id": "input_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 140 },
+    { "type": "header", "content": "Button" },
+    { "type": "color", "id": "button_color", "label": "Color", "default": "#ffffff" },
+    { "type": "color", "id": "button_background", "label": "Background", "default": "#111827" },
+    { "type": "range", "id": "button_radius", "label": "Radius", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 100 },
+    { "type": "range", "id": "button_padding_x_desktop", "label": "Padding horizontal desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "button_padding_x_mobile", "label": "Padding horizontal mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "button_padding_y_desktop", "label": "Padding vertical desktop", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "button_padding_y_mobile", "label": "Padding vertical mobile", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 12 },
+    { "type": "select", "id": "button_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "button_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "button_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "button_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 700 },
+    { "type": "range", "id": "button_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 120 },
+    { "type": "select", "id": "button_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] }
+  ],
+  "presets": [
+    { "name": "Newsletter" }
+  ]
+}
+{% endschema %}

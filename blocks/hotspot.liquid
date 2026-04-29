@@ -1,0 +1,308 @@
+{%- liquid
+  assign title_font_family = 'var(--font-primary--family)'
+  case block.settings.title_font_family
+    when 'heading'
+      assign title_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign title_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+
+  assign text_font_family = 'var(--font-primary--family)'
+  case block.settings.text_font_family
+    when 'heading'
+      assign text_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign text_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+-%}
+
+<ap-hotspot
+  class="block-hotspot"
+  data-trigger="{% if block.settings.trigger == 'hover' %}hover{% else %}click{% endif %}"
+  {{ block.shopify_attributes }}
+  style="
+    --hotspot-gap: clamp({{ block.settings.gap_mobile }}px, calc({{ block.settings.gap_mobile }}px + ({{ block.settings.gap_desktop }} - {{ block.settings.gap_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.gap_desktop }}px);
+    --hotspot-radius: {{ block.settings.radius }}px;
+    --hotspot-point-size: clamp({{ block.settings.point_size_mobile }}px, calc({{ block.settings.point_size_mobile }}px + ({{ block.settings.point_size_desktop }} - {{ block.settings.point_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.point_size_desktop }}px);
+    --hotspot-point-color: {{ block.settings.point_color }};
+    --hotspot-point-border-color: {{ block.settings.point_border_color }};
+    --hotspot-point-border-width: {{ block.settings.point_border_width }}px;
+    --hotspot-tooltip-bg: {{ block.settings.tooltip_background }};
+    --hotspot-tooltip-border-color: {{ block.settings.tooltip_border_color }};
+    --hotspot-tooltip-border-width: {{ block.settings.tooltip_border_width }}px;
+    --hotspot-tooltip-radius: {{ block.settings.tooltip_radius }}px;
+    --hotspot-tooltip-width: {{ block.settings.tooltip_width }}px;
+    --hotspot-tooltip-shadow: {% if block.settings.enable_shadow %}0 20px 40px rgba(15, 23, 42, 0.12){% else %}none{% endif %};
+    --hotspot-title-color: {{ block.settings.title_color }};
+    --hotspot-title-family: {{ title_font_family }};
+    --hotspot-title-size: clamp({{ block.settings.title_font_size_mobile }}px, calc({{ block.settings.title_font_size_mobile }}px + ({{ block.settings.title_font_size_desktop }} - {{ block.settings.title_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.title_font_size_desktop }}px);
+    --hotspot-title-weight: {{ block.settings.title_font_weight }};
+    --hotspot-title-line-height: {{ block.settings.title_line_height | divided_by: 100.0 }};
+    --hotspot-title-transform: {{ block.settings.title_text_transform }};
+    --hotspot-text-color: {{ block.settings.text_color }};
+    --hotspot-text-family: {{ text_font_family }};
+    --hotspot-text-size: clamp({{ block.settings.text_font_size_mobile }}px, calc({{ block.settings.text_font_size_mobile }}px + ({{ block.settings.text_font_size_desktop }} - {{ block.settings.text_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.text_font_size_desktop }}px);
+    --hotspot-text-weight: {{ block.settings.text_font_weight }};
+    --hotspot-text-line-height: {{ block.settings.text_line_height | divided_by: 100.0 }};
+    --hotspot-text-transform: {{ block.settings.text_text_transform }};
+  "
+>
+  <div class="block-hotspot__inner">
+    
+      <div class="block-hotspot__media">
+        {%- if block.settings.image != blank -%}
+          <img src="{{ block.settings.image | image_url: width: 2400 }}" alt="{{ block.settings.image.alt | escape }}" loading="lazy" width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}">
+          {%- else -%}
+          {{ 'hero-apparel-2' | placeholder_svg_tag }}
+        {%- endif -%}
+        
+        <div class="block-hotspot__items">{%- content_for 'blocks' -%}</div>
+      </div>
+    
+  </div>
+</ap-hotspot>
+
+<script src="{{ 'ap-hotspot.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .block-hotspot {
+    display: block;
+    width: 100%;
+  }
+
+  .block-hotspot__inner {
+    display: grid;
+    gap: var(--hotspot-gap, 16px);
+  }
+
+  .block-hotspot__media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--hotspot-radius, 16px);
+  }
+
+  .block-hotspot__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .block-hotspot__items {
+    position: absolute;
+    inset: 0;
+  }
+
+  .block-hotspot__point-wrap {
+    position: absolute;
+    transform: translate(-50%, -50%);
+  }
+
+  .block-hotspot__point-wrap--top-left .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--center-left .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--bottom-left .block-hotspot__tooltip {
+    left: calc(100% + 12px);
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%) ;
+  }
+
+  .block-hotspot__point-wrap--top-center .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--top-right .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--top-left .block-hotspot__tooltip {
+    bottom: calc(100% + 12px);
+    top: auto;
+  }
+
+  .block-hotspot__point-wrap--top-left .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--bottom-left .block-hotspot__tooltip {
+    transform: translateY(-50%) translateX(0);
+  }
+
+  .block-hotspot__point-wrap--top-right .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--center-right .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--bottom-right .block-hotspot__tooltip {
+    right: calc(100% + 12px);
+    left: auto;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  .block-hotspot__point-wrap--bottom-center .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--bottom-left .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--bottom-right .block-hotspot__tooltip {
+    top: calc(100% + 12px);
+    bottom: auto;
+  }
+
+  .block-hotspot__point-wrap--top-center .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--bottom-center .block-hotspot__tooltip {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+
+  .block-hotspot__point-wrap--top-right .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--bottom-right .block-hotspot__tooltip {
+    left: auto;
+    right: 0;
+    transform: translateY(8px);
+  }
+
+  .block-hotspot__point-wrap--top-left .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--bottom-left .block-hotspot__tooltip {
+    left: 0;
+    transform: translateY(8px);
+  }
+
+  .block-hotspot__point-wrap--center-left .block-hotspot__tooltip,
+  .block-hotspot__point-wrap--center-right .block-hotspot__tooltip {
+    top: 50%;
+  }
+
+  .block-hotspot__point-wrap--center-left .block-hotspot__tooltip {
+    left: calc(100% + 12px);
+  }
+
+  .block-hotspot__point-wrap--center-right .block-hotspot__tooltip {
+    right: calc(100% + 12px);
+  }
+
+  .block-hotspot__point {
+    position: relative;
+    transform: none;
+    transform: translate(-50%, -50%);
+    width: var(--hotspot-point-size, 18px);
+    height: var(--hotspot-point-size, 18px);
+    border-radius: 999px;
+    background: var(--hotspot-point-color, #ef4444);
+    border: var(--hotspot-point-border-width, 2px) solid var(--hotspot-point-border-color, #ffffff);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3);
+    cursor: pointer;
+  }
+
+  .block-hotspot__point.is-active {
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.12);
+  }
+
+  .block-hotspot__tooltip {
+    position: absolute;
+    width: min(var(--hotspot-tooltip-width, 280px), calc(100vw - 32px));
+    background: var(--hotspot-tooltip-bg, #ffffff);
+    border: var(--hotspot-tooltip-border-width, 1px) solid var(--hotspot-tooltip-border-color, #e5e7eb);
+    border-radius: var(--hotspot-tooltip-radius, 16px);
+    box-shadow: var(--hotspot-tooltip-shadow, none);
+    padding: 14px 16px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  .block-hotspot__tooltip.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .block-hotspot__tooltip .product-card {
+    width: 100%;
+  }
+
+  .block-hotspot__tooltip .product-card > * {
+    min-width: 0;
+  }
+
+  .block-hotspot__tooltip-title {
+    margin: 0 0 6px;
+    font-family: var(--hotspot-title-family, inherit);
+    font-size: var(--hotspot-title-size, 16px);
+    line-height: var(--hotspot-title-line-height, 1.2);
+    font-weight: var(--hotspot-title-weight, 700);
+    color: var(--hotspot-title-color, currentColor);
+    text-transform: var(--hotspot-title-transform, none);
+  }
+
+  .block-hotspot__tooltip-text {
+    font-family: var(--hotspot-text-family, inherit);
+    font-size: var(--hotspot-text-size, 14px);
+    line-height: var(--hotspot-text-line-height, 1.5);
+    font-weight: var(--hotspot-text-weight, 400);
+    color: var(--hotspot-text-color, currentColor);
+    text-transform: var(--hotspot-text-transform, none);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Hotspot",
+  "tag": null,
+  "blocks": [
+    { "type": "_hotspot-item" }
+  ],
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "select", "id": "trigger", "label": "Trigger", "default": "click", "options": [
+      { "value": "click", "label": "Click" },
+      { "value": "hover", "label": "Hover" }
+    ] },
+    { "type": "range", "id": "gap_desktop", "label": "Gap desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "gap_mobile", "label": "Gap mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "radius", "label": "Radius", "min": 0, "max": 36, "step": 1, "unit": "px", "default": 16 },
+    { "type": "header", "content": "Point" },
+    { "type": "color", "id": "point_color", "label": "Color", "default": "#ef4444" },
+    { "type": "color", "id": "point_border_color", "label": "Border color", "default": "#ffffff" },
+    { "type": "range", "id": "point_border_width", "label": "Border width", "min": 0, "max": 6, "step": 1, "unit": "px", "default": 2 },
+    { "type": "range", "id": "point_size_desktop", "label": "Font size desktop", "min": 10, "max": 40, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "point_size_mobile", "label": "Font size mobile", "min": 10, "max": 36, "step": 1, "unit": "px", "default": 16 },
+    { "type": "header", "content": "Tooltip" },
+    { "type": "color", "id": "tooltip_background", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "tooltip_border_color", "label": "Border color", "default": "#e5e7eb" },
+    { "type": "range", "id": "tooltip_border_width", "label": "Border width", "min": 0, "max": 6, "step": 1, "unit": "px", "default": 1 },
+    { "type": "range", "id": "tooltip_radius", "label": "Radius", "min": 0, "max": 36, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "tooltip_width", "label": "Width", "min": 180, "max": 420, "step": 10, "unit": "px", "default": 280 },
+    { "type": "checkbox", "id": "enable_shadow", "label": "Enable shadow", "default": true },
+    { "type": "header", "content": "Title" },
+    { "type": "color", "id": "title_color", "label": "Color", "default": "#111827" },
+    { "type": "range", "id": "title_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "title_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 15 },
+    { "type": "select", "id": "title_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "title_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 700 },
+    { "type": "range", "id": "title_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 120 },
+    { "type": "select", "id": "title_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] },
+    { "type": "header", "content": "Text" },
+    { "type": "color", "id": "text_color", "label": "Color", "default": "#4b5563" },
+    { "type": "range", "id": "text_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 28, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "text_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 13 },
+    { "type": "select", "id": "text_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "text_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 400 },
+    { "type": "range", "id": "text_line_height", "label": "Line height", "min": 80, "max": 220, "step": 5, "unit": "%", "default": 150 },
+    { "type": "select", "id": "text_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] }
+  ],
+  "presets": [
+    { "name": "Hotspot",
+  }
+  ]
+}
+{% endschema %}

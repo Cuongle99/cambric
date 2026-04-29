@@ -1,0 +1,38 @@
+<ap-compare-drawer
+  class="compare-drawer"
+  data-compare-url="/pages/compare"
+  data-empty-title="No products in compare list"
+  data-empty-copy="Add products to compare and see differences quickly."
+  data-clear-label="Clear all"
+  data-compare-label="Compare"
+>
+  <dialog
+    class="compare-drawer__panel"
+    data-compare-drawer-panel
+    aria-label="Compare products"
+    aria-hidden="true"
+    tabindex="-1"
+  >
+    <header class="compare-drawer__header">
+      <p class="compare-drawer__title">Compare products</p>
+      <button type="button" class="compare-drawer__close" data-compare-drawer-close aria-label="Close compare drawer">
+        {%- render 'icons', icon: 'close' -%}
+      </button>
+    </header>
+
+    <div class="compare-drawer__content">
+      <p class="compare-drawer__status" data-compare-drawer-status aria-live="polite"></p>
+      <div class="compare-drawer__list" data-compare-drawer-list></div>
+      <section class="compare-drawer__empty" data-compare-drawer-empty hidden>
+        <h2 class="compare-drawer__empty-title">No products in compare list</h2>
+        <p class="compare-drawer__empty-copy">Add products to compare and see differences quickly.</p>
+      </section>
+    </div>
+
+    <footer class="compare-drawer__footer">
+      <a href="/pages/compare" class="compare-drawer__compare-button" data-compare-drawer-compare>Compare</a>
+      <button type="button" class="compare-drawer__clear-button" data-compare-drawer-clear>Clear all</button>
+    </footer>
+  </dialog>
+</ap-compare-drawer>
+

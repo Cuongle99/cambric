@@ -1,0 +1,558 @@
+{%- liquid
+  assign layout_mode = block.settings.layout_mode | default: 'fixed'
+  assign width_mode = block.settings.width_mode | default: 'fill'
+  assign custom_class = block.settings.custom_class | strip
+
+  assign custom_width_value = block.settings.custom_width | strip
+  if custom_width_value == blank
+    assign custom_width_value = '100%'
+  elsif custom_width_value contains '%'
+    assign custom_width_value = custom_width_value
+  elsif custom_width_value contains 'px'
+    assign custom_width_value = custom_width_value
+  elsif custom_width_value contains 'rem'
+    assign custom_width_value = custom_width_value
+  elsif custom_width_value contains 'em'
+    assign custom_width_value = custom_width_value
+  elsif custom_width_value contains 'vw'
+    assign custom_width_value = custom_width_value
+  else
+    assign custom_width_value = custom_width_value | append: '%'
+  endif
+
+  assign content_max_width = block.settings.content_max_width | strip
+  if content_max_width == blank
+    assign content_max_width = '100%'
+  endif
+
+  assign block_position = 'stretch'
+  case block.settings.position
+    when 'top'
+      assign block_position = 'flex-start'
+    when 'center'
+      assign block_position = 'center'
+    when 'bottom'
+      assign block_position = 'flex-end'
+  endcase
+
+  assign item_width = '100%'
+  if block.settings.item_justify != 'stretch'
+    assign item_width = 'auto'
+  endif
+
+  assign item_max_width_css = '100%'
+  if block.settings.item_max_width > 0
+    assign item_max_width_css = block.settings.item_max_width | append: 'px'
+  endif
+-%}
+
+<div
+  class="block-grid block-grid--mode-{{ layout_mode }} block-grid--width-{{ width_mode }}{% if request.visual_preview_mode %} is-visible{% endif %}{% if custom_class != blank %} {{ custom_class }}{% endif %}"
+  style="
+    --block-grid-position: {{ block_position }};
+    --block-grid-custom-width: {{ custom_width_value }};
+    --block-grid-content-max-width: {{ content_max_width }};
+
+    --block-grid-columns-desktop: {{ block.settings.columns_desktop }};
+    --block-grid-columns-tablet: {{ block.settings.columns_tablet }};
+    --block-grid-columns-mobile: {{ block.settings.columns_mobile }};
+
+    --block-grid-min-column-width-desktop: {{ block.settings.min_column_width_desktop }}px;
+    --block-grid-min-column-width-tablet: {{ block.settings.min_column_width_tablet }}px;
+    --block-grid-min-column-width-mobile: {{ block.settings.min_column_width_mobile }}px;
+
+    --block-grid-column-gap-desktop: {{ block.settings.column_gap_desktop }}px;
+    --block-grid-column-gap-tablet: {{ block.settings.column_gap_tablet }}px;
+    --block-grid-column-gap-mobile: {{ block.settings.column_gap_mobile }}px;
+    --block-grid-row-gap-desktop: {{ block.settings.row_gap_desktop }}px;
+    --block-grid-row-gap-tablet: {{ block.settings.row_gap_tablet }}px;
+    --block-grid-row-gap-mobile: {{ block.settings.row_gap_mobile }}px;
+
+    --block-grid-item-justify: {{ block.settings.item_justify }};
+    --block-grid-item-align: {{ block.settings.item_align }};
+    --block-grid-item-width: {{ item_width }};
+    --block-grid-item-max-width: {{ item_max_width_css }};
+
+    --block-grid-padding-top-desktop: {{ block.settings.padding_top }}px;
+    --block-grid-padding-top-mobile: {{ block.settings.padding_top_mobile }}px;
+    --block-grid-padding-bottom-desktop: {{ block.settings.padding_bottom }}px;
+    --block-grid-padding-bottom-mobile: {{ block.settings.padding_bottom_mobile }}px;
+    --block-grid-padding-left-desktop: {{ block.settings.padding_left }}px;
+    --block-grid-padding-left-mobile: {{ block.settings.padding_left_mobile }}px;
+    --block-grid-padding-right-desktop: {{ block.settings.padding_right }}px;
+    --block-grid-padding-right-mobile: {{ block.settings.padding_right_mobile }}px;
+
+    --block-grid-bg: {{ block.settings.background_color }};
+    --block-grid-border-width: {{ block.settings.border_width }}px;
+    --block-grid-border-color: {{ block.settings.border_color }};
+    --block-grid-radius: {{ block.settings.border_radius }}px;
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="block-grid__inner">
+    {%- content_for 'blocks' -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .block-grid {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    align-self: var(--block-grid-position, stretch);
+  }
+
+  .block-grid--width-fill {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .block-grid--width-fit {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .block-grid--width-custom {
+    width: min(100%, var(--block-grid-custom-width, 100%));
+    max-width: 100%;
+  }
+
+  .block-grid__inner {
+    display: grid;
+    width: 100%;
+    max-width: var(--block-grid-content-max-width, 100%);
+    margin-left: auto;
+    margin-right: auto;
+    grid-template-columns: repeat(var(--block-grid-columns-desktop, 3), minmax(0, 1fr));
+    column-gap: var(--block-grid-column-gap-desktop, 24px);
+    row-gap: var(--block-grid-row-gap-desktop, 24px);
+    justify-items: var(--block-grid-item-justify, stretch);
+    align-items: var(--block-grid-item-align, stretch);
+    padding-top: var(--block-grid-padding-top-desktop, 0px);
+    padding-bottom: var(--block-grid-padding-bottom-desktop, 0px);
+    padding-left: var(--block-grid-padding-left-desktop, 0px);
+    padding-right: var(--block-grid-padding-right-desktop, 0px);
+    background: var(--block-grid-bg, transparent);
+    border: var(--block-grid-border-width, 0px) solid var(--block-grid-border-color, transparent);
+    border-radius: var(--block-grid-radius, 0px);
+    box-sizing: border-box;
+  }
+
+  .block-grid--mode-autofit .block-grid__inner {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--block-grid-min-column-width-desktop, 240px)), 1fr));
+  }
+
+  .block-grid__inner > * {
+    min-width: 0;
+    width: var(--block-grid-item-width, 100%);
+    max-width: var(--block-grid-item-max-width, 100%);
+    justify-self: var(--block-grid-item-justify, stretch);
+    align-self: var(--block-grid-item-align, stretch);
+  }
+
+  .block-grid__inner > * > * {
+    max-width: 100%;
+  }
+
+  @media (max-width: 1024px) {
+    .block-grid--mode-fixed .block-grid__inner {
+      grid-template-columns: repeat(var(--block-grid-columns-tablet, var(--block-grid-columns-desktop, 3)), minmax(0, 1fr));
+    }
+
+    .block-grid--mode-autofit .block-grid__inner {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--block-grid-min-column-width-tablet, var(--block-grid-min-column-width-desktop, 240px))), 1fr));
+    }
+
+    .block-grid__inner {
+      column-gap: var(--block-grid-column-gap-tablet, var(--block-grid-column-gap-desktop, 24px));
+      row-gap: var(--block-grid-row-gap-tablet, var(--block-grid-row-gap-desktop, 24px));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .block-grid--mode-fixed .block-grid__inner {
+      grid-template-columns: repeat(var(--block-grid-columns-mobile, var(--block-grid-columns-tablet, var(--block-grid-columns-desktop, 1))), minmax(0, 1fr));
+    }
+
+    .block-grid--mode-autofit .block-grid__inner {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--block-grid-min-column-width-mobile, var(--block-grid-min-column-width-tablet, var(--block-grid-min-column-width-desktop, 240px)))), 1fr));
+    }
+
+    .block-grid__inner {
+      column-gap: var(--block-grid-column-gap-mobile, var(--block-grid-column-gap-tablet, var(--block-grid-column-gap-desktop, 16px)));
+      row-gap: var(--block-grid-row-gap-mobile, var(--block-grid-row-gap-tablet, var(--block-grid-row-gap-desktop, 16px)));
+      padding-top: var(--block-grid-padding-top-mobile, var(--block-grid-padding-top-desktop, 0px));
+      padding-bottom: var(--block-grid-padding-bottom-mobile, var(--block-grid-padding-bottom-desktop, 0px));
+      padding-left: var(--block-grid-padding-left-mobile, var(--block-grid-padding-left-desktop, 0px));
+      padding-right: var(--block-grid-padding-right-mobile, var(--block-grid-padding-right-desktop, 0px));
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Grid",
+  "tag": null,
+  "blocks": [
+    { "type": "@theme" }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout_mode",
+      "label": "Grid mode",
+      "default": "fixed",
+      "options": [
+        { "value": "fixed", "label": "Fixed columns" },
+        { "value": "autofit", "label": "Auto fit" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Width mode",
+      "default": "fill",
+      "options": [
+        { "value": "fit", "label": "Fit" },
+        { "value": "fill", "label": "Fill" },
+        { "value": "custom", "label": "Custom" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "custom_width",
+      "label": "Custom width",
+      "default": "100%",
+      "visible_if": "{{ block.settings.width_mode == 'custom' }}",
+      "info": "Example: 960px, 80%, 64rem."
+    },
+    {
+      "type": "text",
+      "id": "content_max_width",
+      "label": "Content max width",
+      "default": "100%",
+      "info": "Any valid CSS value. Leave blank to use 100%."
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position",
+      "default": "stretch",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" },
+        { "value": "stretch", "label": "Stretch" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Grid"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns - desktop",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 3,
+      "visible_if": "{{ block.settings.layout_mode == 'fixed' }}"
+    },
+    {
+      "type": "range",
+      "id": "columns_tablet",
+      "label": "Columns - tablet",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 2,
+      "visible_if": "{{ block.settings.layout_mode == 'fixed' }}"
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "label": "Columns - mobile",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 1,
+      "visible_if": "{{ block.settings.layout_mode == 'fixed' }}"
+    },
+    {
+      "type": "range",
+      "id": "min_column_width_desktop",
+      "label": "Min column width - desktop",
+      "min": 120,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 240,
+      "visible_if": "{{ block.settings.layout_mode == 'autofit' }}"
+    },
+    {
+      "type": "range",
+      "id": "min_column_width_tablet",
+      "label": "Min column width - tablet",
+      "min": 120,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 200,
+      "visible_if": "{{ block.settings.layout_mode == 'autofit' }}"
+    },
+    {
+      "type": "range",
+      "id": "min_column_width_mobile",
+      "label": "Min column width - mobile",
+      "min": 120,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 160,
+      "visible_if": "{{ block.settings.layout_mode == 'autofit' }}"
+    },
+    {
+      "type": "range",
+      "id": "column_gap_desktop",
+      "label": "Column gap - desktop",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "column_gap_tablet",
+      "label": "Column gap - tablet",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "column_gap_mobile",
+      "label": "Column gap - mobile",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "row_gap_desktop",
+      "label": "Row gap - desktop",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "row_gap_tablet",
+      "label": "Row gap - tablet",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "row_gap_mobile",
+      "label": "Row gap - mobile",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Items"
+    },
+    {
+      "type": "select",
+      "id": "item_justify",
+      "label": "Horizontal align",
+      "default": "stretch",
+      "options": [
+        { "value": "stretch", "label": "Stretch" },
+        { "value": "start", "label": "Start" },
+        { "value": "center", "label": "Center" },
+        { "value": "end", "label": "End" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "item_align",
+      "label": "Vertical align",
+      "default": "stretch",
+      "options": [
+        { "value": "stretch", "label": "Stretch" },
+        { "value": "start", "label": "Start" },
+        { "value": "center", "label": "Center" },
+        { "value": "end", "label": "End" }
+      ]
+    },
+    {
+      "type": "number",
+      "id": "item_max_width",
+      "label": "Item max width (px)",
+      "default": 0,
+      "info": "0 = full column width"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top - desktop",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top - mobile",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom - desktop",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom - mobile",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left",
+      "label": "Left - desktop",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "Left - mobile",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right",
+      "label": "Right - desktop",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "Right - mobile",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "transparent",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#d1d5db",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Advanced"
+    },
+    {
+      "type": "text",
+      "id": "custom_class",
+      "label": "Custom class"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Grid",
+      "settings": {
+        "layout_mode": "fixed",
+        "columns_desktop": 3,
+        "columns_tablet": 2,
+        "columns_mobile": 1
+      }
+    }
+  ]
+}
+{% endschema %}

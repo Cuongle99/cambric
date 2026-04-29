@@ -1,0 +1,31 @@
+{%- assign product = closest.product -%}
+{%- if product.vendor != blank -%}
+      <div
+        class="product-card__vendor"
+        style="
+          --fp-card-vendor-color: {{ block.settings.color }};
+        "
+      >
+        {{ product.vendor | escape }}
+      </div>
+    {%- endif -%}
+
+{% schema %}
+{
+  "name": "Product Card Vendor",
+  "tag": null,
+  "settings": [
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color",
+      "default": "#6b7280"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Card Vendor"
+    }
+  ]
+}
+{% endschema %}

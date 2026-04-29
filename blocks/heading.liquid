@@ -1,0 +1,198 @@
+{%- liquid
+  assign heading_content = block.settings.heading
+  assign use_custom_font = block.settings.use_custom_font
+
+  assign heading_line_height = block.settings.line_height | default: 130
+  assign heading_margin_bottom = block.settings.margin_top | default: 0
+  assign heading_margin_bottom_mobile = block.settings.margin_top_mobile | default: 0
+
+  assign heading_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+-%}
+
+{%- liquid
+  assign enable_animation = block.settings.enable_animation
+-%}
+
+<div
+  class="block-heading {% if block.settings.use_custom_font %}block-heading_custom{% endif %}{% if enable_animation %} animate--slide-up{% if request.visual_preview_mode %} is-visible{% endif %}{% endif %}{% if block.settings.custom_class != blank %} {{ block.settings.custom_class }}{% endif %}"
+  style="
+    {%- if use_custom_font -%}
+      --block-heading-font-weight: {{ block.settings.custom_font_weight }};
+      --block-heading-font-size: clamp({{ block.settings.font_size_mobile }}px, calc({{ block.settings.font_size_mobile }}px + ({{ block.settings.font_size }} - {{ block.settings.font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.font_size }}px);
+    {%- endif -%}
+    --block-heading-color: {{ block.settings.color }};
+    --block-heading-line-height: {{ heading_line_height }}%;
+    --block-heading-margin-bottom: {{ heading_margin_bottom }}px;
+    --block-heading-margin-bottom-mobile: {{ heading_margin_bottom_mobile }}px;
+    --block-heading-font-family: {{ heading_font_family }};
+  "
+  {{ block.shopify_attributes }}
+>
+  {%- if heading_content != blank -%}
+    {{ heading_content }}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .block-heading {
+    margin-bottom: var(--block-heading-margin-bottom, 0px);
+  }
+
+  .block-heading > * {
+    margin: 0;
+  }
+
+  .block-heading.block-heading_custom :is(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    font-family: var(--block-heading-font-family, var(--font-heading--family, var(--font-primary--family)));
+    font-weight: var(--block-heading-font-weight, var(--font-heading--weight));   
+    line-height: var(--block-heading-line-height, var(--type-heading-line-height));
+    
+  }
+  .block-heading :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--block-heading-color, var(--color-heading));
+  }
+
+  .block-heading.block-heading_custom h1 {
+    font-size: var(--block-heading-font-size, var(--type-heading-h1-size));
+  }
+  .block-heading.block-heading_custom h2 {
+    font-size: var(--block-heading-font-size, var(--type-heading-h2-size));
+  }
+  .block-heading.block-heading_custom h3 {
+    font-size: var(--block-heading-font-size, var(--type-heading-h3-size));
+  }
+  .block-heading.block-heading_custom h4 {
+    font-size: var(--block-heading-font-size, var(--type-heading-h4-size));
+  }
+  .block-heading.block-heading_custom h5 {
+    font-size: var(--block-heading-font-size, var(--type-heading-h5-size));
+  }
+  .block-heading.block-heading_custom h6 {
+    font-size: var(--block-heading-font-size, var(--type-heading-h6-size));
+  }
+
+  .block-heading :is(a, strong, em, span) {
+    color: inherit;
+  }
+
+  .block-heading :is(p, ul, ol) {
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .block-heading {
+      margin-bottom: var(--block-heading-margin-bottom-mobile, 0px);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Heading",
+  "tag": null,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<h2>Heading</h2>"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable animation",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_font",
+      "label": "Custom font",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "custom_font_weight",
+      "label": "Font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 700,
+      "visible_if": "{{ block.settings.use_custom_font }}"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size",
+      "min": 10,
+      "max": 110,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "visible_if": "{{ block.settings.use_custom_font }}"
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "label": "Font size - mobile",
+      "min": 10,
+      "max": 110,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "visible_if": "{{ block.settings.use_custom_font }}"
+    },
+    {
+      "type": "range",
+      "id": "line_height",
+      "label": "Line height",
+      "min": 80,
+      "max": 220,
+      "step": 5,
+      "unit": "%",
+      "default": 130,
+      "visible_if": "{{ block.settings.use_custom_font }}"
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Margin bottom",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_top_mobile",
+      "label": "Margin bottom - mobile",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color",
+      "alpha": true,
+      "default": "#111827"
+    },
+    {
+      "type": "text",
+      "id": "custom_class",
+      "label": "Custom class"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Heading",
+      "settings": {
+        "heading": "<h2>Shop The New Season</h2>"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,247 @@
+{%- liquid
+  assign drawer_id = 'HeaderSearchDrawer-' | append: section.id | append: '-' | append: block.id
+  assign predictive_show_collections = block.settings.predictive_show_collections
+  assign predictive_show_articles = block.settings.predictive_show_articles
+  assign predictive_show_pages = block.settings.predictive_show_pages
+  assign input_icon_color = block.settings.input_icon_color
+  assign search_results_background_color = block.settings.search_results_background_color
+  assign search_results_border_color = block.settings.search_results_border_color
+  assign search_results_title_color = block.settings.search_results_title_color
+  assign search_results_text_color = block.settings.search_results_text_color
+  assign search_results_hover_color = block.settings.search_results_hover_color
+-%}
+
+<div
+  class="header-block header-block--search"
+  data-search-display-mode="{{ block.settings.display_mode }}"
+  style="
+    --header-search-input-icon-color: {{ input_icon_color }};
+    --header-search-results-surface: {{ search_results_background_color }};
+    --header-search-results-border-color: {{ search_results_border_color }};
+    --header-search-results-title-color: {{ search_results_title_color }};
+    --header-search-results-text-color: {{ search_results_text_color }};
+    --header-search-results-hover-color: {{ search_results_hover_color }};
+  "
+  {{ block.shopify_attributes }}
+>
+  {%- if block.settings.display_mode == 'input' -%}
+    <div class="header-search-inline-wrapper" data-header-predictive-root data-predictive-mode="inline">
+      <form
+        action="{{ routes.search_url }}"
+        method="get"
+        role="search"
+        class="header-search-inline"
+        data-header-predictive-form
+        data-predictive-limit="{{ block.settings.predictive_limit | default: 6 }}"
+        data-predictive-min-chars="3"
+        data-predictive-show-collections="{{ predictive_show_collections }}"
+        data-predictive-show-articles="{{ predictive_show_articles }}"
+        data-predictive-show-pages="{{ predictive_show_pages }}"
+      >
+        <input
+          type="search"
+          name="q"
+          class="header-search-inline__input"
+          placeholder="{{ block.settings.search_placeholder | default: 'Search products' | escape }}"
+          autocomplete="off"
+          aria-label="{{ block.settings.search_placeholder | default: 'Search products' | escape }}"
+          data-header-predictive-input
+        >
+        <button type="submit" class="header-icon-button" aria-label="Search">
+          <span class="header-icon" style="--header-icon-size: {{ block.settings.icon_size }}px;">
+            {%- render 'icons', icon: 'search' -%}
+          </span>
+        </button>
+      </form>
+      <p class="visually-hidden" data-header-predictive-status aria-live="polite"></p>
+      <div class="header-search-inline__results" data-header-predictive-results></div>
+    </div>
+  {%- else -%}
+    <button
+      type="button"
+      class="header-icon-button"
+      data-header-search-open
+      aria-controls="{{ drawer_id }}"
+      aria-expanded="false"
+    >
+      <span class="header-icon" style="--header-icon-size: {{ block.settings.icon_size }}px;">
+        {%- render 'icons', icon: 'search' -%}
+      </span>
+      <span class="visually-hidden">{{ block.settings.search_placeholder | default: 'Search products' | escape }}</span>
+    </button>
+
+    <div id="{{ drawer_id }}" class="header-search-drawer" data-header-search-drawer hidden>
+      <button type="button" class="header-search-drawer__overlay" data-header-search-close tabindex="-1" aria-label="Close search"></button>
+      <div
+        class="header-search-drawer__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search"
+        data-header-predictive-root
+        data-predictive-mode="drawer"
+      >
+        <div class="header-search-drawer__header">
+          <p class="header-search-drawer__title">Search</p>
+          <button type="button" class="header-icon-button" data-header-search-close aria-label="Close search">
+            <span class="header-icon" style="--header-icon-size: 20px;">
+              {{ 'icon-close.svg' | inline_asset_content }}
+            </span>
+          </button>
+        </div>
+
+        <form
+          action="{{ routes.search_url }}"
+          method="get"
+          role="search"
+          class="header-search-drawer__form"
+          data-header-predictive-form
+          data-predictive-limit="{{ block.settings.predictive_limit | default: 6 }}"
+          data-predictive-min-chars="3"
+          data-predictive-show-collections="{{ predictive_show_collections }}"
+          data-predictive-show-articles="{{ predictive_show_articles }}"
+          data-predictive-show-pages="{{ predictive_show_pages }}"
+        >
+          <input
+            type="search"
+            name="q"
+            class="header-search-drawer__input"
+            placeholder="{{ block.settings.search_placeholder | default: 'Search products' | escape }}"
+            autocomplete="off"
+            aria-label="{{ block.settings.search_placeholder | default: 'Search products' | escape }}"
+            data-header-predictive-input
+          >
+          <button type="submit" class="header-icon-button" aria-label="Search">
+            <span class="header-icon" style="--header-icon-size: 18px;">
+              {%- render 'icons', icon: 'search' -%}
+            </span>
+          </button>
+        </form>
+
+        <p class="header-search-drawer__status" data-header-predictive-status></p>
+        <div class="header-search-drawer__results" data-header-predictive-results></div>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .header-block--search[data-search-display-mode='input'] .header-search-inline .header-icon-button {
+    color: var(--header-search-input-icon-color, inherit);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Search",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "display_mode",
+      "label": "Display mode",
+      "default": "icon",
+      "options": [
+        { "value": "icon", "label": "Icon" },
+        { "value": "input", "label": "Input" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder",
+      "default": "Search products"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 14,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "input_icon_color",
+      "label": "Input icon color",
+      "default": "#111827",
+      "visible_if": "{{ block.settings.display_mode == 'input' }}"
+    },
+    {
+      "type": "range",
+      "id": "predictive_limit",
+      "label": "Predictive results limit",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Predictive search sources"
+    },
+    {
+      "type": "paragraph",
+      "content": "Products are always included."
+    },
+    {
+      "type": "checkbox",
+      "id": "predictive_show_collections",
+      "label": "Show collections",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "predictive_show_articles",
+      "label": "Show blog posts",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "predictive_show_pages",
+      "label": "Show pages",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "search_results_background_color",
+      "label": "Results background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "search_results_border_color",
+      "label": "Results border",
+      "default": "#D1D5DB"
+    },
+    {
+      "type": "color",
+      "id": "search_results_title_color",
+      "label": "Results section title",
+      "default": "#6B7280"
+    },
+    {
+      "type": "color",
+      "id": "search_results_text_color",
+      "label": "Results text",
+      "default": "#111827"
+    },
+    {
+      "type": "color",
+      "id": "search_results_hover_color",
+      "label": "Results hover",
+      "default": "#2563EB"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Search"
+    }
+  ]
+}
+{% endschema %}

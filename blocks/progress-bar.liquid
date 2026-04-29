@@ -1,0 +1,219 @@
+{%- liquid
+  assign progress_current = block.settings.current_value | default: 45
+  assign progress_max = block.settings.maximum_value | default: 100
+  assign progress_percent = progress_current | times: 100.0 | divided_by: progress_max
+  if progress_percent < 0
+    assign progress_percent = 0
+  endif
+  if progress_percent > 100
+    assign progress_percent = 100
+  endif
+
+  assign number_font_family = 'var(--font-primary--family)'
+  case block.settings.number_font_family
+    when 'heading'
+      assign number_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign number_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+
+  assign text_font_family = 'var(--font-primary--family)'
+  case block.settings.text_font_family
+    when 'heading'
+      assign text_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign text_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+-%}
+
+<ap-progress-bar
+  class="block-progress-bar block-progress-bar--align-{{ block.settings.alignment }}"
+  data-target-percent="{{ progress_percent }}"
+  data-duration="{{ block.settings.animation_duration }}"
+  style="
+    --progress-gap: clamp({{ block.settings.gap_mobile }}px, calc({{ block.settings.gap_mobile }}px + ({{ block.settings.gap_desktop }} - {{ block.settings.gap_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.gap_desktop }}px);
+    --progress-height: clamp({{ block.settings.height_mobile }}px, calc({{ block.settings.height_mobile }}px + ({{ block.settings.height_desktop }} - {{ block.settings.height_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.height_desktop }}px);
+    --progress-radius: {{ block.settings.radius }}px;
+    --progress-track: {{ block.settings.track_color }};
+    --progress-fill: {{ block.settings.fill_color }};
+    --progress-text-color: {{ block.settings.text_color }};
+    --progress-text-family: {{ text_font_family }};
+    --progress-text-size: clamp({{ block.settings.text_font_size_mobile }}px, calc({{ block.settings.text_font_size_mobile }}px + ({{ block.settings.text_font_size_desktop }} - {{ block.settings.text_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.text_font_size_desktop }}px);
+    --progress-text-weight: {{ block.settings.text_font_weight }};
+    --progress-text-line-height: {{ block.settings.text_line_height | divided_by: 100.0 }};
+    --progress-text-transform: {{ block.settings.text_text_transform }};
+    --progress-number-color: {{ block.settings.number_color }};
+    --progress-number-family: {{ number_font_family }};
+    --progress-number-size: clamp({{ block.settings.number_font_size_mobile }}px, calc({{ block.settings.number_font_size_mobile }}px + ({{ block.settings.number_font_size_desktop }} - {{ block.settings.number_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.number_font_size_desktop }}px);
+    --progress-number-weight: {{ block.settings.number_font_weight }};
+    --progress-number-line-height: {{ block.settings.number_line_height | divided_by: 100.0 }};
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="block-progress-bar__inner">
+    <div class="block-progress-bar__meta">
+      {%- if block.settings.label != blank -%}
+        <div class="block-progress-bar__label">{{ block.settings.label }}</div>
+      {%- endif -%}
+
+      <div class="block-progress-bar__values">
+        {%- if block.settings.show_percentage -%}
+          <span class="block-progress-bar__percentage" data-progress-percentage>{{ progress_percent | round }}%</span>
+        {%- endif -%}
+
+        {%- if block.settings.show_values -%}
+          <span class="block-progress-bar__numbers">{{ block.settings.prefix }}{{ progress_current }}{{ block.settings.suffix }} / {{ progress_max }}</span>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="block-progress-bar__track" aria-hidden="true">
+      <span class="block-progress-bar__fill" data-progress-fill style="width: 0%"></span>
+    </div>
+  </div>
+</ap-progress-bar>
+
+<script src="{{ 'ap-progress-bar.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .block-progress-bar {
+    display: block;
+    width: 100%;
+  }
+
+  .block-progress-bar__inner {
+    display: grid;
+    gap: var(--progress-gap, 10px);
+  }
+
+  .block-progress-bar__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .block-progress-bar__label {
+    font-family: var(--progress-text-family, inherit);
+    font-size: var(--progress-text-size, 14px);
+    line-height: var(--progress-text-line-height, 1.4);
+    font-weight: var(--progress-text-weight, 500);
+    color: var(--progress-text-color, currentColor);
+    text-transform: var(--progress-text-transform, none);
+  }
+
+  .block-progress-bar__values {
+    display: inline-flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+
+  .block-progress-bar__percentage,
+  .block-progress-bar__numbers {
+    font-family: var(--progress-number-family, inherit);
+    font-size: var(--progress-number-size, 14px);
+    line-height: var(--progress-number-line-height, 1.2);
+    font-weight: var(--progress-number-weight, 700);
+    color: var(--progress-number-color, currentColor);
+  }
+
+  .block-progress-bar__track {
+    width: 100%;
+    height: var(--progress-height, 12px);
+    border-radius: var(--progress-radius, 999px);
+    background: var(--progress-track, #e5e7eb);
+    overflow: hidden;
+  }
+
+  .block-progress-bar__fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: var(--progress-fill, #22c55e);
+    transition: width 0.2s linear;
+  }
+
+  .block-progress-bar--align-left {
+    text-align: left;
+  }
+
+  .block-progress-bar--align-center {
+    text-align: center;
+  }
+
+  .block-progress-bar--align-right {
+    text-align: right;
+  }
+
+  .block-progress-bar--align-center .block-progress-bar__meta {
+    justify-content: center;
+  }
+
+  .block-progress-bar--align-right .block-progress-bar__meta {
+    justify-content: flex-end;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Progress bar",
+  "tag": null,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "label", "label": "Label", "default": "Progress" },
+    { "type": "number", "id": "current_value", "label": "Current value", "default": 45 },
+    { "type": "number", "id": "maximum_value", "label": "Maximum value", "default": 100 },
+    { "type": "text", "id": "prefix", "label": "Prefix" },
+    { "type": "text", "id": "suffix", "label": "Suffix", "default": "%" },
+    { "type": "checkbox", "id": "show_percentage", "label": "Show percentage", "default": true },
+    { "type": "checkbox", "id": "show_values", "label": "Show values", "default": false },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "alignment", "label": "Alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ] },
+    { "type": "range", "id": "gap_desktop", "label": "Gap desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "gap_mobile", "label": "Gap mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 8 },
+    { "type": "header", "content": "Bar" },
+    { "type": "color", "id": "track_color", "label": "Track color", "default": "#e5e7eb" },
+    { "type": "color", "id": "fill_color", "label": "Fill color", "default": "#22c55e" },
+    { "type": "range", "id": "height_desktop", "label": "Height desktop", "min": 4, "max": 40, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "height_mobile", "label": "Height mobile", "min": 4, "max": 32, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "radius", "label": "Radius", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 100 },
+    { "type": "number", "id": "animation_duration", "label": "Animation duration", "default": 1200 },
+    { "type": "header", "content": "Number" },
+    { "type": "color", "id": "number_color", "label": "Color", "default": "#111827" },
+    { "type": "range", "id": "number_font_size_desktop", "label": "Font size desktop", "min": 10, "max": 36, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "number_font_size_mobile", "label": "Font size mobile", "min": 10, "max": 32, "step": 1, "unit": "px", "default": 13 },
+    { "type": "select", "id": "number_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "number_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 700 },
+    { "type": "range", "id": "number_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 120 },
+    { "type": "header", "content": "Text" },
+    { "type": "color", "id": "text_color", "label": "Color", "default": "#4b5563" },
+    { "type": "range", "id": "text_font_size_desktop", "label": "Font size desktop", "min": 10, "max": 36, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "text_font_size_mobile", "label": "Font size mobile", "min": 10, "max": 32, "step": 1, "unit": "px", "default": 13 },
+    { "type": "select", "id": "text_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "text_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 500 },
+    { "type": "range", "id": "text_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 140 },
+    { "type": "select", "id": "text_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] }
+  ],
+  "presets": [
+    { "name": "Progress bar" }
+  ]
+}
+{% endschema %}

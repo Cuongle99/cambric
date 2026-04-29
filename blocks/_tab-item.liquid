@@ -1,0 +1,298 @@
+{%- liquid
+  assign tab_label = block.settings.label | strip
+  assign tab_id = block.id
+  assign is_visual_preview = request.visual_preview_mode
+  assign tab_direction = block.settings.direction | default: 'row'
+  assign tab_direction_reverse = block.settings.direction_reverse | default: false
+  assign tab_wrap = block.settings.wrap | default: 'nowrap'
+  assign tab_align = block.settings.align | default: 'center'
+  assign tab_justify = block.settings.justify | default: 'flex-start'
+  assign tab_gap = block.settings.gap | default: 0
+
+  assign tab_direction_mobile = block.settings.direction_mobile | default: tab_direction
+  assign tab_direction_reverse_mobile = block.settings.direction_reverse_mobile | default: tab_direction_reverse
+  assign tab_wrap_mobile = block.settings.wrap_mobile | default: tab_wrap
+  assign tab_align_mobile = block.settings.align_mobile | default: tab_align
+  assign tab_justify_mobile = block.settings.justify_mobile | default: tab_justify
+  assign tab_gap_mobile = block.settings.gap_mobile | default: tab_gap
+
+  if tab_label == blank
+    assign tab_label = 'Tab'
+  endif
+-%}
+
+<div
+  class="tabs-block__item{% if is_visual_preview %} is-preview{% endif %}"
+  data-tab-item
+  data-tab-id="{{ tab_id }}"
+  style="--tabs-block-gap: {{ tab_gap }}px; --tabs-block-gap-mobile: {{ tab_gap_mobile }}px;"
+  {{ block.shopify_attributes }}
+>
+  <button
+    class="tabs-block__tab-button"
+    type="button"
+    data-tab="{{ tab_id }}"
+    aria-selected="{% if is_visual_preview %}true{% else %}false{% endif %}"
+    aria-expanded="{% if is_visual_preview %}true{% else %}false{% endif %}"
+    tabindex="{% if is_visual_preview %}0{% else %}-1{% endif %}"
+  >
+    {{ tab_label }}
+  </button>
+
+  <div class="tabs-block__panel{% if is_visual_preview %} is-active{% endif %}" data-panel="{{ tab_id }}"{% unless is_visual_preview %} hidden{% endunless %}>
+    <div class="tabs-block__panel-inner tabs-block__item--direction-{{ tab_direction }}{% if tab_direction_reverse %} tabs-block__item--direction-reverse{% endif %} tabs-block__item--wrap-{{ tab_wrap }} tabs-block__item--align-{{ tab_align }} tabs-block__item--justify-{{ tab_justify }} tabs-block__item--direction-mobile-{{ tab_direction_mobile }}{% if tab_direction_reverse_mobile %} tabs-block__item--direction-mobile-reverse{% endif %} tabs-block__item--wrap-mobile-{{ tab_wrap_mobile }} tabs-block__item--align-mobile-{{ tab_align_mobile }} tabs-block__item--justify-mobile-{{ tab_justify_mobile }}">
+      {%- content_for 'blocks' -%}
+    </div>
+  </div>
+</div>
+
+{%- stylesheet -%}
+  .tabs-block__panel-inner {
+    display: flex;
+    gap: var(--tabs-block-gap, 0px);
+  }
+
+  .tabs-block__item--direction-row {
+    flex-direction: row;
+  }
+
+  .tabs-block__item--direction-column {
+    flex-direction: column;
+  }
+
+  .tabs-block__item--direction-reverse {
+    flex-direction: row-reverse;
+  }
+
+  .tabs-block__item--wrap-wrap {
+    flex-wrap: wrap;
+  }
+
+  .tabs-block__item--wrap-nowrap {
+    flex-wrap: nowrap;
+  }
+
+  .tabs-block__item--align-flex-start {
+    align-items: flex-start;
+  }
+
+  .tabs-block__item--align-center {
+    align-items: center;
+  }
+
+  .tabs-block__item--align-flex-end {
+    align-items: flex-end;
+  }
+
+  .tabs-block__item--justify-flex-start {
+    justify-content: flex-start;
+  }
+
+  .tabs-block__item--justify-center {
+    justify-content: center;
+  }
+
+  .tabs-block__item--justify-flex-end {
+    justify-content: flex-end;
+  }
+
+  .tabs-block__item.is-preview {
+    opacity: 1;
+    visibility: visible;
+    display: inline-flex !important;
+  }
+
+  .tabs-block__item.is-preview .tabs-block__panel:not(.is-active) {
+    display: none;
+  }
+
+  @media screen and (max-width: 767px) {
+    .tabs-block__panel-inner {
+      gap: var(--tabs-block-gap-mobile, var(--tabs-block-gap, 0px));
+    }
+
+    .tabs-block__item--direction-mobile-row {
+      flex-direction: row;
+    }
+
+    .tabs-block__item--direction-mobile-column {
+      flex-direction: column;
+    }
+
+    .tabs-block__item--direction-mobile-reverse {
+      flex-direction: row-reverse;
+    }
+
+    .tabs-block__item--wrap-mobile-wrap {
+      flex-wrap: wrap;
+    }
+
+    .tabs-block__item--wrap-mobile-nowrap {
+      flex-wrap: nowrap;
+    }
+
+    .tabs-block__item--align-mobile-flex-start {
+      align-items: flex-start;
+    }
+
+    .tabs-block__item--align-mobile-center {
+      align-items: center;
+    }
+
+    .tabs-block__item--align-mobile-flex-end {
+      align-items: flex-end;
+    }
+
+    .tabs-block__item--justify-mobile-flex-start {
+      justify-content: flex-start;
+    }
+
+    .tabs-block__item--justify-mobile-center {
+      justify-content: center;
+    }
+
+    .tabs-block__item--justify-mobile-flex-end {
+      justify-content: flex-end;
+    }
+  }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Tab item",
+  "tag": null,
+  "blocks": [
+    { "type": "@theme" }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Tab label",
+      "default": "Tab"
+    },
+    { "type": "header", "content": "Layout settings" },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap - desktop",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "Gap - mobile",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction - desktop",
+      "default": "row",
+      "options": [
+        { "value": "row", "label": "Row" },
+        { "value": "column", "label": "Column" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "direction_mobile",
+      "label": "Direction - mobile",
+      "default": "row",
+      "options": [
+        { "value": "row", "label": "Row" },
+        { "value": "column", "label": "Column" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "direction_reverse",
+      "label": "Reverse direction - desktop",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "direction_reverse_mobile",
+      "label": "Reverse direction - mobile",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "wrap",
+      "label": "Wrap - desktop",
+      "default": "nowrap",
+      "options": [
+        { "value": "nowrap", "label": "No wrap" },
+        { "value": "wrap", "label": "Wrap" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "wrap_mobile",
+      "label": "Wrap - mobile",
+      "default": "nowrap",
+      "options": [
+        { "value": "nowrap", "label": "No wrap" },
+        { "value": "wrap", "label": "Wrap" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Align items - desktop",
+      "default": "center",
+      "options": [
+        { "value": "flex-start", "label": "Start" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "End" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "align_mobile",
+      "label": "Align items - mobile",
+      "default": "center",
+      "options": [
+        { "value": "flex-start", "label": "Start" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "End" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "justify",
+      "label": "Justify content - desktop",
+      "default": "flex-start",
+      "options": [
+        { "value": "flex-start", "label": "Start" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "End" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "justify_mobile",
+      "label": "Justify content - mobile",
+      "default": "flex-start",
+      "options": [
+        { "value": "flex-start", "label": "Start" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "End" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tab item"
+    }
+  ]
+}
+{% endschema %}

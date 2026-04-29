@@ -1,0 +1,427 @@
+{%- liquid
+  assign mega_submenu_handle_1 = block.settings.submenu
+  if mega_submenu_handle_1 == blank and block.settings.mega_menu != blank
+    assign mega_submenu_handle_1 = block.settings.mega_menu
+  endif
+  assign mega_submenu_handle_2 = block.settings.submenu_2
+  assign mega_submenu_handle_3 = block.settings.submenu_3
+
+  assign mega_submenu_1 = blank
+  if mega_submenu_handle_1 != blank
+    assign mega_submenu_1 = linklists[mega_submenu_handle_1]
+  endif
+  assign mega_submenu_2 = blank
+  if mega_submenu_handle_2 != blank
+    assign mega_submenu_2 = linklists[mega_submenu_handle_2]
+  endif
+  assign mega_submenu_3 = blank
+  if mega_submenu_handle_3 != blank
+    assign mega_submenu_3 = linklists[mega_submenu_handle_3]
+  endif
+
+  assign mega_label = block.settings.text | strip
+  if mega_label == blank and block.settings.trigger_title != blank
+    assign mega_label = block.settings.trigger_title
+  endif
+  if mega_label == blank and mega_submenu_1 != blank
+    assign mega_label = mega_submenu_1.title
+  endif
+  if mega_label == blank and mega_submenu_2 != blank
+    assign mega_label = mega_submenu_2.title
+  endif
+  if mega_label == blank and mega_submenu_3 != blank
+    assign mega_label = mega_submenu_3.title
+  endif
+  if mega_label == blank
+    assign mega_label = 'Menu item'
+  endif
+
+  assign mega_url = block.settings.link
+  if mega_url == blank
+    assign mega_url = '#'
+  endif
+
+  assign has_promo = false
+  if block.settings.promotion_image != blank
+    assign has_promo = true
+  endif
+  if block.settings.promotion_heading != blank
+    assign has_promo = true
+  endif
+  if block.settings.promotion_text != blank
+    assign has_promo = true
+  endif
+  if block.settings.promotion_link_label != blank and block.settings.promotion_link != blank
+    assign has_promo = true
+  endif
+
+  assign has_collections = false
+  if block.settings.collections != blank and block.settings.collections.size > 0
+    assign has_collections = true
+  endif
+
+  assign has_submenu_1 = false
+  if mega_submenu_1 != blank and mega_submenu_1.links.size > 0
+    assign has_submenu_1 = true
+  endif
+  assign has_submenu_2 = false
+  if mega_submenu_2 != blank and mega_submenu_2.links.size > 0
+    assign has_submenu_2 = true
+  endif
+  assign has_submenu_3 = false
+  if mega_submenu_3 != blank and mega_submenu_3.links.size > 0
+    assign has_submenu_3 = true
+  endif
+
+  assign has_submenu = false
+  if has_submenu_1 or has_submenu_2 or has_submenu_3
+    assign has_submenu = true
+  endif
+
+  assign has_drawer_content = false
+  if has_submenu or has_collections or has_promo
+    assign has_drawer_content = true
+  endif
+
+  assign mega_has_panel = false
+  if has_submenu or has_collections or has_promo
+    assign mega_has_panel = true
+  endif
+
+  assign mega_panel_width = '100%'
+  assign mega_panel_min_width = '0px'
+  assign mega_column_min = '0px'
+  assign mega_panel_left = '50%'
+  assign mega_panel_max_width = '100%'
+  assign mega_panel_transform = 'translateX(-50%) translateY(8px)'
+  assign mega_panel_transform_open = 'translateX(-50%) translateY(0)'
+  assign mega_item_position = 'static'
+  assign mega_hover_bridge_height = 'calc(var(--header-padding-block, 12px) + 12px)'
+  if block.settings.dropdown_width_mode == 'fit'
+    assign mega_panel_width = '220px'
+    assign mega_panel_min_width = '220px'
+    assign mega_column_min = '220px'
+    assign mega_panel_left = 'var(--header-mega-fit-left, 0px)'
+    assign mega_panel_max_width = '100%'
+    assign mega_panel_transform = 'translateY(8px)'
+    assign mega_panel_transform_open = 'translateY(0)'
+    assign mega_item_position = 'static'
+    assign mega_hover_bridge_height = 'calc(var(--header-padding-block, 12px) + 12px)'
+  endif
+-%}
+
+<li
+  class="header-menu__item{% if mega_has_panel %} header-menu__item--has-mega{% endif %}"
+  data-header-mega-width-mode="{{ block.settings.dropdown_width_mode }}"
+  style="
+    --header-mega-panel-width: {{ mega_panel_width }};
+    --header-mega-panel-min-width: {{ mega_panel_min_width }};
+    --header-mega-column-min: {{ mega_column_min }};
+    --header-mega-panel-left: {{ mega_panel_left }};
+    --header-mega-panel-max-width: {{ mega_panel_max_width }};
+    --header-mega-panel-transform: {{ mega_panel_transform }};
+    --header-mega-panel-transform-open: {{ mega_panel_transform_open }};
+    --header-mega-item-position: {{ mega_item_position }};
+    --header-mega-hover-bridge-height: {{ mega_hover_bridge_height }};
+  "
+  {{ block.shopify_attributes }}
+>
+  <a href="{{ mega_url }}" class="header-menu__link">{{ mega_label | escape }}</a>
+
+  {%- if mega_has_panel -%}
+    <div class="header-mega">
+      <div class="header-mega__inner" style="--header-mega-columns: {{ block.settings.columns_desktop }};">
+        {%- if has_submenu_1 -%}
+          <div class="header-mega__submenu">
+            <div class="header-mega__submenu-title">{{ mega_submenu_1.title }}</div>
+            <ul class="header-mega__submenu-list" role="list">
+              {%- for parent_link in mega_submenu_1.links -%}
+                <li class="header-mega__submenu-item">
+                  <a href="{{ parent_link.url }}" class="header-mega__heading">{{ parent_link.title | escape }}</a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- if has_submenu_2 -%}
+          <div class="header-mega__submenu">
+            <div class="header-mega__submenu-title">{{ mega_submenu_2.title }}</div>
+            <ul class="header-mega__submenu-list" role="list">
+              {%- for parent_link in mega_submenu_2.links -%}
+                <li class="header-mega__submenu-item">
+                  <a href="{{ parent_link.url }}" class="header-mega__heading">{{ parent_link.title | escape }}</a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- if has_submenu_3 -%}
+          <div class="header-mega__submenu">
+            <div class="header-mega__submenu-title">{{ mega_submenu_3.title }}</div>
+            <ul class="header-mega__submenu-list" role="list">
+              {%- for parent_link in mega_submenu_3.links -%}
+                <li class="header-mega__submenu-item">
+                  <a href="{{ parent_link.url }}" class="header-mega__heading">{{ parent_link.title | escape }}</a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- if has_collections -%}
+          {%- for collection in block.settings.collections limit: 3 -%}
+            <article class="header-mega__content">
+              {%- if collection.featured_image != blank -%}
+                <a href="{{ collection.url }}" class="header-mega__content-image-link">
+                  {{
+                    collection.featured_image
+                    | image_url: width: 800
+                    | image_tag:
+                      class: 'header-mega__content-image',
+                      loading: 'lazy',
+                      widths: '240,320,480,640,800',
+                      sizes: '(max-width: 640px) 50vw, 20vw',
+                      alt: collection.title
+                  }}
+                </a>
+              {%- endif -%}
+              {%- if block.settings.show_collection_title -%}
+                <a href="{{ collection.url }}" class="header-mega__content-heading">{{ collection.title | escape }}</a>
+              {%- endif -%}
+            </article>
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- if has_promo -%}
+          <article class="header-mega__content">
+            {%- if block.settings.promotion_image != blank -%}
+              <a
+                href="{{ block.settings.promotion_link | default: '#' }}"
+                class="header-mega__content-image-link"
+              >
+                {{
+                  block.settings.promotion_image
+                  | image_url: width: 900
+                  | image_tag:
+                    class: 'header-mega__content-image',
+                    loading: 'lazy',
+                    widths: '240,320,480,640,900',
+                    sizes: '(max-width: 640px) 50vw, 24vw',
+                    alt: block.settings.promotion_heading
+                }}
+              </a>
+            {%- endif -%}
+            {%- if block.settings.promotion_heading != blank -%}
+              <h3 class="header-mega__content-heading">{{ block.settings.promotion_heading | escape }}</h3>
+            {%- endif -%}
+            {%- if block.settings.promotion_text != blank -%}
+              <div class="header-mega__content-text">{{ block.settings.promotion_text }}</div>
+            {%- endif -%}
+            {%- if block.settings.promotion_link_label != blank and block.settings.promotion_link != blank -%}
+              <a href="{{ block.settings.promotion_link }}" class="header-mega__content-cta">
+                {{ block.settings.promotion_link_label | escape }}
+              </a>
+            {%- endif -%}
+          </article>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+</li>
+
+<li class="header-drawer__item">
+  {%- if has_drawer_content -%}
+    <details>
+      <summary>{{ mega_label | escape }}</summary>
+      <div class="header-drawer__mega-content">
+        {%- if has_submenu_1 -%}
+          <div class="header-drawer__sub-title">{{ mega_submenu_1.title }}</div>
+          <ul class="header-drawer__sublist" role="list">
+            {%- for parent_link in mega_submenu_1.links -%}
+              <li>
+                <a href="{{ parent_link.url }}">{{ parent_link.title | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- if has_submenu_2 -%}
+          <div class="header-drawer__sub-title">{{ mega_submenu_2.title }}</div>
+          <ul class="header-drawer__sublist" role="list">
+            {%- for parent_link in mega_submenu_2.links -%}
+              <li>
+                <a href="{{ parent_link.url }}">{{ parent_link.title | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- if has_submenu_3 -%}
+          <div class="header-drawer__sub-title">{{ mega_submenu_3.title }}</div>
+          <ul class="header-drawer__sublist" role="list">
+            {%- for parent_link in mega_submenu_3.links -%}
+              <li>
+                <a href="{{ parent_link.url }}">{{ parent_link.title | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if has_collections -%}
+          <div class="header-drawer__sub-title">Collections</div>
+          <ul class="header-drawer__collection-grid" role="list">
+            {%- for collection in block.settings.collections limit: 3 -%}
+              <li class="header-drawer__collection-card">
+                <a href="{{ collection.url }}" class="header-drawer__collection-image-link">
+                  {%- if collection.featured_image != blank -%}
+                    {{
+                      collection.featured_image
+                      | image_url: width: 480
+                      | image_tag:
+                        class: 'header-drawer__collection-image',
+                        loading: 'lazy',
+                        widths: '180,240,320,480',
+                        sizes: '(max-width: 480px) 40vw, 120px',
+                        alt: collection.title
+                    }}
+                  {%- else -%}
+                    <span class="header-drawer__collection-image-fallback" aria-hidden="true"></span>
+                  {%- endif -%}
+                </a>
+                <a href="{{ collection.url }}" class="header-drawer__collection-title">{{ collection.title | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if has_promo -%}
+          <div class="header-drawer__sub-title">{{ block.settings.promotion_heading | default: 'Promotion' | escape }}</div>
+          <div class="header-drawer__promo">
+            {%- if block.settings.promotion_image != blank -%}
+              <a href="{{ block.settings.promotion_link | default: '#' }}" class="header-drawer__promo-image-link">
+                {{
+                  block.settings.promotion_image
+                  | image_url: width: 640
+                  | image_tag:
+                    class: 'header-drawer__promo-image',
+                    loading: 'lazy',
+                    widths: '240,320,480,640',
+                    sizes: '80vw',
+                    alt: block.settings.promotion_heading
+                }}
+              </a>
+            {%- endif -%}
+            {%- if block.settings.promotion_text != blank -%}
+              <div class="header-drawer__promo-text">{{ block.settings.promotion_text }}</div>
+            {%- endif -%}
+            {%- if block.settings.promotion_link_label != blank and block.settings.promotion_link != blank -%}
+              <a href="{{ block.settings.promotion_link }}">{{ block.settings.promotion_link_label | escape }}</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </details>
+  {%- else -%}
+    <a href="{{ mega_url }}">{{ mega_label | escape }}</a>
+  {%- endif -%}
+</li>
+
+{% schema %}
+{
+  "name": "Mega menu",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Shop"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "link_list",
+      "id": "submenu",
+      "label": "Submenu 1"
+    },
+    {
+      "type": "link_list",
+      "id": "submenu_2",
+      "label": "Submenu 2"
+    },
+    {
+      "type": "link_list",
+      "id": "submenu_3",
+      "label": "Submenu 3"
+    },
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "Collections",
+      "limit": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_title",
+      "label": "Show collection title",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns - desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "dropdown_width_mode",
+      "label": "Dropdown width",
+      "default": "fill",
+      "options": [
+        { "value": "fill", "label": "Fill available width" },
+        { "value": "fit", "label": "Fit content" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Promotion"
+    },
+    {
+      "type": "image_picker",
+      "id": "promotion_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "promotion_heading",
+      "label": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "promotion_text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "promotion_link_label",
+      "label": "Link label"
+    },
+    {
+      "type": "url",
+      "id": "promotion_link",
+      "label": "Link URL"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mega menu"
+    }
+  ]
+}
+{% endschema %}

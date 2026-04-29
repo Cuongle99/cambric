@@ -1,0 +1,38 @@
+<div class="header-block header-block--wishlist" {{ block.shopify_attributes }}>
+  <a href="/pages/wishlist" class="header-icon-button" aria-label="{{ block.settings.icon_label | escape }}">
+    <span class="header-icon" style="--header-icon-size: {{ block.settings.icon_size }}px;">
+      {%- render 'icons', icon: 'heart' -%}
+    </span>
+    <span class="visually-hidden">{{ block.settings.icon_label }}</span>
+  </a>
+</div>
+
+{% schema %}
+{
+  "name": "Wishlist",
+  "tag": null,
+  "settings": [
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 14,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "text",
+      "id": "icon_label",
+      "label": "Accessibility label",
+      "default": "Wishlist"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wishlist"
+    }
+  ]
+}
+{% endschema %}

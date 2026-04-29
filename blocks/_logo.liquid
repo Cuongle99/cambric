@@ -1,0 +1,60 @@
+{%- liquid
+  assign logo_width_desktop = block.settings.logo_max_width | default: 140
+  assign logo_width_mobile = block.settings.logo_max_width_mobile | default: logo_width_desktop
+-%}
+
+<div
+  class="header-block header-block--logo"
+  style="--header-logo-width: clamp({{ logo_width_mobile }}px, calc({{ logo_width_mobile }}px + ({{ logo_width_desktop }} - {{ logo_width_mobile }}) * ((100vw - 390px) / (1400 - 390))), {{ logo_width_desktop }}px);"
+  {{ block.shopify_attributes }}
+>
+  <a href="{{ routes.root_url }}" class="header-logo" aria-label="{{ shop.name | escape }}">
+    {%- if settings.site_logo != blank -%}
+      {{
+        settings.site_logo
+        | image_url: width: logo_width_desktop
+        | image_tag:
+          class: 'header-logo__image',
+          widths: '80,120,160,200,240,280,320,400,480',
+          width: logo_width_desktop,
+          alt: shop.name
+      }}
+    {%- else -%}
+      <span class="header-logo__text">{{ shop.name }}</span>
+    {%- endif -%}
+  </a>
+</div>
+
+{% schema %}
+{
+  "name": "Logo",
+  "tag": null,
+  "settings": [
+    {
+      "type": "range",
+      "id": "logo_max_width",
+      "label": "Logo width - desktop",
+      "min": 60,
+      "max": 360,
+      "step": 10,
+      "unit": "px",
+      "default": 140
+    },
+    {
+      "type": "range",
+      "id": "logo_max_width_mobile",
+      "label": "Logo width - mobile",
+      "min": 50,
+      "max": 260,
+      "step": 10,
+      "unit": "px",
+      "default": 120
+    }
+  ],
+  "presets": [
+    {
+      "name": "Logo"
+    }
+  ]
+}
+{% endschema %}

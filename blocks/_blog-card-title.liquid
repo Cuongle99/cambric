@@ -1,0 +1,41 @@
+{%- assign article = closest.article -%}
+{%- if article != blank -%}
+  <h3
+    class="blog-card__title"
+    style="
+      --blog-card-title-color: {{ block.settings.color }};
+      --blog-card-title-lines: {{ block.settings.lines_to_show }};
+    "
+  >
+    <a href="{{ article.url }}">{{ article.title | escape }}</a>
+  </h3>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Blog card title",
+  "tag": null,
+  "settings": [
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color",
+      "default": "#111827"
+    },
+    {
+      "type": "range",
+      "id": "lines_to_show",
+      "label": "Lines to show",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog card title"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,133 @@
+{%- liquid
+  assign product = closest.product
+  assign has_single_variant = false
+  assign button_action = block.settings.button_action | default: 'add_cart'
+  if product.variants.size == 1 and product.first_available_variant != blank
+    assign has_single_variant = true
+  endif
+-%}
+
+<div
+  class="product-card__quick-add product-card__hover-only"
+  style="
+    --fp-qa-bg: {{ block.settings.bg_color }};
+    --fp-qa-color: {{ block.settings.text_color }};
+    --fp-qa-border: {{ block.settings.border_color }};
+    --fp-qa-bg-hover: {{ block.settings.bg_color_hover }};
+    --fp-qa-color-hover: {{ block.settings.text_color_hover }};
+  "
+>
+  {%- if button_action == 'product_page' -%}
+    <a
+      class="product-card__quick-add__button product-card__quick-add__button--link"
+      href="{{ product.url }}"
+      aria-label="{{ block.settings.product_page_label | default: 'View details' | escape }}: {{ product.title | escape }}"
+    >
+      {{ block.settings.product_page_label | default: 'View details' | escape }}
+    </a>
+  {%- elsif product.available and has_single_variant -%}
+    <button
+      type="button"
+      class="product-card__quick-add__button"
+      data-fp-quick-add
+      data-variant-id="{{ product.first_available_variant.id }}"
+      aria-label="{{ block.settings.label | default: 'Add To Cart' | escape }}: {{ product.title | escape }}"
+    >
+      <span class="product-card__quick-add__label" data-fp-quick-add-label>
+        {{ block.settings.label | default: 'Add To Cart' | escape }}
+      </span>
+      <span class="product-card__quick-add__spinner" aria-hidden="true"></span>
+    </button>
+  {%- elsif product.available -%}
+    <a
+      class="product-card__quick-add__button product-card__quick-add__button--link"
+      href="{{ product.url }}"
+      data-fp-quick-view
+      data-product-url="{{ product.url }}"
+      data-quick-view-mode="drawer"
+      aria-label="{{ block.settings.select_options_label | default: 'Select Options' | escape }}: {{ product.title | escape }}"
+    >
+      {{ block.settings.select_options_label | default: 'Select Options' | escape }}
+    </a>
+  {%- else -%}
+    <span class="product-card__quick-add__button product-card__quick-add__button--disabled" aria-disabled="true">
+      Sold out
+    </span>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Product Card Quick Add",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "button_action",
+      "label": "Button action",
+      "default": "add_cart",
+      "options": [
+        { "value": "add_cart", "label": "Add to cart" },
+        { "value": "product_page", "label": "View details" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button label",
+      "default": "Add To Cart"
+    },
+    {
+      "type": "text",
+      "id": "product_page_label",
+      "label": "Product page label",
+      "default": "View details"
+    },
+    {
+      "type": "text",
+      "id": "select_options_label",
+      "label": "Multi-variant label",
+      "default": "Select Options"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#111827"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#111827"
+    },
+    {
+      "type": "color",
+      "id": "bg_color_hover",
+      "label": "Background hover",
+      "default": "#111827"
+    },
+    {
+      "type": "color",
+      "id": "text_color_hover",
+      "label": "Text hover",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Card Quick Add"
+    }
+  ]
+}
+{% endschema %}

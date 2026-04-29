@@ -1,0 +1,98 @@
+{%- liquid
+      assign product = closest.product
+      assign on_sale = false
+      assign savings_amount = 0
+      assign savings_percent = 0
+
+      if product.compare_at_price > product.price
+        assign on_sale = true
+        assign savings_amount = product.compare_at_price | minus: product.price
+        assign savings_percent = savings_amount | times: 100 | divided_by: product.compare_at_price
+      endif
+    -%}
+
+    <div
+      class="product-card__price"
+      style="
+        --fp-card-price-color: {{ block.settings.color }};
+        --fp-card-price-sale: {{ block.settings.sale_color }};
+        --fp-card-price-compare: {{ block.settings.compare_color }};
+      "
+    >
+      <div class="product-card__price-row">
+        <span class="product-card__price-current{% if on_sale %} is-sale{% endif %}">
+          {{ product.price | money }}
+        </span>
+        {%- if on_sale and block.settings.show_compare_at -%}
+          <span class="product-card__price-compare">{{ product.compare_at_price | money }}</span>
+        {%- endif -%}
+      </div>
+
+      {%- assign show_any_saving = false -%}
+      {%- if block.settings.show_savings_amount or block.settings.show_savings_percent -%}
+        {%- assign show_any_saving = true -%}
+      {%- endif -%}
+      {%- if on_sale and show_any_saving -%}
+        <div class="product-card__price-saving">
+          {%- if block.settings.show_savings_amount -%}
+            <span>Save {{ savings_amount | money }}</span>
+          {%- endif -%}
+          {%- if block.settings.show_savings_percent -%}
+            <span>
+              {%- if block.settings.show_savings_amount -%}&nbsp;•&nbsp;{%- endif -%}
+              -{{ savings_percent }}%
+            </span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+{% schema %}
+{
+  "name": "Product Card Price",
+  "tag": null,
+  "settings": [
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Regular color",
+      "default": "#111827"
+    },
+    {
+      "type": "color",
+      "id": "sale_color",
+      "label": "Sale color",
+      "default": "#dc2626"
+    },
+    {
+      "type": "color",
+      "id": "compare_color",
+      "label": "Compare price color",
+      "default": "#6b7280"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_compare_at",
+      "label": "Show compare-at price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_savings_amount",
+      "label": "Show savings amount",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_savings_percent",
+      "label": "Show savings percent",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Card Price"
+    }
+  ]
+}
+{% endschema %}

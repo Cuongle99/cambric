@@ -1,0 +1,433 @@
+{%- liquid
+  assign image_desktop = block.settings.image
+  assign image_mobile = block.settings.image_mobile
+  assign image_alt = block.settings.alt_text | strip
+  assign image_link = block.settings.link
+  assign open_new_tab = block.settings.open_new_tab
+  assign image_fit = block.settings.object_fit
+  assign width_mode = block.settings.width_mode | default: 'fill'
+  assign height_mode = block.settings.height_mode | default: 'fit'
+  assign custom_width_value = block.settings.max_width | strip
+
+  if custom_width_value == blank
+    assign custom_width_value = '100%'
+  elsif custom_width_value contains '%'
+    assign custom_width_value = custom_width_value
+  elsif custom_width_value contains 'px'
+    assign custom_width_value = custom_width_value
+  elsif custom_width_value contains 'rem'
+    assign custom_width_value = custom_width_value
+  elsif custom_width_value contains 'em'
+    assign custom_width_value = custom_width_value
+  else
+    assign custom_width_value = custom_width_value | append: '%'
+  endif
+
+  assign image_margin_bottom = block.settings.margin_bottom | default: 0
+  assign image_margin_bottom_mobile = block.settings.margin_bottom_mobile | default: 0
+
+  assign image_justify = block.settings.alignment | replace: 'left', 'flex-start' | replace: 'right', 'flex-end'
+  assign image_justify_mobile = block.settings.alignment_mobile | replace: 'left', 'flex-start' | replace: 'right', 'flex-end'
+
+  assign has_mobile_image = false
+  if image_mobile != blank
+    assign has_mobile_image = true
+  endif
+
+  assign resolved_alt = image_alt
+  if resolved_alt == blank and image_desktop != blank
+    assign resolved_alt = image_desktop.alt
+  endif
+-%}
+
+{%- liquid
+  assign enable_animation = block.settings.enable_animation
+-%}
+
+<div
+  class="block-image{% if enable_animation %} animate--zoom-in{% if request.visual_preview_mode %} is-visible{% endif %}{% endif %} block-image--width-{{ width_mode }} block-image--height-{{ height_mode }}"
+  style="
+    --block-image-border-radius: {{ block.settings.border_radius }}px;
+    --block-image-margin-bottom: {{ image_margin_bottom }}px;
+    --block-image-margin-bottom-mobile: {{ image_margin_bottom_mobile }}px;
+    --block-image-justify: {{ image_justify }};
+    --block-image-justify-mobile: {{ image_justify_mobile }};
+    --block-image-object-fit: {{ image_fit }};
+    {%- if width_mode == 'custom' -%}
+      --block-image-custom-width: {{ custom_width_value }};
+    {%- endif -%}
+    {%- if height_mode == 'custom' -%}
+      --block-image-custom-height: {{ block.settings.custom_height }}px;
+      --block-image-custom-height-mobile: {{ block.settings.custom_height_mobile }}px;
+    {%- endif -%}
+  "
+  {{ block.shopify_attributes }}
+>
+  {%- capture image_markup -%}
+    {%- if image_desktop != blank -%}
+      <div class="block-image__desktop{% if has_mobile_image %} block-image__desktop--hide-mobile{% endif %}">
+        {{
+          image_desktop
+          | image_url: width: 3840
+          | image_tag:
+            loading: 'lazy',
+            widths: '240, 352, 832, 1200, 1600, 1920, 2560, 3840',
+            sizes: 'auto, (min-width: 768px) 100vw, 100vw',
+            class: 'block-image__img',
+            alt: resolved_alt | escape
+        }}
+      </div>
+      {%- if has_mobile_image -%}
+        <div class="block-image__mobile">
+          {{
+            image_mobile
+            | image_url: width: 640
+            | image_tag:
+              loading: 'lazy',
+              widths: '320, 480, 640',
+              sizes: '100vw',
+              class: 'block-image__img',
+              alt: resolved_alt | escape
+          }}
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <div class="block-image__placeholder" aria-hidden="true">
+        {{ 'hero-apparel-2' | placeholder_svg_tag: 'block-image__placeholder-svg' }}
+      </div>
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- if image_link != blank and image_desktop != blank -%}
+    <a
+      href="{{ image_link }}"
+      class="block-image__media"
+      {% if open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+    >
+      {{- image_markup -}}
+    </a>
+  {%- else -%}
+    <div class="block-image__media">
+      {{- image_markup -}}
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .block-image {
+    display: flex;
+    justify-content: var(--block-image-justify, flex-start);
+    margin-bottom: var(--block-image-margin-bottom, 0px);
+  }
+
+  .block-image__media {
+    width: 100%;
+    max-width: 100%;
+    display: block;
+    border-radius: var(--block-image-border-radius, 0px);
+    overflow: hidden;
+  }
+
+  .block-image--width-fill {
+    width: 100%;
+    max-width: 100%;
+    align-self: stretch;
+    flex: 1;
+  }
+
+  .block-image--width-fit {
+    width: auto;
+    max-width: 100%;
+  }
+
+  .block-image--width-custom {
+    width: min(100%, var(--block-image-custom-width, 100%));
+  }
+
+  .block-image--height-fill {
+    align-self: stretch;
+    flex-grow: 1;
+  }
+
+  .block-image--height-fill .block-image__media {
+    height: auto;
+  }
+
+  .block-image--height-fit {
+    height: auto;
+  }
+
+  .block-image--height-custom {
+    height: var(--block-image-custom-height, 300px);
+  }
+
+  .block-image--height-custom .block-image__media {
+    height: 100%;
+  }
+
+  .block-image__desktop,
+  .block-image__mobile {
+    width: 100%;
+    height: 100%;
+  }
+
+  .block-image__mobile {
+    display: none;
+  }
+
+  .block-image__img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .block-image--height-fill .block-image__img,
+  .block-image--height-custom .block-image__img {
+    height: 100%;
+    object-fit: var(--block-image-object-fit, cover);
+  }
+
+  .block-image__placeholder {
+    width: 100%;
+    min-height: 220px;
+    height: 100%;
+    background: #f3f4f6;
+  }
+
+  .block-image__placeholder-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 768px) {
+    .block-image--height-custom {
+      height: var(--block-image-custom-height-mobile, var(--block-image-custom-height, 300px));
+    }
+
+    .block-image {
+      justify-content: var(--block-image-justify-mobile, var(--block-image-justify, flex-start));
+      margin-bottom: var(--block-image-margin-bottom-mobile, var(--block-image-margin-bottom, 0px));
+    }
+
+    .block-image__desktop--hide-mobile {
+      display: none;
+    }
+
+    .block-image__mobile {
+      display: block;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Image",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable animation",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image - mobile (optional)"
+    },
+    {
+      "type": "text",
+      "id": "alt_text",
+      "label": "Alt text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_new_tab",
+      "label": "Open in new tab",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Image layout"
+    },
+    {
+      "type": "select",
+      "id": "object_fit",
+      "label": "Image fit",
+      "default": "cover",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        }
+      ],
+      "visible_if": "{{ block.settings.height_mode != 'fit' }}"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Width mode",
+      "default": "fill",
+      "options": [
+        {
+          "value": "fill",
+          "label": "Fill"
+        },
+        {
+          "value": "fit",
+          "label": "Fit"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "max_width",
+      "label": "Custom width",
+      "default": "100%",
+      "info": "Supports px, %, rem, em. Example: 480px, 75%, 30rem.",
+      "visible_if": "{{ block.settings.width_mode == 'custom' }}"
+    },
+    {
+      "type": "paragraph",
+      "content": "Fill: 100% width. Fit: natural image width (max 100%). Custom: use any CSS width unit.",
+      "visible_if": "{{ block.settings.width_mode != 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "height_mode",
+      "label": "Height mode",
+      "default": "fit",
+      "options": [
+        {
+          "value": "fill",
+          "label": "Fill"
+        },
+        {
+          "value": "fit",
+          "label": "Fit"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "custom_height",
+      "label": "Custom height - desktop",
+      "min": 50,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "default": 300,
+      "visible_if": "{{ block.settings.height_mode == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "custom_height_mobile",
+      "label": "Custom height - mobile",
+      "min": 50,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "default": 300,
+      "visible_if": "{{ block.settings.height_mode == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "alignment_mobile",
+      "label": "Alignment - mobile",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Margin bottom",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom_mobile",
+      "label": "Margin bottom - mobile",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image"
+    }
+  ]
+}
+{% endschema %}

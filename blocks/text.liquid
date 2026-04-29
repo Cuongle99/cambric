@@ -1,0 +1,219 @@
+{%- liquid
+  assign text_content = block.settings.text
+  assign use_custom_font = block.settings.use_custom_font
+  assign custom_class = block.settings.custom_class
+
+  assign text_margin_bottom = block.settings.margin_bottom | default: 0
+  assign text_margin_bottom_mobile = block.settings.margin_bottom_mobile | default: 0
+  assign text_transform = block.settings.text_transform | default: 'none'
+
+  assign text_font_family = 'var(--font-primary--family)'
+
+  if use_custom_font
+    case block.settings.custom_font_family
+      when 'heading'
+        assign text_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+      when 'custom'
+        assign text_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+      else
+        assign text_font_family = 'var(--font-primary--family)'
+    endcase
+  endif
+-%}
+
+{%- liquid
+  assign enable_animation = block.settings.enable_animation
+-%}
+
+<div
+  class="block-text {% if use_custom_font %}block-text_custom{% endif %}{% if enable_animation %} animate--slide-up{% if request.visual_preview_mode %} is-visible{% endif %}{% endif %}{% if custom_class != blank %} {{ custom_class }}{% endif %}"
+  style="
+    {%- if use_custom_font -%}
+      --block-text-font-weight: {{ block.settings.custom_font_weight }};
+      --block-text-font-size: clamp({{ block.settings.font_size_mobile }}px, calc({{ block.settings.font_size_mobile }}px + ({{ block.settings.font_size }} - {{ block.settings.font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.font_size }}px);
+      --block-text-line-height: {{ block.settings.line_height }}%;
+    {%- endif -%}
+    --block-text-color: {{ block.settings.color }};
+    --block-text-margin-bottom: {{ text_margin_bottom }}px;
+    --block-text-margin-bottom-mobile: {{ text_margin_bottom_mobile }}px;
+    --block-text-font-family: {{ text_font_family }};
+    --block-text-text-transform: {{ text_transform }};
+    "
+  {{ block.shopify_attributes }}
+>
+  {%- if text_content != blank -%}
+    {{ text_content }}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .block-text {
+    margin-bottom: var(--block-text-margin-bottom, 0px);
+    color: var(--block-text-color, var(--color-text));
+  }
+  .block-text.block-text_custom {
+    font-family: var(--block-text-font-family, var(--font-primary--family));
+    font-weight: var(--block-text-font-weight, var(--font-primary--weight));
+    font-size: var(--block-text-font-size, var(--type-body-size));
+    line-height: var(--block-text-line-height, var(--type-body-line-height));
+    text-transform: var(--block-text-text-transform, none);
+  }
+
+  .block-text > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .block-text :is(a, strong, em, span) {
+    color: inherit;
+  }
+
+  @media (max-width: 768px) {
+    .block-text {
+      margin-bottom: var(--block-text-margin-bottom-mobile, var(--block-text-margin-bottom, 0px));
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Text",
+  "tag": null,
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "text",
+      "label": "Text",
+      "default": "Text content"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable animation",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color",
+      "alpha": true,
+      "default": "#374151"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_font",
+      "label": "Use custom font",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "custom_font_family",
+      "label": "Font family",
+      "default": "body",
+      "options": [
+        {
+          "value": "body",
+          "label": "Body font"
+        },
+        {
+          "value": "heading",
+          "label": "Heading font"
+        },
+        {
+          "value": "custom",
+          "label": "Custom font"
+        }
+      ],
+      "visible_if": "{{ block.settings.use_custom_font }}"
+    },
+    {
+      "type": "range",
+      "id": "custom_font_weight",
+      "label": "Font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 400,
+      "visible_if": "{{ block.settings.use_custom_font }}"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size",
+      "min": 10,
+      "max": 110,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ block.settings.use_custom_font }}"
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "label": "Font size - mobile",
+      "min": 10,
+      "max": 110,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ block.settings.use_custom_font }}"
+    },
+    {
+      "type": "range",
+      "id": "line_height",
+      "label": "Line height",
+      "min": 80,
+      "max": 220,
+      "step": 5,
+      "unit": "%",
+      "default": 160,
+      "visible_if": "{{ block.settings.use_custom_font }}"
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Margin bottom",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom_mobile",
+      "label": "Margin bottom - mobile",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text transform",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "custom_class",
+      "label": "Custom class"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Text",
+      "settings": {
+        "text": "Discover everyday essentials with clean silhouettes and comfortable fabrics."
+      }
+    }
+  ]
+}
+{% endschema %}

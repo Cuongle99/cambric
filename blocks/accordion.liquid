@@ -1,0 +1,254 @@
+{%- liquid
+
+  assign title_font_family = 'var(--font-heading--family)'
+  case block.settings.title_font_family
+    when 'heading'
+      assign title_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign title_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+    else
+      assign title_font_family = 'var(--font-primary--family)'
+  endcase
+
+  assign text_font_family = 'var(--font-body--family)'
+  case block.settings.text_font_family
+    when 'heading'
+      assign text_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign text_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+    else
+      assign text_font_family = 'var(--font-primary--family)'
+  endcase
+
+
+-%}
+
+
+<ap-accordion
+  class="block-accordion"
+  data-open-first="{% if block.settings.open_first_item %}true{% else %}false{% endif %}"
+  data-allow-multiple="{% if block.settings.allow_multiple_open %}true{% else %}false{% endif %}"
+  data-accordion-block
+  style="
+    --accordion-gap: clamp({{ block.settings.gap_mobile }}px, calc({{ block.settings.gap_mobile }}px + ({{ block.settings.gap_desktop }} - {{ block.settings.gap_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.gap_desktop }}px);
+    --accordion-item-gap: clamp({{ block.settings.item_gap_mobile }}px, calc({{ block.settings.item_gap_mobile }}px + ({{ block.settings.item_gap_desktop }} - {{ block.settings.item_gap_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.item_gap_desktop }}px);
+    --accordion-item-padding-x: clamp({{ block.settings.item_padding_x_mobile }}px, calc({{ block.settings.item_padding_x_mobile }}px + ({{ block.settings.item_padding_x_desktop }} - {{ block.settings.item_padding_x_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.item_padding_x_desktop }}px);
+    --accordion-item-padding-y: clamp({{ block.settings.item_padding_y_mobile }}px, calc({{ block.settings.item_padding_y_mobile }}px + ({{ block.settings.item_padding_y_desktop }} - {{ block.settings.item_padding_y_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.item_padding_y_desktop }}px);
+    --accordion-item-radius: {{ block.settings.item_radius }}px;
+    --accordion-item-border-width: {{ block.settings.item_border_width }}px;
+    --accordion-item-border-color: {{ block.settings.item_border_color }};
+    --accordion-item-background: {{ block.settings.item_background }};
+    --accordion-title-color: {{ block.settings.title_color }};
+    --accordion-title-family: {{ title_font_family }};
+    --accordion-title-size: clamp({{ block.settings.title_font_size_mobile }}px, calc({{ block.settings.title_font_size_mobile }}px + ({{ block.settings.title_font_size_desktop }} - {{ block.settings.title_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.title_font_size_desktop }}px);
+    --accordion-title-weight: {{ block.settings.title_font_weight }};
+    --accordion-title-line-height: {{ block.settings.title_line_height | divided_by: 100.0 }};
+    --accordion-title-transform: {{ block.settings.title_text_transform }};
+    --accordion-text-color: {{ block.settings.text_color }};
+    --accordion-text-family: {{ text_font_family }};
+    --accordion-text-size: clamp({{ block.settings.text_font_size_mobile }}px, calc({{ block.settings.text_font_size_mobile }}px + ({{ block.settings.text_font_size_desktop }} - {{ block.settings.text_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.text_font_size_desktop }}px);
+    --accordion-text-weight: {{ block.settings.text_font_weight }};
+    --accordion-text-line-height: {{ block.settings.text_line_height | divided_by: 100.0 }};
+    --accordion-text-transform: {{ block.settings.text_text_transform }};
+    --accordion-icon-color: {{ block.settings.icon_color }};
+    --accordion-icon-size: clamp({{ block.settings.icon_size_mobile }}px, calc({{ block.settings.icon_size_mobile }}px + ({{ block.settings.icon_size_desktop }} - {{ block.settings.icon_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.icon_size_desktop }}px);
+    --accordion-icon-position: {{ block.settings.icon_position }};
+  "
+  data-icon-open-svg="{{ block.settings.icon_open_svg | escape }}"
+  data-icon-close-svg="{{ block.settings.icon_close_svg | escape }}"
+  data-icon-position="{{ block.settings.icon_position }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="block-accordion__items block-accordion__icon--{{ block.settings.icon_position }}" data-accordion-items >
+    {%- content_for 'blocks' -%}
+  </div>
+</ap-accordion>
+
+<script src="{{ 'ap-accordion.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .block-accordion {
+    width: 100%;
+    display: grid;
+    gap: var(--accordion-gap, 16px);
+  }
+
+  .block-accordion__items {
+    display: grid;
+    gap: var(--accordion-item-gap, 12px);
+  }
+
+  .block-accordion__item {
+    background: var(--accordion-item-background, #ffffff);
+    border: var(--accordion-item-border-width, 1px) solid var(--accordion-item-border-color, #e5e7eb);
+    border-radius: var(--accordion-item-radius, 12px);
+    overflow: hidden;
+  }
+
+  .block-accordion__trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: var(--accordion-item-padding-y, 18px) var(--accordion-item-padding-x, 18px);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  
+  .block-accordion__icon--after .block-accordion__trigger {
+    justify-content: space-between;
+    flex-direction: row-reverse;
+  }
+
+  .block-accordion__title {
+    font-family: var(--accordion-title-family, inherit);
+    font-size: var(--accordion-title-size, 16px);
+    line-height: var(--accordion-title-line-height, 1.3);
+    font-weight: var(--accordion-title-weight, 600);
+    color: var(--accordion-title-color, currentColor);
+    text-transform: var(--accordion-title-transform, none);
+  }
+
+  .block-accordion__icon {
+    display: grid;
+    place-items: center;
+    width: var(--accordion-icon-size, 24px);
+    height: var(--accordion-icon-size, 24px);
+    color: var(--accordion-icon-color, currentColor);
+    transition: transform 0.2s ease;
+    flex: 0 0 auto;
+  }
+
+  .block-accordion__icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+
+  .block-accordion__panel {
+    padding: 0 var(--accordion-item-padding-x, 18px) var(--accordion-item-padding-y, 18px);
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.3s ease;
+  }
+
+  .block-accordion__item.is-open .block-accordion__panel {
+    overflow: visible;
+  }
+
+  .block-accordion__content {
+    font-family: var(--accordion-text-family, inherit);
+    color: var(--accordion-text-color, currentColor);
+    font-size: var(--accordion-text-size, 16px);
+    line-height: var(--accordion-text-line-height, 1.6);
+    font-weight: var(--accordion-text-weight, 400);
+    text-transform: var(--accordion-text-transform, none);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Accordion",
+  "tag": null,
+  "blocks": [
+    { "type": "_accordion-item" }
+  ],
+  "settings": [
+    { "type": "checkbox", "id": "open_first_item", "label": "Open first item", "default": true },
+    { "type": "checkbox", "id": "allow_multiple_open", "label": "Allow multiple open", "default": false },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "alignment", "label": "Alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ] },
+    { "type": "range", "id": "gap_desktop", "label": "Gap desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "gap_mobile", "label": "Gap mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "item_gap_desktop", "label": "Item gap desktop", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "item_gap_mobile", "label": "Item gap mobile", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "item_padding_x_desktop", "label": "Item padding horizontal desktop", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 20 },
+    { "type": "range", "id": "item_padding_x_mobile", "label": "Item padding horizontal mobile", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "item_padding_y_desktop", "label": "Item padding vertical desktop", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 18 },
+    { "type": "range", "id": "item_padding_y_mobile", "label": "Item padding vertical mobile", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 14 },
+    { "type": "range", "id": "item_radius", "label": "Radius", "min": 0, "max": 36, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "item_border_width", "label": "Border width", "min": 0, "max": 6, "step": 1, "unit": "px", "default": 1 },
+    { "type": "color", "id": "item_border_color", "label": "Border color", "default": "#e5e7eb" },
+    { "type": "color", "id": "item_background", "label": "Background", "default": "#ffffff" },
+    { "type": "header", "content": "Title" },
+    { "type": "color", "id": "title_color", "label": "Color", "default": "#111827" },
+    { "type": "range", "id": "title_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "title_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 15 },
+    { "type": "select", "id": "title_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "title_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 600 },
+    { "type": "range", "id": "title_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 130 },
+    { "type": "select", "id": "title_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] },
+    { "type": "header", "content": "Text" },
+    { "type": "color", "id": "text_color", "label": "Color", "default": "#4b5563" },
+    { "type": "range", "id": "text_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 28, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "text_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "select", "id": "text_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "text_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 400 },
+    { "type": "range", "id": "text_line_height", "label": "Line height", "min": 80, "max": 220, "step": 5, "unit": "%", "default": 160 },
+    { "type": "select", "id": "text_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] },
+    { "type": "header", "content": "Icon" },
+    { "type": "select", "id": "icon_position", "label": "Icon position", "default": "after", "options": [
+      { "value": "before", "label": "Before" },
+      { "value": "after", "label": "After" }
+    ] },
+    { "type": "color", "id": "icon_color", "label": "Color", "default": "#111827" },
+    { "type": "range", "id": "icon_size_desktop", "label": "Font size desktop", "min": 12, "max": 40, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "icon_size_mobile", "label": "Font size mobile", "min": 12, "max": 36, "step": 1, "unit": "px", "default": 18 },
+    { "type": "textarea", "id": "icon_open_svg", "label": "Open SVG", "default": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 5V19M5 12H19\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>" },
+    { "type": "textarea", "id": "icon_close_svg", "label": "Close SVG", "default": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5 12H19\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>" }
+  ],
+  "presets": [
+    { 
+      "name": "Accordion",
+      "category": "Basic",
+      "blocks": [
+        {
+          "type": "_accordion-item",
+          "settings": {
+            "title": "What is Lorem Ipsum?",
+            "content":"<p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book</p>"
+          }
+        }, {
+          "type": "_accordion-item",
+          "settings": {
+            "title": "Why do we use it?",
+            "content":"<p>It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters</p>"
+          }
+        }, {
+          "type": "_accordion-item",
+          "settings": {
+            "title": "Where does it come from?",
+            "content":"<p>Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old. Richard McClintock, a Latin professor at Hampden-Sydney College in Virginia,</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

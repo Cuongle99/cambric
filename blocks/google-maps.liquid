@@ -1,0 +1,140 @@
+{%- liquid
+  assign text_font_family = 'var(--font-primary--family)'
+  case block.settings.text_font_family
+    when 'heading'
+      assign text_font_family = 'var(--font-heading--family, var(--font-primary--family))'
+    when 'custom'
+      assign text_font_family = 'var(--font-custom--family, var(--font-primary--family))'
+  endcase
+-%}
+
+<div
+  class="block-google-maps block-google-maps--align-{{ block.settings.alignment }}"
+  style="
+    --google-maps-gap: clamp({{ block.settings.gap_mobile }}px, calc({{ block.settings.gap_mobile }}px + ({{ block.settings.gap_desktop }} - {{ block.settings.gap_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.gap_desktop }}px);
+    --google-maps-height: clamp({{ block.settings.height_mobile }}px, calc({{ block.settings.height_mobile }}px + ({{ block.settings.height_desktop }} - {{ block.settings.height_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.height_desktop }}px);
+    --google-maps-radius: {{ block.settings.radius }}px;
+    --google-maps-text-color: {{ block.settings.text_color }};
+    --google-maps-text-family: {{ text_font_family }};
+    --google-maps-text-size: clamp({{ block.settings.text_font_size_mobile }}px, calc({{ block.settings.text_font_size_mobile }}px + ({{ block.settings.text_font_size_desktop }} - {{ block.settings.text_font_size_mobile }}) * ((100vw - 768px) / (1400 - 768))), {{ block.settings.text_font_size_desktop }}px);
+    --google-maps-text-weight: {{ block.settings.text_font_weight }};
+    --google-maps-text-line-height: {{ block.settings.text_line_height | divided_by: 100.0 }};
+    --google-maps-text-transform: {{ block.settings.text_text_transform }};
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="block-google-maps__inner">
+    <div class="block-google-maps__media">
+      {%- if block.settings.embed_url != blank -%}
+        <iframe
+          src="{{ block.settings.embed_url }}"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+          title="Google Map"
+        ></iframe>
+      {%- else -%}
+        <div class="block-google-maps__placeholder">Add a Google Maps embed URL.</div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .block-google-maps {
+    display: block;
+    width: 100%;
+  }
+
+  .block-google-maps__inner {
+    display: grid;
+    gap: var(--google-maps-gap, 12px);
+  }
+
+  .block-google-maps__placeholder {    font-family: var(--google-maps-text-family, inherit);
+    font-size: var(--google-maps-text-size, 14px);
+    line-height: var(--google-maps-text-line-height, 1.5);
+    font-weight: var(--google-maps-text-weight, 400);
+    color: var(--google-maps-text-color, currentColor);
+    text-transform: var(--google-maps-text-transform, none);
+  }
+
+  .block-google-maps__media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--google-maps-radius, 16px);
+    min-height: var(--google-maps-height, 320px);
+  }
+
+  .block-google-maps__media iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: inherit;
+    border: 0;
+  }
+
+  .block-google-maps__placeholder {
+    min-height: inherit;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: #f3f4f6;
+    text-align: center;
+  }
+
+  .block-google-maps--align-left {
+    text-align: left;
+  }
+
+  .block-google-maps--align-center {
+    text-align: center;
+  }
+
+  .block-google-maps--align-right {
+    text-align: right;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Google maps",
+  "tag": null,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "embed_url", "label": "Map embed URL", "info": "Paste the Google Maps iframe src URL." },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "alignment", "label": "Alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ] },
+    { "type": "range", "id": "height_desktop", "label": "Height desktop", "min": 200, "max": 800, "step": 10, "unit": "px", "default": 420 },
+    { "type": "range", "id": "height_mobile", "label": "Height mobile", "min": 180, "max": 600, "step": 10, "unit": "px", "default": 300 },
+    { "type": "range", "id": "gap_desktop", "label": "Gap desktop", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "gap_mobile", "label": "Gap mobile", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "radius", "label": "Radius", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 16 },
+    { "type": "header", "content": "Text" },
+    { "type": "color", "id": "text_color", "label": "Color", "default": "#4b5563" },
+    { "type": "range", "id": "text_font_size_desktop", "label": "Font size desktop", "min": 12, "max": 36, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "text_font_size_mobile", "label": "Font size mobile", "min": 12, "max": 32, "step": 1, "unit": "px", "default": 14 },
+    { "type": "select", "id": "text_font_family", "label": "Font family", "default": "body", "options": [
+      { "value": "body", "label": "Body font" },
+      { "value": "heading", "label": "Heading font" },
+      { "value": "custom", "label": "Custom font" }
+    ] },
+    { "type": "range", "id": "text_font_weight", "label": "Font weight", "min": 100, "max": 900, "step": 100, "default": 400 },
+    { "type": "range", "id": "text_line_height", "label": "Line height", "min": 80, "max": 180, "step": 5, "unit": "%", "default": 150 },
+    { "type": "select", "id": "text_text_transform", "label": "Text transform", "default": "none", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "uppercase", "label": "Uppercase" },
+      { "value": "lowercase", "label": "Lowercase" },
+      { "value": "capitalize", "label": "Capitalize" }
+    ] }
+  ],
+  "presets": [
+    { "name": "Google maps" }
+  ]
+}
+{% endschema %}

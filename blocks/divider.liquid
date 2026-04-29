@@ -1,0 +1,81 @@
+{%- liquid
+  assign divider_width_desktop = block.settings.width_desktop | default: '100%'
+  assign divider_width_mobile = block.settings.width_mobile | default: divider_width_desktop
+  assign divider_thickness = block.settings.thickness | default: 1
+-%}
+
+<div 
+  class="block-divider"
+  role="separator"
+  aria-hidden="true"
+  style="
+    --divider-width-desktop: {{ divider_width_desktop }};
+    --divider-width-mobile: {{ divider_width_mobile }};
+    --divider-thickness: {{ divider_thickness }}px;
+    --divider-color: {{ block.settings.color }};
+    --divider-style: {{ block.settings.style }};
+    --divider-align: {{ block.settings.alignment }};
+  "
+  {{ block.shopify_attributes }}
+>
+  <span class="block-divider__line"></span>
+</div>
+
+{% stylesheet %}
+  .block-divider {
+    display: flex;
+    width: 100%;
+  }
+
+  .block-divider__line {
+    display: block;
+    width: var(--divider-width-desktop, 100%);
+    height: 0;
+    border-top: var(--divider-thickness, 1px) var(--divider-style, solid) var(--divider-color, currentColor);
+  }
+
+  .block-divider[style*="--divider-align: center"] {
+    justify-content: center;
+  }
+
+  .block-divider[style*="--divider-align: right"] {
+    justify-content: flex-end;
+  }
+
+  .block-divider[style*="--divider-align: left"] {
+    justify-content: flex-start;
+  }
+
+  @media (max-width: 749px) {
+    .block-divider__line {
+      width: var(--divider-width-mobile, var(--divider-width-desktop, 100%));
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Divider",
+  "tag": null,
+  "settings": [
+    { "type": "header", "content": "Divider" },
+    { "type": "text", "id": "width_desktop", "label": "Width - desktop", "default": "100%", "info": "Enter any valid CSS width value, such as 100%, 240px, 12rem, or auto." },
+    { "type": "text", "id": "width_mobile", "label": "Width - mobile", "default": "100%", "info": "Enter any valid CSS width value, such as 100%, 240px, 12rem, or auto." },
+    { "type": "range", "id": "thickness", "label": "Thickness", "min": 1, "max": 8, "step": 1, "unit": "px", "default": 1 },
+    { "type": "color", "id": "color", "label": "Color", "alpha":true, "default": "#e5e7eb" },
+    { "type": "select", "id": "style", "label": "Style", "default": "solid", "options": [
+      { "value": "solid", "label": "Solid" },
+      { "value": "dashed", "label": "Dashed" },
+      { "value": "dotted", "label": "Dotted" }
+    ] },
+    { "type": "select", "id": "alignment", "label": "Alignment", "default": "center", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ] }
+  ],
+  "presets": [
+    { "name": "Divider" }
+  ]
+}
+{% endschema %}
