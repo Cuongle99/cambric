@@ -1,0 +1,1032 @@
+{{ 'component-testimonials.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-testimonials.js' | asset_url }}" defer></script>
+
+{% liquid
+  assign heading_id = 'TestimonialsHeading-' | append: section.id
+  assign layout = section.settings.layout | default: 'carousel'
+  assign is_editorial = false
+  assign is_carousel = false
+  if layout == 'editorial'
+    assign is_editorial = true
+    assign is_carousel = true
+  elsif layout == 'carousel'
+    assign is_carousel = true
+  endif
+
+  assign bg_image = section.settings.background_image
+  assign bg_image_mobile = section.settings.background_image_mobile
+  assign has_bg = false
+  if bg_image != blank
+    assign has_bg = true
+  endif
+
+  assign card_style = section.settings.card_style | default: 'surface'
+
+  assign item_count = section.blocks.size
+  assign desktop_cols = section.settings.columns_desktop | default: 4 | plus: 0
+  if is_editorial
+    assign desktop_cols = 1
+  endif
+  assign initial_pages = item_count | minus: desktop_cols | plus: 1
+  if initial_pages < 1
+    assign initial_pages = 1
+  endif
+%}
+
+{% if section.blocks.size > 0 %}
+<div
+  class="section-testimonials section-testimonials--{{ card_style }} section-testimonials--bg-{{ section.settings.color_scheme }} {% if has_bg %}section-testimonials--has-bg{% endif %} {% if section.settings.columns_mobile == 'peek' and is_carousel %}testimonials--mobile-peek{% endif %}"
+  style="--tm-padding-top: {{ section.settings.padding_top }}px; --tm-padding-bottom: {{ section.settings.padding_bottom }}px; --tm-columns-desktop: {{ section.settings.columns_desktop }}; --tm-columns-mobile: {{ section.settings.columns_mobile }}; --tm-overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }}; --tm-overlay-color: {{ section.settings.overlay_color }}; --tm-bento-accent: {{ section.settings.bento_accent_color | default: '#C3F53B' }}; --tm-bento-accent-text: {{ section.settings.bento_accent_text_color | default: '#151413' }};"
+>
+  {% if has_bg %}
+    <div class="section-testimonials__bg" aria-hidden="true">
+      <picture class="section-testimonials__bg-picture">
+        {% if bg_image_mobile != blank %}
+          <source media="(max-width: 749px)" srcset="{{ bg_image_mobile | image_url: width: 900 }} 900w" sizes="100vw">
+        {% endif %}
+        {{
+          bg_image
+          | image_url: width: 2400
+          | image_tag:
+            alt: '',
+            loading: 'lazy',
+            widths: '750, 1100, 1600, 2000, 2400',
+            sizes: '100vw',
+            class: 'section-testimonials__bg-img'
+        }}
+      </picture>
+      <div class="section-testimonials__overlay"></div>
+    </div>
+  {% endif %}
+
+  {% if is_carousel %}
+    <testimonials-carousel
+      class="testimonials"
+      role="region"
+      aria-roledescription="carousel"
+      {% if section.settings.heading != blank %}
+        aria-labelledby="{{ heading_id }}"
+      {% else %}
+        aria-label="{{ 'testimonials.carousel_label' | t | escape }}"
+      {% endif %}
+      data-autoplay="{{ section.settings.autoplay }}"
+      data-autoplay-interval="{{ section.settings.autoplay_interval | times: 1000 }}"
+    >
+  {% else %}
+    <div
+      class="testimonials"
+      role="region"
+      {% if section.settings.heading != blank %}
+        aria-labelledby="{{ heading_id }}"
+      {% else %}
+        aria-label="{{ 'testimonials.title' | t | escape }}"
+      {% endif %}
+    >
+  {% endif %}
+
+    <div class="testimonials__inner">
+      {% if section.settings.heading != blank or section.settings.eyebrow != blank or section.settings.description != blank or section.settings.show_trust_badge %}
+        <div class="testimonials__header testimonials__header--{{ section.settings.text_alignment }}" data-animate="fade-up">
+          {% if section.settings.show_trust_badge and section.settings.trust_badge_text != blank %}
+            <div class="testimonials__trust-badge" data-animate="scale-up">
+              <span class="testimonials__trust-stars" aria-hidden="true">
+                {% for i in (1..5) %}
+                  <svg class="testimonial-card__star" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                  </svg>
+                {% endfor %}
+              </span>
+              <span>{{ section.settings.trust_badge_text | escape }}</span>
+            </div>
+          {% endif %}
+
+          {% if section.settings.eyebrow != blank %}
+            <span class="testimonials__eyebrow eyebrow">{{ section.settings.eyebrow | escape }}</span>
+          {% endif %}
+
+          {% if section.settings.heading != blank %}
+            <h2 class="testimonials__heading" id="{{ heading_id }}">
+              {{ section.settings.heading | escape }}
+            </h2>
+          {% endif %}
+
+          {% if section.settings.description != blank %}
+            <p class="testimonials__description">{{ section.settings.description | escape }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="testimonials__viewport{% if is_editorial %} testimonials__viewport--editorial{% endif %}">
+        {% if is_editorial and item_count > 1 %}
+          <button
+            type="button"
+            class="testimonials__button testimonials__button--editorial-prev"
+            data-prev
+            aria-label="{{ 'testimonials.previous' | t | escape }}"
+            disabled
+            aria-disabled="true"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+        {% endif %}
+
+        <div
+          class="testimonials__track {% if is_editorial %}testimonials__track--editorial{% elsif layout == 'bento' %}testimonials__track--bento{% elsif is_carousel == false %}testimonials__track--grid{% endif %}"
+          data-track
+          data-animate="stagger-up"
+          data-stagger-delay="0.08"
+          role="list"
+          tabindex="0"
+        >
+          {% if section.blocks.size > 0 %}
+            {% for block in section.blocks %}
+              <div
+                class="testimonials__item"
+                role="listitem"
+                data-item
+                {{ block.shopify_attributes }}
+              >
+                {% case block.type %}
+                  {% when 'testimonial' %}
+                    {% liquid
+                      assign is_accent = false
+                      if block.settings.is_accent
+                        assign is_accent = true
+                      elsif layout == 'bento'
+                        assign bento_pos = forloop.index0 | modulo: 6
+                        if bento_pos == 2 or bento_pos == 4
+                          assign is_accent = true
+                        endif
+                      endif
+                    %}
+                    <div class="testimonial-card testimonial-card--{{ card_style }} {% if is_editorial %}testimonial-card--editorial{% elsif layout == 'bento' %}testimonial-card--bento{% endif %} {% if is_accent %}testimonial-card--accent{% endif %}">
+                      <div class="testimonial-card__content">
+                        {% if is_editorial %}
+                          <span class="testimonial-card__watermark" aria-hidden="true">
+                            <svg viewBox="0 0 120 90" fill="currentColor" focusable="false">
+                              <path d="M27.6 52.2c9.3 0 16.8 7.5 16.8 16.8S36.9 85.8 27.6 85.8 10.8 78.3 10.8 69c0-25.4 13.7-47 34.4-58.2l5.2 9.4C35.8 28.4 28.2 39.2 27.6 52.2zm56.4 0c9.3 0 16.8 7.5 16.8 16.8S93.3 85.8 84 85.8 67.2 78.3 67.2 69c0-25.4 13.7-47 34.4-58.2l5.2 9.4C92.2 28.4 84.6 39.2 84 52.2z"/>
+                            </svg>
+                          </span>
+                        {% endif %}
+
+                        {% unless layout == 'bento' or is_editorial %}
+                          <div class="testimonial-card__top">
+                            {% if block.settings.star_rating > 0 %}
+                              <div
+                                class="testimonial-card__rating"
+                                role="img"
+                                aria-label="{{ 'testimonials.star_rating' | t: count: block.settings.star_rating }}"
+                              >
+                                <span class="testimonial-card__stars" aria-hidden="true">
+                                  {% for i in (1..5) %}
+                                    {% if i <= block.settings.star_rating %}
+                                      <svg class="testimonial-card__star" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                      </svg>
+                                    {% else %}
+                                      <svg class="testimonial-card__star testimonial-card__star--empty" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                      </svg>
+                                    {% endif %}
+                                  {% endfor %}
+                                </span>
+                              </div>
+                            {% endif %}
+
+                            {% if block.settings.show_verified_badge %}
+                              {% liquid
+                                assign verified_label = block.settings.verified_badge_text
+                                if verified_label == blank
+                                  assign verified_label = 'testimonials.verified_purchase' | t
+                                endif
+                              %}
+                              <span class="testimonial-card__badge">
+                                <svg class="testimonial-card__badge-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+                                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                </svg>
+                                <span>{{ verified_label | escape }}</span>
+                              </span>
+                            {% endif %}
+                          </div>
+                        {% endunless %}
+
+                        <div class="testimonial-card__body">
+                          {% if block.settings.title != blank and layout != 'bento' %}
+                            <h3 class="testimonial-card__title">{{ block.settings.title | escape }}</h3>
+                          {% endif %}
+
+                          {% if block.settings.text != blank %}
+                            {% assign quote_clean = block.settings.text | strip %}
+                            <blockquote class="testimonial-card__quote">
+                              <p>
+                                {% unless quote_clean contains '“' or quote_clean contains '"' %}“{% endunless %}{{ quote_clean }}{% unless quote_clean contains '”' or quote_clean contains '"' %}”{% endunless %}
+                              </p>
+                            </blockquote>
+                          {% endif %}
+                        </div>
+
+                        {% assign author_avatar = block.settings.author_image %}
+                        {% if is_editorial %}
+                          {% render 'testimonial-editorial-meta', block: block %}
+                        {% elsif block.settings.author_name != blank or block.settings.author_title != blank or author_avatar != blank %}
+                          <div class="testimonial-card__footer">
+                            <div class="testimonial-card__author">
+                              {% if author_avatar != blank %}
+                                <div class="testimonial-card__avatar">
+                                  {{
+                                    author_avatar
+                                    | image_url: width: 96, height: 96
+                                    | image_tag:
+                                      class: 'testimonial-card__avatar-img',
+                                      loading: 'lazy',
+                                      width: 36,
+                                      height: 36,
+                                      sizes: '36px',
+                                      alt: block.settings.author_name | default: 'Author avatar' | escape
+                                  }}
+                                </div>
+                              {% elsif block.settings.author_name != blank %}
+                                <div class="testimonial-card__avatar-fallback" aria-hidden="true">
+                                  {{ block.settings.author_name | slice: 0, 1 | upcase }}
+                                </div>
+                              {% endif %}
+                              <div class="testimonial-card__author-meta">
+                                {% if block.settings.author_name != blank %}
+                                  <span class="testimonial-card__author-name">{{ block.settings.author_name | escape }}</span>
+                                {% endif %}
+                                {% if block.settings.author_title != blank %}
+                                  <span class="testimonial-card__author-subtitle">{{ block.settings.author_title | escape }}</span>
+                                {% endif %}
+                              </div>
+                            </div>
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      {% if layout != 'bento' and is_editorial == false %}
+                        {% if block.settings.product != blank %}
+                          {% assign item_product = block.settings.product %}
+                          <div class="testimonial-card__product">
+                            <a href="{{ item_product.url }}" class="testimonial-card__product-link">
+                              {% if item_product.featured_image != blank %}
+                                {{
+                                  item_product.featured_image
+                                  | image_url: width: 96, height: 96
+                                  | image_tag:
+                                    class: 'testimonial-card__product-image',
+                                    loading: 'lazy',
+                                    width: 44,
+                                    height: 44,
+                                    sizes: '44px',
+                                    alt: item_product.title
+                                }}
+                              {% else %}
+                                {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'testimonial-card__product-image testimonial-card__product-image--placeholder', key: 'testimonials-1', index: forloop.index0, block_id: block.id, item_id: nil %}
+                              {% endif %}
+                              <div class="testimonial-card__product-info">
+                                <span class="testimonial-card__product-title">{{ item_product.title | escape }}</span>
+                                <span class="testimonial-card__product-price">{{ item_product.price | money }}</span>
+                              </div>
+                              <svg class="testimonial-card__product-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M9 18l6-6-6-6"/>
+                              </svg>
+                            </a>
+                          </div>
+                        {% elsif block.settings.custom_product_title != blank %}
+                          <div class="testimonial-card__product">
+                            <a href="{{ block.settings.custom_product_url | default: '#' }}" class="testimonial-card__product-link">
+                              {% if block.settings.custom_product_image != blank %}
+                                {{
+                                  block.settings.custom_product_image
+                                  | image_url: width: 96, height: 96
+                                  | image_tag:
+                                    class: 'testimonial-card__product-image',
+                                    loading: 'lazy',
+                                    width: 44,
+                                    height: 44,
+                                    sizes: '44px',
+                                    alt: block.settings.custom_product_title
+                                }}
+                              {% else %}
+                                {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'testimonial-card__product-image testimonial-card__product-image--placeholder', key: 'testimonials-2', index: forloop.index0, block_id: block.id, item_id: nil %}
+                              {% endif %}
+                              <div class="testimonial-card__product-info">
+                                <span class="testimonial-card__product-title">{{ block.settings.custom_product_title | escape }}</span>
+                                <span class="testimonial-card__product-price">{{ block.settings.custom_product_price | escape }}</span>
+                              </div>
+                              <svg class="testimonial-card__product-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M9 18l6-6-6-6"/>
+                              </svg>
+                            </a>
+                          </div>
+                        {% endif %}
+                      {% endif %}
+                    </div>
+
+                  {% when 'video' %}
+                    {% liquid
+                      assign video_image = block.settings.image
+                      assign youtube_id = ''
+                      assign vimeo_id = ''
+                      assign is_mp4 = false
+                      assign raw_url = block.settings.video_url_text | default: ''
+
+                      if raw_url == blank and block.settings.video_url != blank
+                        assign raw_url = block.settings.video_url
+                      endif
+
+                      if raw_url != blank
+                        if raw_url contains 'shorts/'
+                          assign split_shorts = raw_url | split: 'shorts/'
+                          assign youtube_id = split_shorts[1] | split: '?' | first | split: '&' | first | split: '/' | first | split: '#' | first | strip
+                        elsif raw_url contains 'youtu.be/'
+                          assign split_yt = raw_url | split: 'youtu.be/'
+                          assign youtube_id = split_yt[1] | split: '?' | first | split: '&' | first | split: '/' | first | split: '#' | first | strip
+                        elsif raw_url contains 'watch?v='
+                          assign split_yt = raw_url | split: 'watch?v='
+                          assign youtube_id = split_yt[1] | split: '&' | first | split: '?' | first | split: '#' | first | strip
+                        elsif raw_url contains 'youtube.com/embed/'
+                          assign split_yt = raw_url | split: 'youtube.com/embed/'
+                          assign youtube_id = split_yt[1] | split: '?' | first | split: '&' | first | split: '/' | first | split: '#' | first | strip
+                        elsif raw_url contains 'vimeo.com/'
+                          assign split_vm = raw_url | split: 'vimeo.com/'
+                          assign vimeo_id = split_vm[1] | split: '?' | first | split: '/' | first | split: '#' | first | strip
+                        elsif raw_url contains '.mp4' or raw_url contains '.webm' or raw_url contains '.mov'
+                          assign is_mp4 = true
+                        endif
+                      endif
+
+                      if youtube_id == blank and block.settings.video_url != blank and block.settings.video_url.type == 'youtube'
+                        assign youtube_id = block.settings.video_url.id
+                      endif
+
+                      if vimeo_id == blank and block.settings.video_url != blank and block.settings.video_url.type == 'vimeo'
+                        assign vimeo_id = block.settings.video_url.id
+                      endif
+
+                      assign has_video_target = false
+                      if block.settings.video != blank or youtube_id != blank or vimeo_id != blank or is_mp4
+                        assign has_video_target = true
+                      endif
+                    %}
+                    <div class="testimonial-card testimonial-card--media testimonial-card--{{ card_style }}">
+                      <testimonial-video class="testimonial-card__media-wrap">
+                        {% if video_image != blank %}
+                          {{
+                            video_image
+                            | image_url: width: 800
+                            | image_tag:
+                              class: 'testimonial-card__media-img',
+                              loading: 'lazy',
+                              widths: '375, 550, 750, 800',
+                              sizes: '(max-width: 749px) 85vw, 320px',
+                              alt: block.settings.title | default: 'Video testimonial'
+                          }}
+                        {% elsif block.settings.video != blank %}
+                          {%- capture testimonial_video_markup -%}
+                            {{
+                              block.settings.video
+                              | video_tag:
+                                image_size: '800x',
+                                autoplay: true,
+                                loop: true,
+                                muted: true,
+                                controls: false,
+                                playsinline: 'playsinline',
+                                class: 'testimonial-card__media-video',
+                                data-card-video: ''
+                            }}
+                          {%- endcapture -%}
+                          {% assign testimonial_video_alt = block.settings.title | default: 'Video testimonial' %}
+                          {% render 'video-fallback-alt', markup: testimonial_video_markup, alt: testimonial_video_alt %}
+                        {% elsif is_mp4 %}
+                          <video
+                            src="{{ raw_url }}"
+                            autoplay
+                            loop
+                            muted
+                            playsinline
+                            class="testimonial-card__media-video"
+                            data-card-video
+                          ></video>
+                        {% else %}
+                          <div
+                            class="testimonial-card__media-placeholder-wrap"
+                            {% if youtube_id != blank %}data-youtube-thumbnail="{{ youtube_id }}"{% endif %}
+                          >
+                            {% if youtube_id == blank %}
+                              {% render 'apparel-placeholder', handle: 'hero-apparel-2', class: 'testimonial-card__media-img testimonial-card__media-img--placeholder', key: 'testimonials-3', index: forloop.index0, block_id: block.id, item_id: nil %}
+                            {% endif %}
+                          </div>
+                        {% endif %}
+
+                        <div class="testimonial-card__media-overlay"></div>
+
+                        {% if block.settings.image != blank and has_video_target %}
+                          <button
+                            type="button"
+                            class="testimonial-card__play-btn"
+                            aria-label="{{ 'testimonials.play_video' | t | default: 'Play video review' | escape }}: {{ block.settings.title | default: 'Customer story' | escape }}"
+                            data-video-trigger
+                            aria-controls="TestimonialVideo-{{ section.id }}-{{ block.id }}"
+                          >
+                            <span class="testimonial-card__play-icon" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                                <path d="M8 5.14v13.72a1 1 0 001.5.86l11.04-6.86a1 1 0 000-1.72L9.5 4.28a1 1 0 00-1.5.86z"/>
+                              </svg>
+                            </span>
+                          </button>
+                        {% elsif has_video_target %}
+                          <button
+                            type="button"
+                            class="testimonial-card__media-click-area"
+                            aria-label="{{ 'testimonials.play_video' | t | default: 'Play video review' | escape }}: {{ block.settings.title | default: 'Customer story' | escape }}"
+                            data-video-trigger
+                            aria-controls="TestimonialVideo-{{ section.id }}-{{ block.id }}"
+                          ></button>
+                        {% endif %}
+
+                        {% if has_video_target %}
+                          {% render 'testimonial-video-player', block: block, section_id: section.id, youtube_id: youtube_id, vimeo_id: vimeo_id, raw_url: raw_url %}
+                        {% endif %}
+
+                        {% if block.settings.product != blank %}
+                          {% assign item_product = block.settings.product %}
+                          <div class="testimonial-card__product testimonial-card__product--floating">
+                            <a href="{{ item_product.url }}" class="testimonial-card__product-link">
+                              {% if item_product.featured_image != blank %}
+                                {{
+                                  item_product.featured_image
+                                  | image_url: width: 96, height: 96
+                                  | image_tag:
+                                    class: 'testimonial-card__product-image',
+                                    loading: 'lazy',
+                                    width: 44,
+                                    height: 44,
+                                    sizes: '44px',
+                                    alt: item_product.title
+                                }}
+                              {% else %}
+                                {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'testimonial-card__product-image testimonial-card__product-image--placeholder', key: 'testimonials-4', index: forloop.index0, block_id: block.id, item_id: nil %}
+                              {% endif %}
+                              <div class="testimonial-card__product-info">
+                                <span class="testimonial-card__product-title">{{ item_product.title | escape }}</span>
+                                <span class="testimonial-card__product-price">{{ item_product.price | money }}</span>
+                              </div>
+                              <svg class="testimonial-card__product-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M9 18l6-6-6-6"/>
+                              </svg>
+                            </a>
+                          </div>
+                        {% endif %}
+                      </testimonial-video>
+                    </div>
+
+                  {% when 'custom_liquid' %}
+                    <div class="testimonials__custom-liquid">
+                      {{ block.settings.custom_liquid }}
+                    </div>
+
+                  {% when '@app' %}
+                    {% render block %}
+                {% endcase %}
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        {% if is_editorial and item_count > 1 %}
+          <button
+            type="button"
+            class="testimonials__button testimonials__button--editorial-next"
+            data-next
+            aria-label="{{ 'testimonials.next' | t | escape }}"
+            {% if initial_pages <= 1 %}disabled aria-disabled="true"{% endif %}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        {% endif %}
+      </div>
+
+      {% if is_carousel and is_editorial == false %}
+        <div class="testimonials__footer">
+          <div class="testimonials__counter" aria-live="polite">
+            <span class="testimonials__counter-current" data-counter-current>01</span>
+            <span class="testimonials__counter-divider">/</span>
+            <span class="testimonials__counter-total" data-counter-total>
+              {{ initial_pages | prepend: '0' | slice: -2, 2 }}
+            </span>
+          </div>
+
+          <div
+            class="testimonials__progress"
+            data-progress
+            role="progressbar"
+            aria-label="{{ 'testimonials.carousel_progress' | t | escape }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="{{ 100 | divided_by: initial_pages }}"
+          >
+            <span
+              class="testimonials__progress-fill"
+              data-progress-fill
+              style="width: {{ 100.0 | divided_by: initial_pages }}%;"
+            ></span>
+          </div>
+
+          <div class="testimonials__controls">
+            <button
+              type="button"
+              class="testimonials__button testimonials__button--prev"
+              data-prev
+              data-magnetic
+              aria-label="{{ 'testimonials.previous' | t | escape }}"
+              disabled
+              aria-disabled="true"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+            </button>
+            <button
+              type="button"
+              class="testimonials__button testimonials__button--next"
+              data-next
+              data-magnetic
+              aria-label="{{ 'testimonials.next' | t | escape }}"
+              {% if initial_pages <= 1 %}disabled aria-disabled="true"{% endif %}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+  {% if is_carousel %}
+    </testimonials-carousel>
+  {% else %}
+    </div>
+  {% endif %}
+
+</div>
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.testimonials",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section header"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "Community voices"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.trust_item_heading",
+      "default": "What our clients say"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:labels.description",
+      "default": "Share feedback from your customers."
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "t:labels.header_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.center"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Trust badge"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust_badge",
+      "label": "t:labels.show_trust_badge",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "trust_badge_text",
+      "label": "t:labels.trust_badge_text"
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "t:labels.background_image"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image_mobile",
+      "label": "t:labels.mobile_background_image_optional"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:labels.overlay_opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 25
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "t:labels.overlay_tint",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:labels.layout_style",
+      "options": [
+        {
+          "value": "carousel",
+          "label": "t:options.slideshow_carousel"
+        },
+        {
+          "value": "grid",
+          "label": "t:options.static_grid"
+        },
+        {
+          "value": "bento",
+          "label": "t:options.bento_showcase"
+        },
+        {
+          "value": "editorial",
+          "label": "t:options.testimonials_editorial"
+        }
+      ],
+      "default": "carousel"
+    },
+    {
+      "type": "color",
+      "id": "bento_accent_color",
+      "label": "t:labels.bento_highlight_card_background",
+      "default": "#C3F53B",
+      "info": "t:info.used_for_featured_highlight_cards_in_bento_layou"
+    },
+    {
+      "type": "color",
+      "id": "bento_accent_text_color",
+      "label": "t:labels.bento_highlight_card_text",
+      "default": "#151413"
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "t:labels.card_style",
+      "options": [
+        {
+          "value": "surface",
+          "label": "t:options.soft_luxury_surface"
+        },
+        {
+          "value": "bordered",
+          "label": "t:options.clean_bordered"
+        },
+        {
+          "value": "minimal",
+          "label": "t:options.editorial_minimal"
+        },
+        {
+          "value": "glass",
+          "label": "t:options.obsidian_glass_outdoor_overlay"
+        }
+      ],
+      "default": "surface"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "t:labels.columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:labels.columns_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:options.n_1_column"
+        },
+        {
+          "value": "peek",
+          "label": "t:options.n_1_column_with_peek_preview"
+        }
+      ],
+      "default": "peek"
+    },
+    {
+      "type": "header",
+      "content": "Carousel rotation"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:labels.rotate_automatically",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_interval",
+      "label": "t:labels.change_slides_every",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "Style and spacing"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.default"
+        },
+        {
+          "value": "surface",
+          "label": "t:options.light_surface"
+        },
+        {
+          "value": "dark",
+          "label": "t:options.dark_forest"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "range",
+          "id": "star_rating",
+          "label": "t:labels.star_rating",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:labels.review_title_optional"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:labels.review_quote"
+        },
+        {
+          "type": "text",
+          "id": "author_name",
+          "label": "t:labels.author_name"
+        },
+        {
+          "type": "text",
+          "id": "author_title",
+          "label": "t:labels.author_title"
+        },
+        {
+          "type": "image_picker",
+          "id": "author_image",
+          "label": "t:labels.author_avatar",
+          "info": "t:info.optional_replaces_the_letter_initial_with_a_cust"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_accent",
+          "label": "t:labels.highlight_as_accent_card",
+          "default": false,
+          "info": "t:info.in_bento_layout_slots_3_and_5_are_automatically"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_verified_badge",
+          "label": "t:labels.show_verified_purchase_badge",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "verified_badge_text",
+          "label": "t:labels.verified_badge_label",
+          "default": "Verified Purchase"
+        },
+        {
+          "type": "header",
+          "content": "Linked product"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:labels.product"
+        },
+        {
+          "type": "paragraph",
+          "content": "Or provide custom product details below if not linked to a catalog product:"
+        },
+        {
+          "type": "text",
+          "id": "custom_product_title",
+          "label": "t:labels.custom_product_title"
+        },
+        {
+          "type": "text",
+          "id": "custom_product_price",
+          "label": "t:labels.custom_product_price"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_product_image",
+          "label": "t:labels.custom_product_image"
+        },
+        {
+          "type": "url",
+          "id": "custom_product_url",
+          "label": "t:labels.custom_product_link"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Video testimonial",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.cover_image_optional",
+          "info": "t:info.leave_blank_to_auto_use_video_preview_or_youtube"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "t:labels.shopify_hosted_video"
+        },
+        {
+          "type": "text",
+          "id": "video_url_text",
+          "label": "t:labels.video_link_or_youtube_shorts",
+          "info": "t:info.paste_any_link_youtube_shorts_https_youtube_com"
+        },
+        {
+          "type": "video_url",
+          "id": "video_url",
+          "label": "t:labels.external_video_picker",
+          "accept": [
+            "youtube",
+            "vimeo"
+          ]
+        },
+        {
+          "type": "select",
+          "id": "video_aspect_ratio",
+          "label": "t:labels.player_aspect_ratio",
+          "options": [
+            {
+              "value": "auto",
+              "label": "t:options.auto_detect_shorts_or_16_9"
+            },
+            {
+              "value": "vertical",
+              "label": "t:options.vertical_9_16_youtube_shorts_reels"
+            },
+            {
+              "value": "horizontal",
+              "label": "t:options.landscape_16_9_2"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:labels.video_title_accessibility_label",
+          "default": "Video testimonial"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:labels.linked_product"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:general.custom_liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:general.custom_liquid"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Customer reviews",
+        "description": "",
+        "text_alignment": "left",
+        "show_trust_badge": false,
+        "layout": "carousel",
+        "card_style": "surface",
+        "columns_desktop": 4,
+        "columns_mobile": "peek",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    {
+      "name": "Testimonials - bento showcase",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Customer reviews",
+        "description": "",
+        "text_alignment": "center",
+        "show_trust_badge": false,
+        "layout": "bento",
+        "card_style": "surface",
+        "color_scheme": "dark",
+        "bento_accent_color": "#C3F53B",
+        "bento_accent_text_color": "#151413",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    }
+  ]
+}
+{% endschema %}

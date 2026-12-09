@@ -1,0 +1,70 @@
+{% doc %}
+  Renders a product collapsible tab accordion using config heading, page content first, then body text fallback.
+  @param {block} block - Collapsible tab block.
+  @param {section} section - Current product section.
+{% enddoc %}
+{% liquid
+  assign raw_page_content = blank
+  if block.settings.page != blank
+    assign raw_page_content = block.settings.page.content
+  endif
+  assign raw_custom_content = block.settings.content
+
+  assign tab_html = blank
+  for idx in (1..2)
+    assign candidate = raw_page_content
+    if idx == 2
+      assign candidate = raw_custom_content
+    endif
+
+    if candidate != blank
+      assign candidate_text = candidate | strip_html | replace: '&nbsp;', ' ' | strip
+      assign candidate_has_media = false
+      if candidate contains '<img' or candidate contains '<video' or candidate contains '<iframe' or candidate contains '<table' or candidate contains '<svg' or candidate contains '<audio' or candidate contains '<object' or candidate contains '<embed'
+        assign candidate_has_media = true
+      endif
+
+      if candidate_text != blank or candidate_has_media
+        assign tab_html = candidate
+        break
+      endif
+    endif
+  endfor
+
+  assign has_tab_content = false
+  if tab_html != blank
+    assign has_tab_content = true
+  endif
+
+  assign heading_text = block.settings.heading | strip
+  if heading_text == blank and block.settings.page != blank
+    assign heading_text = block.settings.page.title | strip
+  endif
+  if heading_text == blank
+    assign heading_text = 'products.more_information' | t
+  endif
+%}
+{% if has_tab_content or request.design_mode %}
+  <details
+    class="pdp__accordion pdp__block"
+    data-accordion-block="{{ block.id }}"
+    {% if block.settings.open_by_default %}open data-open-by-default{% endif %}
+    {{ block.shopify_attributes }}
+  >
+    <summary>
+      <span class="pdp__accordion-title">{{ heading_text | escape }}</span>
+      <svg class="pdp__accordion-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </summary>
+    <div class="pdp__accordion-panel" data-accordion-panel>
+      <div class="pdp__accordion-panel-inner">
+        <div class="rte" id="CollapsibleContent-{{ section.id }}-{{ block.id }}" data-table-region-label="{{ 'products.collapsible_table_region' | t | escape }}">
+          {% if has_tab_content %}
+            {{ tab_html }}
+          {% else %}
+            <p class="pdp__accordion-empty">{{ 'products.collapsible_tab_setup' | t }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </details>
+{% endif %}

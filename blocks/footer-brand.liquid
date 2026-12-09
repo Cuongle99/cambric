@@ -1,0 +1,86 @@
+<div class="footer-column footer-column--brand" {{ block.shopify_attributes }}>
+  {% if settings.logo != blank %}
+    {% assign logo_sizes = block.settings.logo_width | append: 'px' %}
+    {% assign logo_source_width = block.settings.logo_width | times: 2 %}
+    {% assign logo_height = block.settings.logo_width | divided_by: settings.logo.aspect_ratio | round | at_least: 1 %}
+    {% assign logo_widths = block.settings.logo_width | append: ', ' | append: logo_source_width %}
+    <div class="footer-brand__logo-wrap">
+      {{ settings.logo | image_url: width: logo_source_width | image_tag: loading: 'lazy', class: 'footer-brand__logo', alt: shop.name, width: block.settings.logo_width, height: logo_height, widths: logo_widths, sizes: logo_sizes }}
+    </div>
+  {% elsif block.settings.brand_name != blank %}
+    <div class="footer-brand__badge">
+      <span>{{ block.settings.brand_name | escape }}</span>
+    </div>
+  {% endif %}
+
+  {% if block.settings.description != blank %}
+    <p class="footer-brand__description">
+      {{ block.settings.description | escape }}
+    </p>
+  {% endif %}
+  {% if block.settings.contact_email != blank or block.settings.contact_phone != blank %}
+    <div class="footer-brand__contact">
+      {% if block.settings.contact_email != blank %}
+        <a href="mailto:{{ block.settings.contact_email | escape }}">{{ block.settings.contact_email | escape }}</a>
+      {% endif %}
+      {% if block.settings.contact_phone != blank %}
+        {% assign contact_phone_url = block.settings.contact_phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' %}
+        <a href="tel:{{ contact_phone_url | escape }}">{{ block.settings.contact_phone | escape }}</a>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if block.settings.show_social %}
+    {% render 'footer-brand-social' %}
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:general.brand",
+  "settings": [
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 50,
+      "max": 250,
+      "step": 10,
+      "unit": "px",
+      "label": "t:labels.logo_width",
+      "default": 110
+    },
+    {
+      "type": "text",
+      "id": "brand_name",
+      "label": "t:labels.brand_name"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:labels.description",
+      "default": "Share a short description of your store and brand."
+    },
+    {
+      "type": "text",
+      "id": "contact_email",
+      "label": "t:labels.contact_email"
+    },
+    {
+      "type": "text",
+      "id": "contact_phone",
+      "label": "t:labels.contact_phone"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "t:labels.show_social_icons",
+      "info": "t:info.footer_brand_social",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.brand"
+    }
+  ]
+}
+{% endschema %}

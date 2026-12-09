@@ -1,0 +1,117 @@
+{% doc %}
+  Renders a product card add button and lightweight quick-view trigger attributes.
+  @param {product} card_product - Product shown by the card.
+  @param {boolean} [enable_quick_add] - Whether to show the add button.
+  @param {boolean} [icon_only] - Whether to render as an icon-only cart button.
+{% enddoc %}
+{% if enable_quick_add != false and card_product != blank %}
+  {% liquid
+    assign is_single_variant = false
+    if card_product.has_only_default_variant or card_product.variants_count <= 1
+      assign is_single_variant = true
+    endif
+    assign requires_product_page = false
+    if card_product.available
+      if card_product.requires_selling_plan or card_product.gift_card?
+        assign requires_product_page = true
+      endif
+    endif
+    assign initial_variant = card_product.first_available_variant | default: card_product.variants.first
+    assign initial_min_qty = initial_variant.quantity_rule.min | default: 1
+  %}
+  <product-card-quick-add class="product-carousel-card__quick-add{% if icon_only %} product-carousel-card__quick-add--icon-only{% endif %}"
+    data-adding-text="{{ 'products.adding_to_cart' | t | escape }}"
+    data-error-text="{{ 'products.error_adding_to_cart' | t | escape }}">
+    {% if requires_product_page %}
+      <a href="{{ card_product.url }}" class="product-carousel-card__add-btn{% if icon_only %} product-carousel-card__add-btn--icon-only{% endif %}"
+        aria-label="{{ 'cart.choose_options' | t | escape }}: {{ card_product.title | escape }}">
+        <span class="product-carousel-card__add-btn-icon" aria-hidden="true">
+          {% if icon_only %}
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="21" r="1"/>
+              <circle cx="20" cy="21" r="1"/>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+              <path d="M12 9v4m-2-2h4"/>
+            </svg>
+          {% else %}
+            &rarr;
+          {% endif %}
+        </span>
+        <span class="product-carousel-card__add-btn-text{% if icon_only %} sr-only{% endif %}" data-btn-text>
+          {{ 'cart.choose_options' | t }}
+        </span>
+      </a>
+    {% elsif card_product.available and is_single_variant %}
+      <form action="{{ routes.cart_add_url }}" method="post" class="product-carousel-card__quick-add-form" data-quick-add-form>
+        <input type="hidden" name="id" value="{{ initial_variant.id }}">
+        <input type="hidden" name="quantity" value="{{ initial_min_qty }}">
+        <button type="submit" name="add" class="product-carousel-card__add-btn{% if icon_only %} product-carousel-card__add-btn--icon-only{% endif %}"
+          data-quick-add-direct
+          data-variant-id="{{ initial_variant.id }}"
+          data-min-qty="{{ initial_min_qty }}"
+          aria-label="{{ 'products.add_to_cart' | t | escape }}: {{ card_product.title | escape }}">
+          <span class="product-carousel-card__add-btn-icon" aria-hidden="true">
+            {% if icon_only %}
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="21" r="1"/>
+                <circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                <path d="M12 9v4m-2-2h4"/>
+              </svg>
+            {% else %}
+              +
+            {% endif %}
+          </span>
+          <span class="product-carousel-card__add-btn-spinner" aria-hidden="true" hidden></span>
+          <span class="product-carousel-card__add-btn-text{% if icon_only %} sr-only{% endif %}" data-btn-text>
+            {{ 'products.add_to_cart' | t }}
+          </span>
+        </button>
+      </form>
+    {% elsif card_product.available %}
+      <a href="{{ card_product.url }}" class="product-carousel-card__add-btn{% if icon_only %} product-carousel-card__add-btn--icon-only{% endif %}"
+        data-quick-add-modal-trigger
+        data-product-url="{{ card_product.url }}"
+        aria-haspopup="dialog"
+        aria-label="{{ 'products.quick_add' | t | escape }}: {{ card_product.title | escape }}">
+        <span class="product-carousel-card__add-btn-icon" aria-hidden="true">
+          {% if icon_only %}
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="21" r="1"/>
+              <circle cx="20" cy="21" r="1"/>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+              <path d="M12 9v4m-2-2h4"/>
+            </svg>
+          {% else %}
+            +
+          {% endif %}
+        </span>
+        <span class="product-carousel-card__add-btn-spinner" aria-hidden="true" hidden></span>
+        <span class="product-carousel-card__add-btn-text{% if icon_only %} sr-only{% endif %}" data-btn-text>
+          {{ 'products.quick_add' | t }}
+        </span>
+      </a>
+    {% else %}
+      <button type="button" class="product-carousel-card__add-btn is-sold-out{% if icon_only %} product-carousel-card__add-btn--icon-only{% endif %}"
+        disabled aria-disabled="true"
+        aria-label="{{ 'products.sold_out' | t | escape }}: {{ card_product.title | escape }}">
+        <span class="product-carousel-card__add-btn-icon" aria-hidden="true">
+          {% if icon_only %}
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="21" r="1"/>
+              <circle cx="20" cy="21" r="1"/>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+              <path d="M12 9v4m-2-2h4"/>
+            </svg>
+          {% else %}
+            &times;
+          {% endif %}
+        </span>
+        <span class="product-carousel-card__add-btn-text{% if icon_only %} sr-only{% endif %}" data-btn-text>
+          {{ 'products.sold_out' | t }}
+        </span>
+      </button>
+    {% endif %}
+    <span class="sr-only" role="status" aria-live="polite" data-live-status></span>
+  </product-card-quick-add>
+{% endif %}

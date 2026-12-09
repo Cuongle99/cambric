@@ -1,0 +1,140 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "page-banner",
+      "settings": {
+        "text_alignment": "left",
+        "content_position": "bottom",
+        "height_desktop": 360,
+        "height_mobile": 240,
+        "eyebrow": "",
+        "description": "Thoughtful clothing for women, men, kids, and babies, made for the moments that fill every day.",
+        "overlay_opacity": 20,
+        "overlay_style": "uniform",
+        "overlay_color": "#000000",
+        "text_color": "#ffffff",
+        "show_breadcrumbs": true,
+        "show_description": true,
+        "show_badge": false,
+        "custom_image": "shopify://shop_images/about-breadcrumb.webp"
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "show_breadcrumbs": false,
+        "show_title": false,
+        "content_width": "editorial",
+        "text_alignment": "left",
+        "color_scheme": "default",
+        "show_bottom_divider": false,
+        "padding_top": 24,
+        "padding_bottom": 0
+      }
+    },
+    "mission_statement": {
+      "type": "editorial-statement",
+      "blocks": {
+        "care_left": {
+          "type": "text-block",
+          "settings": {
+            "heading": "Easy to wear",
+            "body": "<p>We bring together pieces that feel at home in the everyday wardrobe: soft knits, clean tailoring, and layers that work across seasons.</p>"
+          },
+          "blocks": {}
+        },
+        "care_right": {
+          "type": "text-block",
+          "settings": {
+            "heading": "Made for every age",
+            "body": "<p>From adult essentials to playful kids' layers and gentle baby basics, our collections make room for the whole family.</p>"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "care_left",
+        "care_right"
+      ],
+      "settings": {
+        "eyebrow": "Our approach",
+        "heading": "A wardrobe for the way life moves.",
+        "highlight_text": "way life moves",
+        "lead_text": "<p>Getting dressed should feel simple. We focus on comfortable shapes, useful details, and pieces you can reach for again and again, whether the day calls for work, play, or time together.</p>",
+        "content_width": "editorial",
+        "show_bottom_divider": false,
+        "color_scheme": "default",
+        "padding_top": 88,
+        "padding_bottom": 72
+      }
+    },
+    "story_split_essentials": {
+      "type": "editorial-split",
+      "settings": {
+        "layout": "image_left",
+        "image": "shopify://shop_images/minimalist-wardrobe-essentials.webp",
+        "eyebrow": "Women and men",
+        "heading": "Everyday pieces, your way",
+        "body": "<p>Considered knits, relaxed tailoring, and versatile layers make it easier to build a wardrobe that feels like yours.</p>",
+        "button_label": "",
+        "button_link": "",
+        "card_style": "solid",
+        "background_color": "#ffffff",
+        "card_background_color": "#ffffff",
+        "card_border_color": "#e6e6e6",
+        "eyebrow_color": "#555555",
+        "heading_color": "#1b1b1b",
+        "body_color": "#555555",
+        "button_background_color": "#ffffff",
+        "button_text_color": "#1b1b1b",
+        "button_border_color": "#1b1b1b",
+        "padding_top": 24,
+        "padding_bottom": 48,
+        "padding_top_mobile": 24,
+        "padding_bottom_mobile": 36
+      }
+    },
+    "story_split_craft": {
+      "type": "editorial-split",
+      "settings": {
+        "layout": "image_right",
+        "image": "shopify://shop_images/baby-wardrobe-essentials.webp",
+        "eyebrow": "Kids and baby",
+        "heading": "Comfort for the little moments",
+        "body": "<p>Easygoing layers for busy kids and soft basics for babies are chosen with movement, comfort, and everyday care in mind.</p>",
+        "button_label": "",
+        "button_link": "",
+        "card_style": "solid",
+        "background_color": "#ffffff",
+        "card_background_color": "#ffffff",
+        "card_border_color": "#e6e6e6",
+        "eyebrow_color": "#555555",
+        "heading_color": "#1b1b1b",
+        "body_color": "#555555",
+        "button_background_color": "#ffffff",
+        "button_text_color": "#1b1b1b",
+        "button_border_color": "#1b1b1b",
+        "padding_top": 24,
+        "padding_bottom": 80,
+        "padding_top_mobile": 24,
+        "padding_bottom_mobile": 40
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "main",
+    "mission_statement",
+    "story_split_essentials",
+    "story_split_craft"
+  ]
+}

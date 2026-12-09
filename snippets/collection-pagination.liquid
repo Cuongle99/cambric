@@ -1,0 +1,162 @@
+{% doc %}
+  Renders accessible numbered pagination for collections.
+
+  @param {paginate} paginate - Shopify paginate object.
+  @param {string} [anchor] - Optional hash anchor appended to pagination links.
+{% enddoc %}
+
+{% if paginate.pages > 1 %}
+  {{ 'component-pagination.css' | asset_url | stylesheet_tag }}
+  {%- liquid
+    assign current_page = paginate.current_page
+    assign total_pages = paginate.pages
+    assign prev_to_last = total_pages | minus: 1
+    assign two_before_last = total_pages | minus: 2
+    assign right_edge_start = total_pages | minus: 3
+
+    assign has_left_ellipsis = false
+    assign has_right_ellipsis = false
+    assign seen_current = false
+
+    for part in paginate.parts
+      assign part_num = part.title | plus: 0
+      if part.is_link == false and part_num == current_page
+        assign seen_current = true
+      elsif part.is_link == false
+        if seen_current
+          assign has_right_ellipsis = true
+        else
+          assign has_left_ellipsis = true
+        endif
+      endif
+    endfor
+
+    assign need_mobile_left_ellipsis = false
+    assign need_mobile_right_ellipsis = false
+    if total_pages > 5
+      if current_page >= 4 and has_left_ellipsis == false
+        assign need_mobile_left_ellipsis = true
+      endif
+      if current_page <= right_edge_start and has_right_ellipsis == false
+        assign need_mobile_right_ellipsis = true
+      endif
+    endif
+  -%}
+  <nav class="collection-pagination" role="navigation" aria-label="{{ 'collections.pagination.label' | t | escape }}">
+    <ul class="collection-pagination__list" role="list">
+      <li class="collection-pagination__item">
+        {% if paginate.previous %}
+          <a
+            href="{{ paginate.previous.url }}{{ anchor }}"
+            class="collection-pagination__link collection-pagination__link--arrow"
+            aria-label="{{ 'collections.pagination.previous' | t | escape }}"
+            data-pagination-link
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </a>
+        {% else %}
+          <span
+            class="collection-pagination__link collection-pagination__link--arrow is-disabled"
+            aria-disabled="true"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+            <span class="sr-only">{{ 'collections.pagination.previous' | t | escape }}</span>
+          </span>
+        {% endif %}
+      </li>
+
+      {% for part in paginate.parts %}
+        {%- liquid
+          assign part_num = part.title | plus: 0
+          assign is_current_part = false
+          if part.is_link == false and part_num == current_page
+            assign is_current_part = true
+          endif
+
+          assign show_on_mobile = true
+          if total_pages > 5 and part.is_link
+            assign show_on_mobile = false
+            if part_num == 1 or part_num == total_pages
+              assign show_on_mobile = true
+            elsif current_page == 1 and part_num == 2
+              assign show_on_mobile = true
+            elsif current_page == 2 and part_num == 3
+              assign show_on_mobile = true
+            elsif current_page == 3 and part_num == 2
+              assign show_on_mobile = true
+            elsif current_page == total_pages and part_num == prev_to_last
+              assign show_on_mobile = true
+            elsif current_page == prev_to_last and part_num == two_before_last
+              assign show_on_mobile = true
+            elsif current_page == two_before_last and part_num == prev_to_last
+              assign show_on_mobile = true
+            endif
+          endif
+        -%}
+
+        {% if need_mobile_right_ellipsis and part.is_link and part_num == total_pages %}
+          <li class="collection-pagination__item collection-pagination__item--mobile-only" aria-hidden="true">
+            <span class="collection-pagination__ellipsis">&hellip;</span>
+          </li>
+        {% endif %}
+
+        <li class="collection-pagination__item{% unless show_on_mobile %} collection-pagination__item--desktop-only{% endunless %}">
+          {% if part.is_link %}
+            <a
+              href="{{ part.url }}{{ anchor }}"
+              class="collection-pagination__link"
+              aria-label="{{ 'collections.pagination.page' | t: number: part.title | escape }}"
+              data-pagination-link
+            >
+              {{ part.title }}
+            </a>
+          {% elsif is_current_part %}
+            <span
+              class="collection-pagination__link is-current"
+              aria-current="page"
+            >
+              {{ part.title }}
+            </span>
+          {% else %}
+            <span class="collection-pagination__ellipsis" aria-hidden="true">{{ part.title }}</span>
+          {% endif %}
+        </li>
+
+        {% if need_mobile_left_ellipsis and part.is_link and part_num == 1 %}
+          <li class="collection-pagination__item collection-pagination__item--mobile-only" aria-hidden="true">
+            <span class="collection-pagination__ellipsis">&hellip;</span>
+          </li>
+        {% endif %}
+      {% endfor %}
+
+      <li class="collection-pagination__item">
+        {% if paginate.next %}
+          <a
+            href="{{ paginate.next.url }}{{ anchor }}"
+            class="collection-pagination__link collection-pagination__link--arrow"
+            aria-label="{{ 'collections.pagination.next' | t | escape }}"
+            data-pagination-link
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </a>
+        {% else %}
+          <span
+            class="collection-pagination__link collection-pagination__link--arrow is-disabled"
+            aria-disabled="true"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+            <span class="sr-only">{{ 'collections.pagination.next' | t | escape }}</span>
+          </span>
+        {% endif %}
+      </li>
+    </ul>
+  </nav>
+{% endif %}

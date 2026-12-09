@@ -1,157 +1,31 @@
-# Skeleton Theme Agent Guide
+# Quy tắc phát triển theme cho Shopify Theme Store
 
-A minimal Shopify theme that defines page structure directly in Liquid. This
-file lists the repository conventions that aren't obvious from an individual
-file. The code is the source of truth.
+Repo này bắt đầu từ [Shopify Skeleton Theme](https://github.com/Shopify/skeleton-theme), nhưng mục tiêu của bản fork là đáp ứng **toàn bộ** [THEME_STORE_RULES.md](THEME_STORE_RULES.md), được chuyển từ `../Checklist code Shopify Theme Store.md`. Đọc file quy tắc trước khi sửa code, schema, asset hoặc template. Mỗi dòng **BẮT BUỘC** là tiêu chí chấp nhận, không phải gợi ý. Không được tuyên bố theme đạt chuẩn Theme Store chỉ vì `shopify theme check` chạy thành công.
 
-## Non-negotiables when editing this theme
+## Thứ tự ưu tiên
 
-- **No sections:** no `sections/` folder, no `{% section %}`/`{% sections %}`
-  tags, no JSON templates, no schema `presets`.
-- **No Liquid-embedded assets:** no `{% stylesheet %}`, no `{% javascript %}`.
-  All CSS and JavaScript live in `assets/`.
-- **Direct Liquid templates:** templates render page content from blocks,
-  snippets, and inline markup. Don't introduce a section for markup that is
-  used by only one page.
-- **Template-owned containers:** each `templates/*.liquid` file is the
-  composition root and wraps its page content in one or more `container`
-  blocks — one per vertical slice. `layout/theme.liquid` wraps only the
-  `header` and `footer` blocks in their own `container` blocks and renders
-  `content_for_layout` in a plain `<main>`; `layout/password.liquid` renders
-  `content_for_layout` in a plain `<main>`, and its template owns the
-  container. The exception is `gift_card.liquid` (`{% layout none %}`): it
-  manages its own document structure.
-- **Whitespace matters:** include whitespace between an HTML tag name and a
-  following Liquid delimiter (`<li {% ... %}`, not `<li{% ... %}`).
-- **Translated UI only:** every user-facing string uses a literal
-  `{{ 'key' | t }}` call.
-- **Shopify routes for storefront URLs:** use Liquid `routes.*` for every
-  storefront path; never hardcode `/cart`, `/search`, or `/collections`.
+1. Yêu cầu trực tiếp của người dùng trong phiên làm việc.
+2. `THEME_STORE_RULES.md` và yêu cầu chính thức hiện hành của Shopify Theme Store. Nếu hai nguồn có vẻ khác nhau, xác minh trên Shopify.dev, cập nhật tài liệu và nêu rõ thay đổi.
+3. Quy ước triển khai trong file này.
+4. README và code gốc của Skeleton chỉ là tài liệu tham khảo cho trạng thái ban đầu.
 
-## Page structure
+## Chuyển kiến trúc Skeleton sang kiến trúc Theme Store
 
-```
-layout/theme.liquid    → {% block 'container' %} (header) + <main> content_for_layout + {% block 'container' %} (footer)
-layout/password.liquid → <main> content_for_layout
-templates/*.liquid     → {% block 'container' %} → blocks / snippets / inline HTML
-```
+- **Phải** có `sections/` và JSON templates cho mọi trang hỗ trợ section, gồm các template bắt buộc trong mục 3 của quy tắc. `gift_card.liquid` là ngoại lệ đã nêu. Tạo `page.contact.json`.
+- **Phải** dùng section groups cho header và footer. Section sản phẩm chính và featured product phải hỗ trợ `@app` block và Custom Liquid block; có section Custom Liquid dùng được trên mọi template hỗ trợ section.
+- **Không áp dụng** quy ước upstream “không sections”, “không JSON templates”, “không schema presets”, hay “chỉ gọi block trong layout/template” khi chúng cản trở các yêu cầu trên. Khi di chuyển một trang, bỏ đường render Liquid cũ tương ứng để tránh hai nguồn giao diện trái nhau.
+- Giữ những quy ước upstream còn phù hợp: dùng `routes.*` cho URL storefront, dịch mọi chuỗi giao diện, đặt CSS/JavaScript trong `assets/`, và chạy `.theme-check.yml` không miễn trừ lỗi bằng cách tắt rule.
+- **Hạn chế override CSS**: Không viết rule CSS ghi đè lên style gốc của `critical.css`, `base.css` (nút `.button`, typography `h1`–`h6`, focus ring) hoặc CSS của section/component khác; tránh dùng `!important` (ngoài `@media (prefers-reduced-motion: reduce)`) và selector tăng specificity để sửa đè. Khi cần biến thể cục bộ, ưu tiên CSS custom properties (tokens) hoặc BEM modifier class riêng; nếu là thay đổi chung toàn theme, sửa trực tiếp ở file CSS nguồn.
+- Tránh tính năng phụ thuộc vào cờ thử nghiệm hoặc app để storefront hoạt động. Kiểm tra thực tế trên store trước khi dựa vào tag/API mới.
 
-Neither layout wraps `content_for_layout` in a `container` block; each renders
-it in a plain `<main>`. In `theme.liquid` the `header` and `footer` blocks each
-get their own `container` block. Every template is the composition root and
-wraps its page content in one or more `container` blocks — a template may hold
-any number of containers, one per vertical slice.
+## Quy trình cho mỗi thay đổi
 
-## The block tag
+1. Xác định các dòng liên quan trong `THEME_STORE_RULES.md`; triển khai tất cả yêu cầu bị ảnh hưởng trên cả desktop, mobile và theme editor.
+2. Kiểm tra template, section, block, schema, bản dịch, trạng thái trống/lỗi và khả năng truy cập. Không đưa dữ liệu của demo store vào JSON hay mặc định schema.
+3. Chạy `shopify theme check` và sửa toàn bộ lỗi. Chạy kiểm tra chức năng trên dev store với dữ liệu thật cho trang bị thay đổi; kiểm tra thêm các trường hợp ở mục 17 trước khi nộp.
+4. Trước khi nộp Theme Store, hoàn tất **mọi** dòng bắt buộc, kiểm tra trình duyệt/webview, Lighthouse, editor, đóng gói bằng `shopify theme package` và xác nhận ZIP validator. Ghi phiên bản và release notes.
+5. Nếu một yêu cầu chưa thể kiểm chứng hoặc chưa đạt, ghi rõ là **chưa đạt/chưa kiểm chứng** trong báo cáo; không đánh dấu hoàn thành bằng suy đoán.
 
-```liquid
-{% block 'name', named_parameter: value %}
-  Body content
-{% endblock %}
-```
+## Trạng thái ban đầu cần xử lý
 
-The tag works like `{% render %}`, but renders `blocks/name.liquid`. Every
-named parameter is available as a plain variable inside the block. If its name
-matches a setting declared in the block's schema, it also sets
-`block.settings.<id>`. A parameter with no matching schema setting is only a
-variable.
-
-For example, the container schema declares `alignment`, but not `tag`:
-
-```liquid
-{% block 'container', alignment: 'center', tag: 'div' %}
-  {{ page.content }}
-{% endblock %}
-```
-
-Inside the container, both `alignment` and `block.settings.alignment` return
-`center`; `tag` returns `div` and does not create `block.settings.tag`. Continue
-to use `block.settings.<id>` for schema-backed controls in block implementations.
-`class` is an ordinary parameter with no special platform behavior.
-
-`{% doc %}` documents parameters; it does not declare, validate, or bind them.
-A parameter documented only in LiquidDoc is read as a plain variable and does
-not become a schema setting. Use `{% schema %}` for merchant-editable controls.
-Inline literal arrays are supported in `{% block %}` arguments, as shown by
-`tips` in `templates/index.liquid`; `{% render %}` and `{% partial %}` do not
-accept inline literal arrays.
-
-The content between `{% block %}` and `{% endblock %}` is available inside the
-block as `{{ content }}`. Always include the closing `{% endblock %}` tag,
-even when the call has no body content. The body is rendered in the caller's
-scope; it cannot read the callee's settings or local assignments. Prefer body
-content for display-only text and markup instead of adding `title`, `body`, or
-`heading` parameters. Add parameters when the block needs data or must change
-how it renders.
-
-Executable `{% block %}` tags are allowed only in `layout/` and `templates/`.
-Keep child calls in the caller-owned body, never in block or snippet
-implementations. LiquidDoc examples may show block calls, but must be authored
-in a layout or template when used.
-
-## The partial tag
-
-```liquid
-{% partial 'name' %}...{% endpartial %}
-```
-
-Partials name inline regions of server-rendered HTML. JavaScript can request a
-region by name and replace the matching region in the DOM. The name in the
-Liquid template and the name in JavaScript must match.
-
-The `liquid-tips` block is the theme's canonical partial-refresh example: its
-tip sentence lives in a `{% partial 'liquid-tip' %}` region, and
-`assets/liquid-tips.js` calls `partials.refresh("liquid-tip")` to swap in a
-fresh server-rendered tip. Import `partials` from
-`@shopify/partial-rendering`. Use `refresh()` to fetch and apply regions from
-the current page URL, or `fetch()` followed by `apply()` when you need control
-over the request URL, method, body, or when the update appears. Fetch related
-regions together so one response keeps them synchronized. Build request URLs
-from the current page URL or Liquid `routes.*` to preserve locale and market
-routing.
-
-`apply()` preserves focus, text selection, form values, and scroll position.
-It also preserves input, textarea, and select values when returned markup
-changes them: explicitly update server-adjusted controls after applying the
-partial (for example, a cart quantity corrected by inventory validation).
-Cancel stale requests with an `AbortSignal`, use `aria-busy` while loading,
-announce meaningful results in a live region, and restore transient DOM state
-such as open disclosures. Read URL state from `window.location.search` so
-shared links and browser navigation produce the same result.
-
-The `{% partial %}` tag renders on the storefront only when
-`shop.features.agentic_editor_enabled?` is on and the page is served by
-StorefrontRenderer; otherwise the storefront raises `Unknown tag 'partial'`.
-
-## Blocks
-
-Every block must:
-
-- Start with a `{% doc %}` header with typed params.
-- Include a `{% schema %}` tag without `presets`.
-- Document each named parameter that the block reads, such as `tag` or `class`.
-- Document `content` in LiquidDoc and indicate whether it is required or
-  optional: `@param {string} content` or `@param {string} [content]`. For
-  self-contained blocks, describe that callers must leave the body empty.
-- Render `{{ content }}` where caller-supplied body content belongs.
-  Self-contained blocks may omit the outlet and use an empty caller body.
-- Keep executable child block calls in layouts or templates.
-- Keep `{{ block.shopify_attributes }}` on the root element so the theme editor
-  can identify the block.
-
-Skeleton keeps `.theme-check.yml` as a pristine
-`extends: theme-check:recommended` with **zero overrides**. Fix Theme Check
-errors in the Liquid instead of adding configuration exceptions.
-
-Current blocks: `container`, `hello-world`, `header`, `footer`,
-`liquid-tips`.
-
-## Theme map
-
-```
-blocks/               container, hello-world, header, footer, liquid-tips
-templates/            *.liquid page structure (no JSON templates)
-layout/               theme.liquid document shell: header/footer container blocks + <main>
-snippets/             internal utilities (css-variables, image, meta-tags)
-assets/               CSS, JavaScript, and other static assets
-```
+Skeleton hiện chưa có `sections/`, JSON templates, `page.contact.json` và section groups. Trang chủ vẫn là ví dụ “Hello World”; block `liquid-tips` dùng tag `partial` cần điều kiện storefront đặc biệt. Vì vậy repo hiện **chưa đạt** các mục 2–5 và chưa thể coi là theme sẵn sàng nộp Theme Store. Các mục khác chưa được kiểm toán đầy đủ. Tài liệu quy tắc này định hướng các lần sửa tiếp theo; nó không tự biến mã hiện tại thành mã đạt chuẩn.

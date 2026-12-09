@@ -1,0 +1,457 @@
+{%- liquid
+  assign color_scheme = section.settings.color_scheme | default: 'default'
+  assign layout_style = section.settings.layout_style | default: 'split'
+  assign card_image = section.settings.card_image
+  assign card_focal = card_image.presentation.focal_point | default: '50% 50%'
+  assign heading = section.settings.heading | strip
+  assign address = section.settings.address | strip
+  assign hours = section.settings.hours | strip
+  assign raw_embed_url = section.settings.embed_url | strip
+
+  assign embed_single_line = raw_embed_url | strip_newlines
+  assign embed_prefix = raw_embed_url | slice: 0, 34
+  assign embed_query = raw_embed_url | remove_first: 'https://www.google.com/maps/embed?' | strip
+  assign embed_parts = raw_embed_url | split: ' '
+
+  assign has_valid_embed = false
+  if raw_embed_url != blank and embed_single_line == raw_embed_url and embed_prefix == 'https://www.google.com/maps/embed?' and embed_query != blank and embed_parts.size == 1
+    unless raw_embed_url contains '<' or raw_embed_url contains '>' or raw_embed_url contains '"' or raw_embed_url contains "'"
+      assign has_valid_embed = true
+    endunless
+  endif
+
+  assign directions_url = section.settings.directions_url | strip
+  assign directions_lower = directions_url | downcase
+  assign has_safe_directions_url = false
+  if directions_url != blank
+    unless directions_lower contains 'javascript:' or directions_lower contains 'data:' or directions_url contains '<' or directions_url contains '>' or directions_url contains '"' or directions_url contains "'"
+      assign has_safe_directions_url = true
+    endunless
+  endif
+
+  assign button_label = section.settings.button_label | strip
+  if button_label == blank and has_safe_directions_url
+    assign button_label = 'map.get_directions' | t
+  endif
+
+  assign has_directions = false
+  if has_safe_directions_url and button_label != blank
+    assign has_directions = true
+  endif
+
+  assign is_external_directions = false
+  if has_directions
+    assign dir_prefix = directions_url | slice: 0, 2
+    if directions_lower contains 'http://' or directions_lower contains 'https://' or dir_prefix == '//'
+      assign is_external_directions = true
+    endif
+  endif
+
+  assign has_header_content = false
+  if heading != blank or address != blank or hours != blank or has_directions
+    assign has_header_content = true
+  endif
+
+  assign has_section_content = false
+  if has_header_content or has_valid_embed
+    assign has_section_content = true
+  endif
+
+  assign show_editor_notice = false
+  if request.design_mode and has_valid_embed == false
+    assign show_editor_notice = true
+  endif
+
+  assign should_render_inner = false
+  if has_header_content or show_editor_notice or section.settings.show_top_divider
+    assign should_render_inner = true
+  endif
+-%}
+
+{% if has_section_content or request.design_mode %}
+  {{ 'section-map.css' | asset_url | stylesheet_tag }}
+
+  <div
+    class="map-section map-section--bg-{{ color_scheme }} map-section--layout-{{ layout_style }}{% if section.settings.show_top_divider %} map-section--divider{% endif %}"
+    id="MapSection-{{ section.id }}"
+    data-map-section
+    data-section-id="{{ section.id }}"
+    role="region"
+    {% if heading != blank %}
+      aria-labelledby="MapHeading-{{ section.id }}"
+    {% else %}
+      aria-label="{{ 'map.section_label' | t | escape }}"
+    {% endif %}
+    style="
+      --map-height-desktop: {{ section.settings.height_desktop | default: 480 }}px;
+      --map-height-mobile: {{ section.settings.height_mobile | default: 320 }}px;
+      --map-pt: {{ section.settings.padding_top | default: 64 }}px;
+      --map-pb: {{ section.settings.padding_bottom | default: 64 }}px;
+      --map-card-focal: {{ card_focal }};
+    "
+  >
+    {% if layout_style == 'overlay' %}
+      <div class="map-section__overlay-canvas">
+        <div class="map-section__overlay-backdrop">
+          {% if has_valid_embed %}
+            {%- liquid
+              if heading != blank
+                assign iframe_title = 'map.iframe_title_with_location' | t: location: heading
+              else
+                assign iframe_title = 'map.iframe_title' | t
+              endif
+            -%}
+            <iframe
+              class="map-section__iframe"
+              src="{{ raw_embed_url | escape }}"
+              title="{{ iframe_title | escape }}"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          {% else %}
+            <div class="map-section__backdrop-fallback" aria-hidden="true"></div>
+          {% endif %}
+        </div>
+
+        {% if has_header_content or show_editor_notice %}
+          <div class="map-section__overlay-wrap">
+            {% if has_header_content %}
+              <div class="map-section__overlay-card" data-animate="fade-up">
+                <div class="map-section__overlay-panel">
+                  <div class="map-section__overlay-frame">
+                    {% if heading != blank %}
+                      <h2 class="map-section__overlay-heading" id="MapHeading-{{ section.id }}">
+                        {{ heading | escape }}
+                      </h2>
+                    {% endif %}
+
+                    {% if address != blank %}
+                      <address class="map-section__overlay-address">
+                        {{ address | escape | newline_to_br }}
+                      </address>
+                    {% endif %}
+
+                    {% if hours != blank %}
+                      {% assign hours_lines = hours | newline_to_br | split: '<br />' %}
+                      <ul class="map-section__hours-list" aria-label="{{ 'map.hours' | t | escape }}">
+                        {% for hour_line in hours_lines %}
+                          {% assign clean_hour = hour_line | strip %}
+                          {% if clean_hour != blank %}
+                            <li class="map-section__hour-row">{{ clean_hour | escape }}</li>
+                          {% endif %}
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+
+                    {% if has_directions %}
+                      <div class="map-section__actions">
+                        <a
+                          class="button button--secondary map-section__directions"
+                          href="{{ directions_url | escape }}"
+                          {% if is_external_directions %}target="_blank" rel="noopener noreferrer"{% endif %}
+                        >
+                          <span>{{ button_label | escape }}</span>
+                          <svg
+                            class="map-section__directions-icon"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="M7 17 17 7"/>
+                            <path d="M7 7h10v10"/>
+                          </svg>
+                        </a>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="map-section__overlay-media" aria-hidden="true">
+                  {% if card_image != blank %}
+                    {{
+                      card_image
+                      | image_url: width: 900
+                      | image_tag:
+                        class: 'map-section__overlay-img',
+                        loading: 'lazy',
+                        widths: '375, 550, 750, 900',
+                        sizes: '340px',
+                        alt: ''
+                    }}
+                  {% else %}
+                    {% render 'apparel-placeholder', handle: 'lifestyle-1', class: 'map-section__overlay-placeholder', key: 'map-overlay', item_id: section.id %}
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+
+            {% if show_editor_notice %}
+              <p class="map-section__editor-notice map-section__editor-notice--overlay">
+                {% if raw_embed_url != blank %}
+                  {{ 'map.editor_invalid_url_notice' | t }}
+                {% else %}
+                  {{ 'map.editor_empty_url_notice' | t }}
+                {% endif %}
+              </p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+    {% if should_render_inner %}
+      <div class="map-section__inner">
+        {% if has_header_content %}
+          <header class="map-section__header" data-animate="fade-up">
+            {% if heading != blank or address != blank or hours != blank %}
+              <div class="map-section__details">
+                {% if heading != blank %}
+                  <h2 class="map-section__heading" id="MapHeading-{{ section.id }}">
+                    {{ heading | escape }}
+                  </h2>
+                {% endif %}
+
+                {% if address != blank or hours != blank %}
+                  <dl class="map-section__meta">
+                    {% if address != blank %}
+                      <div class="map-section__meta-item">
+                        <dt class="map-section__meta-label">{{ 'map.address' | t }}</dt>
+                        <dd class="map-section__meta-value">
+                          <address class="map-section__address">{{ address | escape | newline_to_br }}</address>
+                        </dd>
+                      </div>
+                    {% endif %}
+
+                    {% if hours != blank %}
+                      <div class="map-section__meta-item">
+                        <dt class="map-section__meta-label">{{ 'map.hours' | t }}</dt>
+                        <dd class="map-section__meta-value">{{ hours | escape | newline_to_br }}</dd>
+                      </div>
+                    {% endif %}
+                  </dl>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% if has_directions %}
+              <div class="map-section__actions">
+                <a
+                  class="button button--primary map-section__directions"
+                  href="{{ directions_url | escape }}"
+                  {% if is_external_directions %}target="_blank" rel="noopener noreferrer"{% endif %}
+                >
+                  <span>{{ button_label | escape }}</span>
+                  <svg
+                    class="map-section__directions-icon"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M7 17 17 7"/>
+                    <path d="M7 7h10v10"/>
+                  </svg>
+                </a>
+              </div>
+            {% endif %}
+          </header>
+        {% endif %}
+
+        {% if show_editor_notice %}
+          <p class="map-section__editor-notice">
+            {% if raw_embed_url != blank %}
+              {{ 'map.editor_invalid_url_notice' | t }}
+            {% else %}
+              {{ 'map.editor_empty_url_notice' | t }}
+            {% endif %}
+          </p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if has_valid_embed %}
+      {%- liquid
+        if heading != blank
+          assign iframe_title = 'map.iframe_title_with_location' | t: location: heading
+        else
+          assign iframe_title = 'map.iframe_title' | t
+        endif
+      -%}
+      <div class="map-section__frame">
+        <iframe
+          class="map-section__iframe"
+          src="{{ raw_embed_url | escape }}"
+          title="{{ iframe_title | escape }}"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+    {% endif %}
+    {% endif %}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.map",
+  "tag": "section",
+  "class": "section-map",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "address",
+      "label": "t:labels.address"
+    },
+    {
+      "type": "textarea",
+      "id": "hours",
+      "label": "t:labels.opening_hours"
+    },
+    {
+      "type": "text",
+      "id": "embed_url",
+      "label": "t:labels.map_embed_url",
+      "info": "t:info.map_embed_url"
+    },
+    {
+      "type": "url",
+      "id": "directions_url",
+      "label": "t:labels.directions_url",
+      "info": "t:info.map_directions_url"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:labels.button_label",
+      "default": "Get directions"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "layout_style",
+      "label": "t:labels.layout_style",
+      "options": [
+        {
+          "value": "split",
+          "label": "t:options.map_layout.split"
+        },
+        {
+          "value": "overlay",
+          "label": "t:options.map_layout.overlay"
+        }
+      ],
+      "default": "split"
+    },
+    {
+      "type": "image_picker",
+      "id": "card_image",
+      "label": "t:labels.card_image",
+      "info": "t:info.map_card_image"
+    },
+    {
+      "type": "range",
+      "id": "height_desktop",
+      "label": "t:labels.height_desktop",
+      "min": 240,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 480
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "t:labels.height_mobile",
+      "min": 200,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "default": 320
+    },
+    {
+      "type": "checkbox",
+      "id": "show_top_divider",
+      "label": "t:labels.show_top_divider",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "info": "t:info.article_color_scheme",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.color_scheme.default"
+        },
+        {
+          "value": "surface",
+          "label": "t:options.color_scheme.surface"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.map",
+      "settings": {
+        "heading": "Visit our store",
+        "address": "",
+        "hours": "",
+        "embed_url": "",
+        "directions_url": "",
+        "button_label": "Get directions",
+        "height_desktop": 480,
+        "height_mobile": 320,
+        "show_top_divider": true,
+        "color_scheme": "default",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    }
+  ]
+}
+{% endschema %}

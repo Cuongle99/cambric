@@ -1,0 +1,137 @@
+{% doc %}
+  Renders every product media item with a responsive gallery.
+  @param {product} product - Product to display.
+  @param {section} section - Product section.
+  @param {boolean} [featured] - Defer media loading for a featured product below the fold.
+{% enddoc %}
+<product-media-gallery class="pdp__gallery pdp__gallery--{{ section.settings.gallery_layout }}" data-gallery-layout="{{ section.settings.gallery_layout }}" data-media-count="{{ product.media.size }}" data-counter-template="{{ 'accessibility.slide_index' | t: index: '__INDEX__', total: '__TOTAL__' | escape }}">
+  {% if product.media.size > 0 %}
+    {% assign initial_media_id = product.selected_or_first_available_variant.featured_media.id | default: product.media.first.id %}
+    {% assign media_sizes = '(min-width: 901px) 50vw, 100vw' %}
+    {% if product.media.size == 1 %}{% assign media_sizes = '(min-width: 901px) 60vw, 100vw' %}{% endif %}
+    {% if section.settings.gallery_layout == 'stacked_1_col' %}{% assign media_sizes = '(min-width: 901px) 55vw, 100vw' %}{% endif %}
+    <div class="pdp__media-track" data-media-track tabindex="0" role="region" aria-label="{{ 'products.gallery' | t | escape }}">
+      {% capture zoom_icon %}
+        <span class="pdp__zoom-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+        </span>
+      {% endcapture %}
+      {% for media in product.media %}
+        {% assign media_loading = 'lazy' %}
+        {% assign media_priority = 'auto' %}
+        {% unless featured %}
+          {% if forloop.first or initial_media_id == media.id %}{% assign media_loading = 'eager' %}{% endif %}
+          {% if forloop.first %}{% assign media_priority = 'high' %}{% endif %}
+        {% endunless %}
+        <div class="pdp__media-item{% if initial_media_id == media.id %} is-active{% endif %}" data-media-id="{{ media.id }}" data-media-index="{{ forloop.index0 }}" data-preview-image="{{ media.preview_image | image_url: width: 1200 | escape }}">
+          {% case media.media_type %}
+            {% when 'image' %}
+              {% assign media_alt = media.alt | default: product.title %}
+              <button type="button" class="pdp__media-zoom" data-zoom-image="{{ media.preview_image | image_url: width: 2000 }}" data-zoom-alt="{{ media_alt | escape }}" aria-label="{{ 'products.zoom_image' | t: index: forloop.index | escape }}">
+                {{ media.preview_image | image_url: width: 1728 | image_tag: alt: media_alt, widths: '360, 540, 720, 900, 1080, 1296, 1512, 1728', sizes: media_sizes, loading: media_loading, fetchpriority: media_priority, class: 'pdp__media-image' }}
+                {{ zoom_icon }}
+              </button>
+            {% when 'video' %}
+              {% capture video_markup %}
+                {{
+                  media
+                  | video_tag:
+                    image_size: '1200x',
+                    autoplay: true,
+                    loop: true,
+                    muted: true,
+                    controls: false,
+                    playsinline: 'playsinline',
+                    class: 'pdp__media-video'
+                }}
+              {% endcapture %}
+              {% assign video_markup = video_markup | replace: 'playsinline="true"', 'playsinline' %}
+              {% render 'video-fallback-alt', markup: video_markup, alt: '' %}
+              <button type="button" class="pdp__media-zoom pdp__media-zoom--video" data-zoom-video aria-label="{{ 'products.view_media' | t: index: forloop.index | escape }}">
+                {{ zoom_icon }}
+              </button>
+            {% when 'external_video' %}
+              {% if media.host == 'youtube' %}
+                {{
+                  media
+                  | external_video_url:
+                    autoplay: '1',
+                    loop: '1',
+                    mute: '1',
+                    playlist: media.external_id,
+                    playsinline: '1'
+                  | external_video_tag: class: 'pdp__media-video', loading: media_loading
+                }}
+              {% else %}
+                {{
+                  media
+                  | external_video_url:
+                    autoplay: '1',
+                    loop: '1',
+                    muted: '1',
+                    playsinline: '1',
+                    autopause: '0'
+                  | external_video_tag: class: 'pdp__media-video', loading: media_loading
+                }}
+              {% endif %}
+              <button type="button" class="pdp__media-zoom pdp__media-zoom--video" data-zoom-video aria-label="{{ 'products.view_media' | t: index: forloop.index | escape }}">
+                {{ zoom_icon }}
+              </button>
+            {% when 'model' %}
+              {{ media | model_viewer_tag: image_size: '1200x', reveal: 'interaction', toggleable: true, class: 'pdp__media-model' }}
+              <button type="button" class="pdp__ar-button" data-shopify-xr data-shopify-model3d-id="{{ media.id }}" data-shopify-title="{{ product.title | escape }}" data-shopify-xr-hidden hidden>{{ 'products.view_in_space' | t }}</button>
+          {% endcase %}
+        </div>
+      {% endfor %}
+    </div>
+    {% if product.media.size > 1 %}
+      <div class="pdp__gallery-controls">
+        {% assign total_padded = product.media.size %}
+        {% if total_padded < 10 %}
+          {% assign total_padded = '0' | append: total_padded %}
+        {% endif %}
+        <span class="pdp__gallery-counter" data-gallery-counter aria-live="polite">01/{{ total_padded }}</span>
+        <div class="pdp__gallery-arrows">
+          <button type="button" data-gallery-prev aria-label="{{ 'accessibility.previous_image' | t | escape }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" data-gallery-next aria-label="{{ 'accessibility.next_image' | t | escape }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </div>
+      <div class="pdp__thumbnails" role="group" aria-label="{{ 'products.gallery' | t | escape }}">
+        {% for media in product.media %}
+          <button type="button" class="pdp__thumbnail" data-thumbnail-index="{{ forloop.index0 }}" aria-label="{{ 'products.view_media' | t: index: forloop.index | escape }}" aria-current="{% if initial_media_id == media.id %}true{% else %}false{% endif %}">
+            {% assign thumb_alt = media.alt | default: product.title %}
+          {{ media.preview_image | image_url: width: 140 | image_tag: alt: thumb_alt, loading: 'lazy', widths: '80, 140', sizes: '80px' }}
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <dialog class="pdp__zoom-dialog" data-zoom-dialog aria-label="{{ 'products.zoom_gallery' | t | escape }}">
+      <button type="button" class="pdp__zoom-close" data-zoom-close aria-label="{{ 'accessibility.close' | t | escape }}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <button type="button" class="pdp__zoom-prev" data-zoom-prev aria-label="{{ 'accessibility.previous_image' | t | escape }}">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="pdp__zoom-stage" data-zoom-stage data-zoom-in-label="{{ 'products.zoom_in' | t | escape }}" data-zoom-out-label="{{ 'products.zoom_out' | t | escape }}" aria-label="{{ 'products.zoom_in' | t | escape }}">
+        <img data-zoom-target src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" width="1600" height="1600">
+      </button>
+      <div class="pdp__zoom-media-stage" data-zoom-video-stage hidden></div>
+      <button type="button" class="pdp__zoom-next" data-zoom-next aria-label="{{ 'accessibility.next_image' | t | escape }}">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </dialog>
+    {% assign product_models = product.media | where: 'media_type', 'model' %}
+    {% if product_models.size > 0 %}<script type="application/json" data-product-models>{{ product_models | json }}</script>{% endif %}
+  {% else %}
+    <div class="pdp__media-empty">{% render 'apparel-placeholder', handle: 'product-apparel-1', key: 'product-media-gallery-1', block_id: block.id, item_id: nil %}</div>
+  {% endif %}
+</product-media-gallery>

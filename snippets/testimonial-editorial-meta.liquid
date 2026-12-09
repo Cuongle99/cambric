@@ -1,0 +1,64 @@
+{% doc %}
+  Renders the centered author avatar, star rating, and byline for editorial testimonials.
+
+  @param {object} block - Testimonial block object.
+{% enddoc %}
+
+{% assign author_avatar = block.settings.author_image %}
+<div class="testimonial-card__editorial-meta">
+  {% if author_avatar != blank %}
+    <div class="testimonial-card__avatar testimonial-card__avatar--lg">
+      {{
+        author_avatar
+        | image_url: width: 160, height: 160
+        | image_tag:
+          class: 'testimonial-card__avatar-img',
+          loading: 'lazy',
+          width: 70,
+          height: 70,
+          sizes: '70px',
+          alt: block.settings.author_name | default: 'Author avatar' | escape
+      }}
+    </div>
+  {% elsif block.settings.author_name != blank %}
+    <div class="testimonial-card__avatar-fallback testimonial-card__avatar-fallback--lg" aria-hidden="true">
+      {{ block.settings.author_name | slice: 0, 1 | upcase }}
+    </div>
+  {% endif %}
+
+  {% if block.settings.star_rating > 0 %}
+    <div
+      class="testimonial-card__rating testimonial-card__rating--centered"
+      role="img"
+      aria-label="{{ 'testimonials.star_rating' | t: count: block.settings.star_rating }}"
+    >
+      <span class="testimonial-card__stars" aria-hidden="true">
+        {% for i in (1..5) %}
+          {% if i <= block.settings.star_rating %}
+            <svg class="testimonial-card__star" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+          {% else %}
+            <svg class="testimonial-card__star testimonial-card__star--empty" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+          {% endif %}
+        {% endfor %}
+      </span>
+    </div>
+  {% endif %}
+
+  {% if block.settings.author_name != blank or block.settings.author_title != blank %}
+    <p class="testimonial-card__editorial-byline">
+      {% if block.settings.author_name != blank %}
+        <span>{{ block.settings.author_name | escape }}</span>
+      {% endif %}
+      {% if block.settings.author_name != blank and block.settings.author_title != blank %}
+        <span aria-hidden="true"> / </span>
+      {% endif %}
+      {% if block.settings.author_title != blank %}
+        <span>{{ block.settings.author_title | escape }}</span>
+      {% endif %}
+    </p>
+  {% endif %}
+</div>

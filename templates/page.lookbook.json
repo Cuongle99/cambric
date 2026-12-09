@@ -1,0 +1,243 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "page-banner",
+      "settings": {
+        "text_alignment": "left",
+        "content_position": "bottom",
+        "height_desktop": 360,
+        "height_mobile": 240,
+        "eyebrow": "",
+        "description": "Outfit ideas for getting dressed your way.",
+        "overlay_opacity": 35,
+        "overlay_style": "gradient",
+        "overlay_color": "#000000",
+        "text_color": "#ffffff",
+        "show_breadcrumbs": true,
+        "show_description": true,
+        "show_badge": false,
+        "custom_image": "shopify://shop_images/lookbook-breadcrumb-bg.webp"
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "show_breadcrumbs": false,
+        "show_title": false,
+        "content_width": "editorial",
+        "text_alignment": "left",
+        "color_scheme": "default",
+        "show_bottom_divider": false,
+        "padding_top": 48,
+        "padding_bottom": 24
+      }
+    },
+    "intro": {
+      "type": "editorial-statement",
+      "settings": {
+        "eyebrow": "The lookbook",
+        "heading": "Find your next outfit idea.",
+        "highlight_text": "",
+        "lead_text": "<p>Browse outfits built around everyday layers, tailoring, and casual staples. Open a look to see its details and the products linked to it.</p>",
+        "content_width": "editorial",
+        "show_bottom_divider": false,
+        "color_scheme": "default",
+        "padding_top": 64,
+        "padding_bottom": 24
+      }
+    },
+    "gallery": {
+      "type": "lookbook-gallery",
+      "blocks": {
+        "look_1": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/look-01-soft-oatmeal-casual.jpg",
+            "category": "Women",
+            "title": "Soft oatmeal casual",
+            "caption": "A ribbed cardigan, wide-leg jeans, and low-profile sneakers for an easy everyday outfit.",
+            "description": "<p>A ribbed cardigan, wide-leg jeans, and low-profile sneakers for an easy everyday outfit.</p>",
+            "featured": true,
+            "product_1": "fine-ribbed-cropped-cardigan",
+            "product_2": "high-rise-wide-straight-jeans",
+            "product_3": "low-profile-leather-suede-sneakers",
+            "product_4": ""
+          }
+        },
+        "look_2": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/look-02-modern-office.jpg",
+            "category": "Women",
+            "title": "Modern office",
+            "caption": "A cropped blazer and pleated trousers, finished with understated sneakers.",
+            "description": "<p>A cropped blazer and pleated trousers, finished with understated sneakers.</p>",
+            "featured": false,
+            "product_1": "cropped-tailored-blazer",
+            "product_2": "pleated-wide-leg-trousers",
+            "product_3": "minimalist-leather-low-top-sneakers",
+            "product_4": ""
+          }
+        },
+        "look_3": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/look-03-pastel-knit.jpg",
+            "category": "Women",
+            "title": "Pastel knit",
+            "caption": "A crewneck sweater, wide trousers, and suede-detail sneakers.",
+            "description": "<p>A crewneck sweater, wide trousers, and suede-detail sneakers.</p>",
+            "featured": false,
+            "product_1": "soft-fine-knit-crewneck-sweater",
+            "product_2": "high-waist-wide-cotton-trousers",
+            "product_3": "suede-toe-minimalist-sneakers",
+            "product_4": ""
+          }
+        },
+        "look_7qkbbE": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/look-04-urban-olive.jpg",
+            "category": "Layering",
+            "title": "Urban olive",
+            "caption": "A cropped zip jacket with straight-leg jeans and retro-inspired sneakers.",
+            "description": "<p>A cropped zip jacket with straight-leg jeans and retro-inspired sneakers.</p>",
+            "featured": false,
+            "product_1": "cropped-lightweight-zip-bomber",
+            "product_2": "high-rise-straight-jeans",
+            "product_3": "retro-low-profile-sneakers",
+            "product_4": ""
+          }
+        },
+        "look_T4zYXT": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/look-05-everyday-tee.jpg",
+            "category": "Women",
+            "title": "Everyday tee",
+            "caption": "A crew tee, pleated trousers, and gum-sole sneakers.",
+            "description": "<p>A crew tee, pleated trousers, and gum-sole sneakers.</p>",
+            "featured": false,
+            "product_1": "fitted-smooth-cotton-crew-tee",
+            "product_2": "pleated-wide-leg-trousers",
+            "product_3": "gum-sole-leather-sneakers",
+            "product_4": ""
+          }
+        },
+        "look_j6ee3J": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/look-06-denim-and-knit.jpg",
+            "category": "Layering",
+            "title": "Denim and knit",
+            "caption": "A fine-knit top, straight-leg jeans, and clean low-top sneakers.",
+            "description": "<p>A fine-knit top, straight-leg jeans, and clean low-top sneakers.</p>",
+            "featured": false,
+            "product_1": "cropped-fine-knit-crewneck",
+            "product_2": "classic-straight-leg-jeans",
+            "product_3": "minimalist-leather-low-top-sneakers",
+            "product_4": ""
+          }
+        },
+        "look_PA3a9C": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/look-07-city-layers.jpg",
+            "category": "Men",
+            "title": "City layers",
+            "caption": "A hooded jacket with a scarf and ribbed beanie for colder days.",
+            "description": "<p>A hooded jacket with a scarf and ribbed beanie for colder days.</p>",
+            "featured": false,
+            "product_1": "compact-raglan-hooded-jacket",
+            "product_2": "soft-matte-winter-scarf",
+            "product_3": "classic-rib-wool-blend-beanie",
+            "product_4": ""
+          }
+        },
+        "look_xWDDME": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/look-08-winter-tailoring.jpg",
+            "category": "Men",
+            "title": "Winter tailoring",
+            "caption": "A tailored blazer and wide trousers styled with winter accessories.",
+            "description": "<p>A tailored blazer and wide trousers styled with winter accessories.</p>",
+            "featured": false,
+            "product_1": "cropped-tailored-blazer",
+            "product_2": "high-waist-wide-cotton-trousers",
+            "product_3": "fleece-lined-rib-cuff-mittens",
+            "product_4": "soft-matte-winter-scarf"
+          }
+        }
+      },
+      "block_order": [
+        "look_1",
+        "look_2",
+        "look_3",
+        "look_7qkbbE",
+        "look_T4zYXT",
+        "look_j6ee3J",
+        "look_PA3a9C",
+        "look_xWDDME"
+      ],
+      "settings": {
+        "source": "blocks",
+        "eyebrow": "Outfit ideas",
+        "heading": "Explore the looks",
+        "description": "Filter the looks or open one to see its linked pieces.",
+        "aspect_ratio": "portrait",
+        "columns_desktop": 3,
+        "show_filters": true,
+        "show_look_index": true,
+        "show_quick_shop": true,
+        "color_scheme": "default",
+        "padding_top": 32,
+        "padding_bottom": 72
+      }
+    },
+    "featured_pieces": {
+      "type": "product-carousel",
+      "settings": {
+        "eyebrow": "From the lookbook",
+        "heading": "Shop the pieces",
+        "description": "Browse products featured in these outfits.",
+        "text_alignment": "left",
+        "products": [
+          "fine-ribbed-cropped-cardigan",
+          "cropped-tailored-blazer",
+          "soft-fine-knit-crewneck-sweater",
+          "cropped-lightweight-zip-bomber",
+          "pleated-wide-leg-trousers",
+          "high-rise-wide-straight-jeans",
+          "compact-raglan-hooded-jacket",
+          "low-profile-leather-suede-sneakers"
+        ],
+        "collection": "",
+        "products_to_show": 8,
+        "show_view_all": false,
+        "desktop_columns": 4,
+        "mobile_columns": "1.3",
+        "show_image_carousel": true,
+        "enable_quick_add": true,
+        "autoplay": false,
+        "autoplay_interval": 5
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "main",
+    "intro",
+    "gallery",
+    "featured_pieces"
+  ]
+}

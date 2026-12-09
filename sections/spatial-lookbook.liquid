@@ -1,0 +1,955 @@
+{{ 'spatial-lookbook.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'spatial-lookbook.js' | asset_url }}" defer></script>
+
+<runway-section
+  id="Runway-{{ section.id }}"
+  class="rw rw--add-icon rw--popup rw--list has-dividers has-border"
+  data-feel="{{ section.settings.feel | default: 'balanced' }}"
+  data-blur="true"
+  data-mblur="true"
+  data-style="{{ section.settings.style | default: 'ring' }}"
+  data-mstyle="{{ section.settings.mstyle | default: 'classic' }}"
+  data-fit="true"
+  data-height-mode="original"
+  data-height-vh="100"
+  data-mheight-mode="custom"
+  data-mheight-vh="109"
+  data-reflect="false"
+  data-autoplay="{{ section.settings.autoplay | default: true }}"
+  data-speed="{{ section.settings.speed | default: 5 | times: 1000 }}"
+  data-start="{{ section.settings.start | default: 0 }}"
+  data-after-add="stay"
+  data-bundle-code=""
+  data-msg-choose="{{ 'spatial.pick_size_for' | t: items: '[items]' | escape }}"
+  data-msg-error="{{ 'spatial.cart_error' | t | escape }}"
+  data-msg-soldout="{{ 'spatial.sold_out' | t | escape }}"
+  style="
+    --rw-max: none;
+    --rw-c-stage: {{ section.settings.color_stage | default: '#ffffff' }};
+    --rw-c-panel: {{ section.settings.color_panel | default: '#ffffff' }};
+    --rw-c-text: {{ section.settings.color_text | default: '#151413' }};
+    --rw-c-muted: {{ section.settings.color_muted | default: '#555555' }};
+    --rw-c-accent: {{ section.settings.color_accent | default: '#e60012' }};
+    --rw-c-on-accent: {{ section.settings.color_on_accent | default: '#ffffff' }};
+    --rw-c-line: {{ section.settings.color_line | default: '#e2e2e2' }};
+    --rw-thumb-d: 92px;
+    --rw-thumb-m: 62px;
+    --rw-tag-top: 18px;
+    --rw-tag-left: 0px;
+    --rw-morph: 900ms;
+    --rw-bar-r: var(--button-border-radius, 4px);
+    --rw-panel-w: 380px;
+    --rw-panel-pad-d: 24px;
+    --rw-speed: {{ section.settings.speed | default: 5 }}s;
+    --rw-ax: 40%;
+    --rw-pill-radius: var(--button-border-radius, 4px);
+    --rw-add-radius: 20px;
+  "
+>
+  <div class="rw__sticky">
+    <div class="rw__grid">
+      <div class="rw__left">
+        <div class="rw__head">
+          <div class="rw__intro">
+            <h2 class="rw__title">{{ section.settings.heading | default: "Try the Look." | escape }}</h2>
+            <p class="rw__sub">{{ section.settings.intro | default: "Six looks, styled head to toe. Tap a pin to see the piece." | escape }}</p>
+          </div>
+          <span class="rw__sr" aria-live="polite" aria-atomic="true" data-rw-live></span>
+        </div>
+
+        <div
+          class="rw__stage"
+          data-rw-stage
+          tabindex="0"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="{{ section.settings.heading | default: 'Try the Look.' | escape }} — use arrow keys or swipe to change look"
+        >
+          <div class="rw__actors" data-rw-actors>
+            {% for block in section.blocks %}
+              {% liquid
+                assign look_title = block.settings.title | default: 'Look ' | append: forloop.index
+                assign model_image = block.settings.image
+                assign look_loading = 'lazy'
+                if section.index == 1 and forloop.first
+                  assign look_loading = 'eager'
+                endif
+              %}
+              <div class="rw__model" data-rw-model data-index="{{ forloop.index0 }}" aria-hidden="true" {{ block.shopify_attributes }}>
+                <span class="rw__shadow" aria-hidden="true"></span>
+                <div class="rw__figure" style="--rw-ar: {{ model_image.aspect_ratio | default: 0.5625 }};">
+                  <div class="rw__art">
+                    {% if model_image != blank %}
+                      <img
+                        src="{{ model_image | image_url: width: 640 }}"
+                        srcset="{{ model_image | image_url: width: 640 }} 640w, {{ model_image | image_url: width: 1080 }} 1080w"
+                        sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px"
+                        loading="{{ look_loading }}"
+                        decoding="async"
+                        data-model-image
+                        alt="{{ look_title | escape }}"
+                        width="{{ model_image.width | default: 1100 }}"
+                        height="{{ model_image.height | default: 1956 }}"
+                        draggable="false"
+                      >
+                    {% else %}
+                      {% render 'apparel-placeholder', handle: 'hero-apparel-1', class: 'rw__placeholder', key: 'spatial-lookbook-1', index: forloop.index0, block_id: block.id, item_id: nil %}
+                    {% endif %}
+                    <button type="button" class="rw__hit" data-rw-go="{{ forloop.index0 }}" aria-label="Look {{ forloop.index }}: {{ look_title | escape }}" tabindex="-1"></button>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="rw__heroes" data-rw-heroes>
+            {% for block in section.blocks %}
+              {% liquid
+                assign look_title = block.settings.title | default: 'Look ' | append: forloop.index
+                assign model_image = block.settings.image
+                if model_image != blank
+                  assign probe_url = model_image | image_url: width: 640
+                else
+                  assign probe_url = ''
+                endif
+                assign look_loading = 'lazy'
+                if section.index == 1 and forloop.first
+                  assign look_loading = 'eager'
+                endif
+              %}
+              <div
+                class="rw__hero{% if forloop.first %} is-on{% endif %}"
+                data-rw-hero
+                data-index="{{ forloop.index0 }}"
+                data-name="{{ look_title | escape }}"
+                data-label="Look {{ forloop.index }}: {{ look_title | escape }}"
+                data-probe="{{ probe_url }}"
+                {{ block.shopify_attributes }}
+              >
+                <div class="rw__morph">
+                  <span class="rw__shadow" aria-hidden="true"></span>
+                  <div class="rw__figure" style="--rw-ar: {{ model_image.aspect_ratio | default: 0.5625 }};">
+                    <div class="rw__art">
+                      {% if model_image != blank %}
+                        <img
+                          src="{{ model_image | image_url: width: 640 }}"
+                          srcset="{{ model_image | image_url: width: 640 }} 640w, {{ model_image | image_url: width: 1080 }} 1080w"
+                          sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px"
+                          loading="{{ look_loading }}"
+                          decoding="async"
+                          data-model-image
+                          alt="{{ look_title | escape }}"
+                          width="{{ model_image.width | default: 1100 }}"
+                          height="{{ model_image.height | default: 1956 }}"
+                          draggable="false"
+                        >
+                      {% else %}
+                        {% render 'apparel-placeholder', handle: 'hero-apparel-1', class: 'rw__placeholder', key: 'spatial-lookbook-2', index: forloop.index0, block_id: block.id, item_id: nil %}
+                      {% endif %}
+                      <button type="button" class="rw__zoom" data-rw-zoom aria-label="View look: {{ look_title | escape }}" tabindex="-1"></button>
+                      <div class="rw__pins">
+                        {% for i in (1..3) %}
+                          {% liquid
+                            assign product_key = 'product' | append: i
+                            assign piece_title_key = 'piece' | append: i
+                            assign x_key = 'x' | append: i
+                            assign y_key = 'y' | append: i
+
+                            assign p_prod = block.settings[product_key]
+                            if p_prod == blank or p_prod.title == blank
+                              if block.settings[product_key] != blank
+                                assign p_prod = all_products[block.settings[product_key]]
+                              endif
+                            endif
+                            if p_prod == blank or p_prod.title == blank
+                              assign store_prods = collections.all.products
+                              if store_prods.size > 0
+                                assign prod_offset = forloop.parentloop.index0 | times: 3 | plus: forloop.index0
+                                assign prod_idx = prod_offset | modulo: store_prods.size
+                                assign p_prod = store_prods[prod_idx]
+                              endif
+                            endif
+
+                            assign p_title = p_prod.title | default: block.settings[piece_title_key]
+                          %}
+                          {% if p_prod != blank or p_title != blank %}
+                            <button
+                              type="button"
+                              class="rw__pin"
+                              data-rw-pin="{{ i }}"
+                              data-tip="{{ p_title | escape }}"
+                              style="left: {{ block.settings[x_key] | default: 50 }}%; top: {{ block.settings[y_key] | default: 28 }}%; --pi: {{ i }};"
+                              aria-label="{{ i }}: {{ p_title | escape }}"
+                              tabindex="-1"
+                            >
+                              <span class="rw__pin-dot" aria-hidden="true">{{ i }}</span>
+                            </button>
+                          {% endif %}
+                        {% endfor %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <span class="rw__sweep" aria-hidden="true"></span>
+          <span class="rw__cursor" data-rw-cursor aria-hidden="true">
+            <span class="rw__cursor-in">
+              <span class="rw__cursor-label rw__cursor-drag">Drag</span>
+              <span class="rw__cursor-label rw__cursor-view">View</span>
+            </span>
+          </span>
+          <span class="rw__walk" aria-hidden="true"><span class="rw__walk-line"></span></span>
+        </div>
+
+        <div class="rw__controls">
+          <button type="button" class="rw__icon" data-rw-prev aria-label="{{ 'spatial.previous' | t | default: 'Previous look' }}">
+            <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M25 7H1M7 1L1 7l6 6"/></svg>
+          </button>
+          <div class="rw__ticks">
+            {% for block in section.blocks %}
+              {% assign look_title = block.settings.title | default: 'Look ' %}
+              <button
+                type="button"
+                class="rw__tick"
+                data-rw-tick="{{ forloop.index0 }}"
+                aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                aria-label="Look {{ forloop.index }}: {{ look_title | escape }}"
+              >
+                <span class="rw__tick-bar" aria-hidden="true"></span>
+                <span class="rw__tick-label" aria-hidden="true">{{ forloop.index | prepend: '0' | slice: -2, 2 }}<span class="rw__tick-name">&nbsp;&nbsp;{{ look_title | escape }}</span></span>
+              </button>
+            {% endfor %}
+          </div>
+          <button type="button" class="rw__icon rw__auto" data-rw-auto aria-pressed="false" aria-label="{{ 'spatial.play' | t | default: 'Autoplay' }}">
+            <svg class="rw__i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+            <svg class="rw__i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6.5 4.5h3.5v15H6.5zM14 4.5h3.5v15H14z"/></svg>
+          </button>
+          <button type="button" class="rw__icon" data-rw-next aria-label="{{ 'spatial.next' | t | default: 'Next look' }}">
+            <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+          </button>
+        </div>
+
+        <div class="rw__lb" data-rw-lb data-word="Look" role="region" aria-label="View look" aria-hidden="true">
+          <div class="rw__lb-stage" data-rw-lb-stage></div>
+          <div class="rw__lb-top">
+            <p class="rw__lb-cap"><span class="rw__lb-kicker" data-rw-lb-kicker></span><span class="rw__lb-name" data-rw-lb-name></span></p>
+            <button type="button" class="rw__lb-close" data-rw-zoom-close aria-label="Close">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>
+            </button>
+          </div>
+          <p class="rw__lb-hint">Tap a dot to shop the piece</p>
+        </div>
+      </div>
+
+      <aside class="rw__panel has-rule" aria-label="{{ 'spatial.in_look' | t | default: 'In this look' }}">
+        <div class="rw__panel-inner">
+          <div class="rw__panel-head">
+            <h3 class="rw__panel-title">{{ 'spatial.in_look' | t | default: 'In this look' }}</h3>
+            <span class="rw__label" data-rw-pieces></span>
+          </div>
+
+          {% for block in section.blocks %}
+            {% liquid
+              assign look_title = block.settings.title | default: 'Look ' | append: forloop.index
+
+              assign pieces_count = 0
+              assign look_total = 0
+
+              for i in (1..3)
+                assign product_key = 'product' | append: i
+                assign piece_title_key = 'piece' | append: i
+                assign p_prod = block.settings[product_key]
+                if p_prod == blank or p_prod.title == blank
+                  if block.settings[product_key] != blank
+                    assign p_prod = all_products[block.settings[product_key]]
+                  endif
+                endif
+                if p_prod == blank or p_prod.title == blank
+                  assign store_prods = collections.all.products
+                  if store_prods.size > 0
+                    assign prod_offset = forloop.parentloop.index0 | times: 3 | plus: forloop.index0
+                    assign prod_idx = prod_offset | modulo: store_prods.size
+                    assign p_prod = store_prods[prod_idx]
+                  endif
+                endif
+
+                assign item_price = p_prod.first_available_variant.price | default: p_prod.variants.first.price | default: p_prod.price
+
+                if p_prod != blank and p_prod.title != blank
+                  assign pieces_count = pieces_count | plus: 1
+                  if item_price != blank
+                    assign look_total = look_total | plus: item_price
+                  endif
+                elsif block.settings[piece_title_key] != blank
+                  assign pieces_count = pieces_count | plus: 1
+                endif
+              endfor
+
+              if pieces_count == 0
+                assign pieces_count = 3
+              endif
+            %}
+
+            <div
+              class="rw__look-panel{% if forloop.first %} is-in{% endif %}"
+              data-rw-panel="{{ forloop.index0 }}"
+              {% unless forloop.first %}hidden{% endunless %}
+              {{ block.shopify_attributes }}
+            >
+              <div class="rw__mhead">
+                <span class="rw__mhead-title">{{ look_title | escape }}</span>
+                <span class="rw__label">{{ pieces_count }} pieces</span>
+              </div>
+
+              <ul class="rw__items" role="list">
+                {% for i in (1..3) %}
+                  {% liquid
+                    assign product_key = 'product' | append: i
+                    assign piece_title_key = 'piece' | append: i
+                    assign piece_img_key = 'image' | append: i
+
+                    assign p_prod = block.settings[product_key]
+                    if p_prod == blank or p_prod.title == blank
+                      if block.settings[product_key] != blank
+                        assign p_prod = all_products[block.settings[product_key]]
+                      endif
+                    endif
+                    if p_prod == blank or p_prod.title == blank
+                      assign store_prods = collections.all.products
+                      if store_prods.size > 0
+                        assign prod_offset = forloop.parentloop.index0 | times: 3 | plus: forloop.index0
+                        assign prod_idx = prod_offset | modulo: store_prods.size
+                        assign p_prod = store_prods[prod_idx]
+                      endif
+                    endif
+
+                    # Real product title from Shopify product data
+                    assign p_title = p_prod.title | default: block.settings[piece_title_key]
+                    if p_title == blank and p_prod == blank
+                      assign p_title = 'Product ' | append: i
+                    endif
+
+                    # Real product image from Shopify product data
+                    assign initial_variant = p_prod.first_available_variant | default: p_prod.variants.first
+                    assign p_image = initial_variant.featured_image | default: initial_variant.featured_media.preview_image | default: initial_variant.featured_media | default: initial_variant.image | default: p_prod.featured_media.preview_image | default: p_prod.featured_image
+                    if p_image == blank
+                      assign p_image = block.settings[piece_img_key]
+                    endif
+                    assign p_focal = p_image.presentation.focal_point | default: '50% 50%'
+                    assign p_image_style = 'object-position: ' | append: p_focal | append: ';'
+
+                    assign picker_id = 'Picker-' | append: section.id | append: '-' | append: block.id | append: '-' | append: i
+                    assign opt_name_prefix = 'Opt-' | append: section.id | append: '-' | append: block.id | append: '-' | append: i
+                    assign p_price = initial_variant.price | default: p_prod.price | default: 0
+                    assign p_compare = initial_variant.compare_at_price | default: 0
+                  %}
+
+                  {% if p_prod != blank or block.settings[piece_title_key] != blank or forloop.parentloop.first %}
+                    <li
+                      class="rw__item{% if p_prod != blank and p_prod.available == false %} is-soldout{% endif %}"
+                      data-rw-card="{{ i }}"
+                      style="--i: {{ i }};"
+                      data-title="{{ p_title | escape }}"
+                      data-price="{{ p_price }}"
+                      {% if p_prod != blank and p_prod.has_only_default_variant %}
+                        data-variant-id="{{ initial_variant.id }}"
+                      {% endif %}
+                    >
+                      {% if i == 2 and block.settings.tag != blank %}
+                        <span class="rw__tag" aria-hidden="true"><span class="rw__tag-text">{{ block.settings.tag | escape }}</span></span>
+                      {% elsif p_prod != blank and p_compare > p_price %}
+                        <span class="rw__tag" aria-hidden="true"><span class="rw__tag-text">{{ 'products.sale' | t | default: 'Sale' }}</span></span>
+                      {% endif %}
+
+                      <a
+                        class="rw__media"
+                        href="{{ p_prod.url | default: '#' }}"
+                        style="--rw-img-focal: {{ p_focal }};"
+                        tabindex="-1"
+                        aria-hidden="true"
+                      >
+                        {% if p_image != blank %}
+                          {{
+                            p_image
+                            | image_url: width: 400
+                            | image_tag:
+                              widths: '200, 400',
+                              sizes: '(min-width: 750px) 92px, 62px',
+                              loading: 'lazy',
+                              decoding: 'async',
+                              alt: p_title,
+                              style: p_image_style
+                          }}
+                        {% else %}
+                          {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'rw__placeholder', key: 'spatial-lookbook-3', index: forloop.index0, block_id: block.id, item_id: nil %}
+                        {% endif %}
+                        <span class="rw__num">{{ i }}</span>
+                      </a>
+
+                      <div class="rw__info">
+                        {% if p_prod.vendor != blank %}
+                          <span class="rw__type">{{ p_prod.vendor | escape }}</span>
+                        {% endif %}
+                        <a class="rw__name" href="{{ p_prod.url | default: '#' }}">
+                          {{ p_title | escape }}
+                        </a>
+                        <span class="rw__price">
+                          {% if p_prod != blank and p_price > 0 %}
+                            {% if p_compare > p_price %}
+                              <span class="rw__price-sale">{{ p_price | money }}</span>
+                              <s class="rw__price-compare">{{ p_compare | money }}</s>
+                            {% else %}
+                              <span>{{ p_price | money }}</span>
+                            {% endif %}
+                          {% else %}
+                            <span>{{ 0 | money }}</span>
+                          {% endif %}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        class="rw__add"
+                        data-rw-add
+                        aria-expanded="false"
+                        aria-controls="{{ picker_id }}"
+                        aria-label="{{ 'spatial.add' | t | default: 'Add to bag' }}: {{ p_title | escape }}"
+                        data-added-label="Added: {{ p_title | escape }}"
+                      >
+                        <svg class="rw__i-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg>
+                        <svg class="rw__i-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
+                        <svg class="rw__i-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
+                      </button>
+
+                      <div class="rw__picker" id="{{ picker_id }}" data-rw-picker hidden>
+                        <div class="rw__picker-head">
+                          <span class="rw__picker-thumb" style="--rw-img-focal: {{ p_focal }};" aria-hidden="true">
+                            {% if p_image != blank %}
+                              {{
+                                p_image
+                                | image_url: width: 320
+                                | image_tag:
+                                  widths: '160, 320',
+                                  sizes: '52px',
+                                  loading: 'lazy',
+                                  decoding: 'async',
+                                  alt: p_title,
+                                  style: p_image_style
+                              }}
+                            {% else %}
+                              {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'rw__placeholder', key: 'spatial-lookbook-4', index: forloop.index0, block_id: block.id, item_id: nil %}
+                            {% endif %}
+                          </span>
+                          <span class="rw__picker-meta">
+                            <span class="rw__picker-title">{{ p_title | escape }}</span>
+                            <span class="rw__picker-price">
+                              {% if p_prod != blank and p_price > 0 %}
+                                {% if p_compare > p_price %}
+                                  <span class="rw__price-sale">{{ p_price | money }}</span>
+                                  <s class="rw__price-compare">{{ p_compare | money }}</s>
+                                {% else %}
+                                  <span>{{ p_price | money }}</span>
+                                {% endif %}
+                              {% else %}
+                                <span>{{ 0 | money }}</span>
+                              {% endif %}
+                            </span>
+                          </span>
+                          <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>
+                          </button>
+                        </div>
+
+                        {% if p_prod != blank and p_prod.has_only_default_variant == false %}
+                          {% for option in p_prod.options_with_values %}
+                            {% assign option_index = option.position | minus: 1 %}
+                            {% assign selected_value = initial_variant.options[option_index] %}
+                            {% assign opt_name_lower = option.name | downcase %}
+                            {% assign is_color = false %}
+                            {% if opt_name_lower == 'color' or opt_name_lower == 'colour' or opt_name_lower contains 'color' or opt_name_lower contains 'colour' or opt_name_lower contains 'màu' %}
+                              {% assign is_color = true %}
+                            {% endif %}
+                            <fieldset class="rw__opt">
+                              <legend class="rw__opt-name">
+                                {{ option.name | escape }}
+                                {% if is_color %}
+                                  <span class="rw__opt-val" data-rw-swatch-name>{{ selected_value | escape }}</span>
+                                {% endif %}
+                              </legend>
+                              <div class="rw__opt-values{% if is_color %} rw__opt-values--swatches{% endif %}">
+                                {% for value in option.values %}
+                                  {% liquid
+                                    assign color_name = value.name | default: value
+                                    assign is_checked = false
+                                    if selected_value == value or selected_value == color_name
+                                      assign is_checked = true
+                                    endif
+                                    assign opt_input_id = opt_name_prefix | append: '-' | append: option.position | append: '-' | append: forloop.index
+                                  %}
+
+                                  {% if is_color %}
+                                    {% liquid
+                                      assign swatch_val_color = ''
+
+                                      if value.swatch.color != blank
+                                        assign swatch_val_color = value.swatch.color
+                                      else
+                                        capture resolved_color
+                                          render 'swatch-color', value: color_name
+                                        endcapture
+                                        assign resolved_color = resolved_color | strip
+                                        if resolved_color != blank
+                                          assign swatch_val_color = resolved_color
+                                        endif
+                                      endif
+                                    %}
+                                    <label
+                                      class="rw__pill rw__pill--swatch"
+                                      for="{{ opt_input_id }}"
+                                      title="{{ color_name | escape }}"
+                                    >
+                                      <input
+                                        id="{{ opt_input_id }}"
+                                        type="radio"
+                                        name="{{ opt_name_prefix }}-{{ option.position }}"
+                                        value="{{ color_name | escape }}"
+                                        data-rw-option="{{ forloop.parentloop.index0 }}"
+                                        {% if is_checked %}checked{% endif %}
+                                      >
+                                      {% if swatch_val_color != blank %}
+                                        <span class="rw__pill-label" style="background-color: {{ swatch_val_color | escape }};">
+                                          <span class="rw__sr">{{ color_name | escape }}</span>
+                                        </span>
+                                      {% else %}
+                                        <span class="rw__pill-label rw__pill-label--placeholder">
+                                          {% render 'swatch-placeholder' %}
+                                          <span class="rw__sr">{{ color_name | escape }}</span>
+                                        </span>
+                                      {% endif %}
+                                    </label>
+                                  {% else %}
+                                    <label class="rw__pill" for="{{ opt_input_id }}">
+                                      <input
+                                        id="{{ opt_input_id }}"
+                                        type="radio"
+                                        name="{{ opt_name_prefix }}-{{ option.position }}"
+                                        value="{{ value | escape }}"
+                                        data-rw-option="{{ forloop.parentloop.index0 }}"
+                                        {% if is_checked %}checked{% endif %}
+                                      >
+                                      <span class="rw__pill-label">{{ value | escape }}</span>
+                                    </label>
+                                  {% endif %}
+                                {% endfor %}
+                              </div>
+                            </fieldset>
+                          {% endfor %}
+                        {% endif %}
+
+                        <button type="button" class="rw__confirm" data-rw-confirm>
+                          <span data-rw-confirm-label data-add="{{ 'spatial.add' | t | default: 'Add to bag' }}">{{ 'spatial.add' | t | default: 'Add to bag' }}</span>
+                          <span class="rw__sr"> — {{ p_title | escape }}</span>
+                        </button>
+
+                        <script type="application/json" data-rw-variants>
+                          {% if p_prod != blank and p_prod.variants.size > 0 %}
+                            {% liquid
+                              assign color_opt_idx = -1
+                              for option in p_prod.options_with_values
+                                assign opt_name_lower = option.name | downcase
+                                if opt_name_lower == 'color' or opt_name_lower == 'colour' or opt_name_lower contains 'color' or opt_name_lower contains 'colour' or opt_name_lower contains 'màu'
+                                  assign color_opt_idx = forloop.index0
+                                  break
+                                endif
+                              endfor
+                              if color_opt_idx < 0
+                                assign color_opt_idx = 0
+                              endif
+                            %}
+                            [
+                              {% for variant in p_prod.variants %}
+                                {% liquid
+                                  assign v_img = variant.featured_image | default: variant.featured_media.preview_image | default: variant.featured_media | default: variant.image
+                                  if v_img == blank and color_opt_idx >= 0 and variant.options.size > color_opt_idx
+                                    assign v_color_val = variant.options[color_opt_idx]
+                                    for other_v in p_prod.variants
+                                      if other_v.options[color_opt_idx] == v_color_val
+                                        assign other_img = other_v.featured_image | default: other_v.featured_media.preview_image | default: other_v.featured_media | default: other_v.image
+                                        if other_img != blank
+                                          assign v_img = other_img
+                                          break
+                                        endif
+                                      endif
+                                    endfor
+                                  endif
+                                  if v_img == blank
+                                    assign v_img = p_image
+                                  endif
+                                %}
+                                {
+                                  "id": {{ variant.id }},
+                                  "a": {{ variant.available | json }},
+                                  "o": {{ variant.options | json }},
+                                  "price": {{ variant.price | json }},
+                                  "compare_at_price": {{ variant.compare_at_price | json }},
+                                  "img": {% if v_img != blank %}{{ v_img | image_url: width: 400 | json }}{% else %}""{% endif %},
+                                  "focal": {% if v_img != blank %}{{ v_img.presentation.focal_point | default: '50% 50%' | json }}{% else %}"50% 50%"{% endif %}
+                                }{% unless forloop.last %},{% endunless %}
+                              {% endfor %}
+                            ]
+                          {% else %}
+                            []
+                          {% endif %}
+                        </script>
+                      </div>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+              </ul>
+
+              <div class="rw__bundle has-rule">
+                <p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p>
+                <div class="rw__bundle-row">
+                  <div class="rw__bundle-copy">
+                    <span class="rw__bundle-title">{{ section.settings.bundle_title | default: "Complete the look" | escape }}</span>
+                    {% if section.settings.bundle_note != blank %}
+                      <span class="rw__bundle-note">{{ section.settings.bundle_note | escape }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="rw__bundle-price" data-rw-bundle-price>
+                    {% if look_total > 0 %}
+                      <strong>{{ look_total | money }}</strong>
+                    {% endif %}
+                  </div>
+                </div>
+                <button type="button" class="rw__cta" data-rw-all>
+                  <span class="rw__cta-add">{{ 'spatial.add_look' | t | default: "Add full look to bag" }}</span>
+                  <span class="rw__cta-m" data-rw-cta-m>
+                    {% if look_total > 0 %}
+                      Add full look — {{ look_total | money }}
+                    {% else %}
+                      {{ 'spatial.add_look' | t | default: "Add full look to bag" }}
+                    {% endif %}
+                  </span>
+                  <span class="rw__cta-done">Full look in your bag</span>
+                  <svg class="rw__i-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+                  <svg class="rw__i-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
+                </button>
+              </div>
+              <template data-rw-pieces-text>{{ pieces_count }} pieces</template>
+            </div>
+          {% endfor %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</runway-section>
+
+<dialog id="bag-dialog">
+  <div class="bag-heading">
+    <h2>Your styling bag</h2>
+    <button type="button" id="close-bag" aria-label="Close styling bag">×</button>
+  </div>
+  <p class="bag-note">A local outfit shortlist of your selected pieces.</p>
+  <div id="bag-items"></div>
+  <p id="bag-total"></p>
+  <button type="button" id="export-bag">Download outfit shortlist</button>
+</dialog>
+<div id="bag-status" role="status" aria-live="polite"></div>
+
+{% schema %}
+{
+  "name": "Spatial lookbook",
+  "tag": "section",
+  "class": "spatial-lookbook-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.trust_item_heading",
+      "default": "Try the Look."
+    },
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "t:labels.introduction",
+      "default": "Six looks, styled head to toe. Tap a pin to see the piece."
+    },
+    {
+      "type": "range",
+      "id": "start",
+      "label": "t:labels.initial_look_index",
+      "min": 0,
+      "max": 11,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:labels.desktop_style",
+      "options": [
+        { "value": "ring", "label": "t:options.n_3d_ring" },
+        { "value": "classic", "label": "t:options.classic_line" },
+        { "value": "cinema", "label": "t:options.cinema" }
+      ],
+      "default": "ring"
+    },
+    {
+      "type": "select",
+      "id": "mstyle",
+      "label": "t:labels.mobile_style",
+      "options": [
+        { "value": "classic", "label": "t:options.classic_line" },
+        { "value": "ring", "label": "t:options.n_3d_ring" }
+      ],
+      "default": "classic"
+    },
+    {
+      "type": "select",
+      "id": "feel",
+      "label": "t:labels.carousel_feel",
+      "options": [
+        { "value": "balanced", "label": "t:options.balanced" },
+        { "value": "snappy", "label": "t:options.snappy" },
+        { "value": "gentle", "label": "t:options.gentle" }
+      ],
+      "default": "balanced"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:labels.enable_autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "t:labels.autoplay_speed_seconds",
+      "min": 2,
+      "max": 9,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "Bundle"
+    },
+    {
+      "type": "text",
+      "id": "bundle_title",
+      "label": "t:labels.bundle_title",
+      "default": "Complete the look"
+    },
+    {
+      "type": "text",
+      "id": "bundle_note",
+      "label": "t:labels.bundle_note"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "color_stage",
+      "label": "t:labels.stage_background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "color_panel",
+      "label": "t:labels.panel_background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "color_text",
+      "label": "t:labels.text_color",
+      "default": "#151413"
+    },
+    {
+      "type": "color",
+      "id": "color_muted",
+      "label": "t:labels.muted_text_color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "color_accent",
+      "label": "t:labels.accent_color",
+      "default": "#e60012"
+    },
+    {
+      "type": "color",
+      "id": "color_line",
+      "label": "t:labels.divider_line_color",
+      "default": "#e2e2e2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Look",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:labels.look_name",
+          "default": "Studio look"
+        },
+        {
+          "type": "text",
+          "id": "notes",
+          "label": "t:labels.styling_note"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.model_image"
+        },
+        {
+          "type": "header",
+          "content": "Piece 1"
+        },
+        {
+          "type": "product",
+          "id": "product1",
+          "label": "t:labels.linked_product_2"
+        },
+        {
+          "type": "text",
+          "id": "piece1",
+          "label": "t:labels.editorial_name_optional"
+        },
+        {
+          "type": "image_picker",
+          "id": "image1",
+          "label": "t:labels.piece_image_optional_override"
+        },
+        {
+          "type": "range",
+          "id": "x1",
+          "label": "t:labels.horizontal_pin_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y1",
+          "label": "t:labels.vertical_pin_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 28
+        },
+        {
+          "type": "header",
+          "content": "Piece 2"
+        },
+        {
+          "type": "product",
+          "id": "product2",
+          "label": "t:labels.linked_product_2"
+        },
+        {
+          "type": "text",
+          "id": "piece2",
+          "label": "t:labels.editorial_name_optional"
+        },
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "t:labels.badge_tag_e_g_new"
+        },
+        {
+          "type": "image_picker",
+          "id": "image2",
+          "label": "t:labels.piece_image_optional_override"
+        },
+        {
+          "type": "range",
+          "id": "x2",
+          "label": "t:labels.horizontal_pin_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 48
+        },
+        {
+          "type": "range",
+          "id": "y2",
+          "label": "t:labels.vertical_pin_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 58
+        },
+        {
+          "type": "header",
+          "content": "Piece 3"
+        },
+        {
+          "type": "product",
+          "id": "product3",
+          "label": "t:labels.linked_product_2"
+        },
+        {
+          "type": "text",
+          "id": "piece3",
+          "label": "t:labels.editorial_name_optional"
+        },
+        {
+          "type": "image_picker",
+          "id": "image3",
+          "label": "t:labels.piece_image_optional_override"
+        },
+        {
+          "type": "range",
+          "id": "x3",
+          "label": "t:labels.horizontal_pin_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 45
+        },
+        {
+          "type": "range",
+          "id": "y3",
+          "label": "t:labels.vertical_pin_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 88
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Spatial lookbook",
+      "blocks": [
+        { "type": "look" },
+        { "type": "look" },
+        { "type": "look" },
+        { "type": "look" },
+        { "type": "look" },
+        { "type": "look" }
+      ]
+    }
+  ]
+}
+{% endschema %}

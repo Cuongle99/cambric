@@ -1,0 +1,154 @@
+{% liquid
+  assign campaign_link = section.settings.link | default: routes.all_products_collection_url
+  assign desktop_img = section.settings.desktop_image
+  assign mobile_img = section.settings.mobile_image
+  assign img_alt = desktop_img.alt | default: section.settings.heading | default: shop.name
+  assign content_pos = section.settings.content_position | default: 'bottom-left'
+%}
+
+<section class="campaigns" aria-label="{{ section.settings.heading | default: shop.name | escape }}">
+  <div class="campaign campaign--pos-{{ content_pos }}{% if section.settings.bottom_spacing == 'none' %} campaign--no-margin{% endif %}">
+    {% if desktop_img != blank %}
+      <picture class="campaign-media">
+        {% if mobile_img != blank %}
+          <source
+            media="(max-width: 1099px)"
+            srcset="{{ mobile_img | image_url: width: 1200 }} 1200w" sizes="100vw"
+          >
+        {% endif %}
+
+        {{
+          desktop_img
+          | image_url: width: 2000
+          | image_tag:
+            alt: img_alt,
+            loading: 'lazy',
+            widths: '750, 1100, 1500, 2000',
+            sizes: '100vw',
+            class: 'campaign-media-img'
+        }}
+      </picture>
+    {% elsif section.settings.video == blank %}
+      {% render 'apparel-placeholder', handle: 'hero-apparel-1', class: 'campaign-media-img campaign-placeholder', key: 'campaign-banner-1', item_id: nil %}
+    {% endif %}
+
+    {% if section.settings.video != blank %}
+      {%- capture campaign_video_markup -%}
+        {{
+          section.settings.video
+          | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: 'playsinline', class: 'campaign-video'
+        }}
+      {%- endcapture -%}
+      {% render 'video-fallback-alt', markup: campaign_video_markup, alt: '' %}
+    {% endif %}
+
+    <a
+      class="campaign-link"
+      href="{{ campaign_link }}"
+      aria-label="{{ section.settings.heading | default: shop.name | escape }}"
+    ></a>
+
+    {% content_for 'blocks' %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:general.campaign_banner",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Featured Collection"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "t:labels.desktop_image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:labels.mobile_image"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:labels.video"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:labels.link"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:labels.content_position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "t:options.content_position.top_left"
+        },
+        {
+          "value": "bottom-left",
+          "label": "t:options.content_position.bottom_left"
+        },
+        {
+          "value": "center-left",
+          "label": "t:options.content_position.center_left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.content_position.center"
+        },
+        {
+          "value": "top-center",
+          "label": "t:options.content_position.top_center"
+        },
+        {
+          "value": "bottom-center",
+          "label": "t:options.content_position.bottom_center"
+        }
+      ],
+      "default": "bottom-left"
+    },
+    {
+      "type": "select",
+      "id": "bottom_spacing",
+      "label": "t:labels.bottom_spacing",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.bottom_spacing.default"
+        },
+        {
+          "value": "none",
+          "label": "t:options.bottom_spacing.none"
+        }
+      ],
+      "default": "default"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promo-badge"
+    },
+    {
+      "type": "banner-copy"
+    },
+    {
+      "type": "custom-liquid"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.campaign_banner"
+    }
+  ]
+}
+{% endschema %}

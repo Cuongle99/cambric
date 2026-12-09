@@ -1,0 +1,111 @@
+{% doc %}
+  Renders an editorial collection card for the list-collections grid.
+
+  @param {collection} card_collection - Collection object to render.
+  @param {string} [image_loading] - Native loading strategy ('eager' or 'lazy').
+  @param {string} [image_priority] - Fetch priority ('high' or 'auto').
+  @param {number} [desktop_columns] - Desktop column count for responsive image sizes.
+  @param {string} [mobile_columns] - Mobile column count ('1' or '2').
+  @param {boolean} [show_product_count] - Whether to display the product count.
+  @param {boolean} [show_description] - Whether to display a short description.
+  @param {boolean} [fallback_to_product_image] - Whether to fall back to the first product image when featured_image is blank.
+  @param {number} [placeholder_index] - Index used to cycle Shopify collection placeholder SVGs.
+{% enddoc %}
+
+{%- liquid
+  assign cols_d = desktop_columns | default: 4 | plus: 0
+  if cols_d < 1
+    assign cols_d = 4
+  endif
+
+  assign cols_m = mobile_columns | default: '2'
+  assign desktop_vw = 100.0 | divided_by: cols_d
+  assign desktop_max_px = 1440.0 | divided_by: cols_d | round
+  assign mobile_vw = 100
+  if cols_m == '2'
+    assign mobile_vw = 50
+  endif
+  assign card_sizes = '(min-width: 1200px) ' | append: desktop_max_px | append: 'px, (min-width: 750px) ' | append: desktop_vw | append: 'vw, ' | append: mobile_vw | append: 'vw'
+
+  assign card_image = card_collection.featured_image
+  if card_image == blank and fallback_to_product_image and card_collection.products.size > 0
+    assign card_image = card_collection.products.first.featured_image
+  endif
+
+  assign focal_point = card_image.presentation.focal_point | default: '50% 50%'
+  assign image_style = 'object-position: ' | append: focal_point | append: ';'
+  assign card_image_alt = card_image.alt | default: card_collection.title | escape
+
+  assign loading_attr = image_loading | default: 'lazy'
+  assign priority_attr = image_priority | default: 'auto'
+
+  assign placeholder_num = placeholder_index | default: 1 | minus: 1 | modulo: 4 | plus: 1
+  assign placeholder_name = 'collection-apparel-' | append: placeholder_num
+
+  assign item_count = card_collection.all_products_count | default: 0
+  assign clean_description = ''
+  if show_description and card_collection.description != blank
+    assign clean_description = card_collection.description | strip_html | strip
+  endif
+-%}
+
+<article class="collection-card-item">
+  <a href="{{ card_collection.url }}" class="collection-card-item__link">
+    <div class="collection-card-item__media">
+      {%- if card_image != blank -%}
+        {{
+          card_image
+          | image_url: width: 1200
+          | image_tag:
+            class: 'collection-card-item__image',
+            alt: card_image_alt,
+            loading: loading_attr,
+            fetchpriority: priority_attr,
+            widths: '360, 540, 720, 960, 1200',
+            sizes: card_sizes,
+            style: image_style
+        }}
+      {%- else -%}
+        {% render 'apparel-placeholder', handle: placeholder_name, class: 'collection-card-item__placeholder', key: 'collection-card-1', index: placeholder_index, block_id: block.id, item_id: card_collection.id %}
+      {%- endif -%}
+    </div>
+
+    <div class="collection-card-item__body">
+      <div class="collection-card-item__header">
+        <h2 class="collection-card-item__title">{{ card_collection.title | escape }}</h2>
+        <svg
+          class="collection-card-item__arrow"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M5 12h14"/>
+          <path d="m12 5 7 7-7 7"/>
+        </svg>
+      </div>
+
+      {%- if show_product_count -%}
+        <p class="collection-card-item__count">
+          {%- if item_count == 1 -%}
+            {{ 'collections.general.items_count.one' | t: count: item_count }}
+          {%- else -%}
+            {{ 'collections.general.items_count.other' | t: count: item_count }}
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+
+      {%- if clean_description != blank -%}
+        <p class="collection-card-item__description">
+          {{ clean_description | truncatewords: 18 | escape }}
+        </p>
+      {%- endif -%}
+    </div>
+  </a>
+</article>

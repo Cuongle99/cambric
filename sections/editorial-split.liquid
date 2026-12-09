@@ -1,0 +1,288 @@
+{{ 'section-editorial-split.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign layout = section.settings.layout | default: 'image_left'
+  assign card_style = section.settings.card_style | default: 'solid'
+  assign eyebrow = section.settings.eyebrow | strip
+  assign heading = section.settings.heading | strip
+  assign button_label = section.settings.button_label | strip
+  assign button_link = section.settings.button_link
+  assign split_image = section.settings.image
+  assign focal_point = split_image.presentation.focal_point | default: '50% 50%'
+
+  assign has_body = false
+  if section.settings.body != blank
+    assign body_plain = section.settings.body | strip_html | replace: '&nbsp;', ' ' | strip
+    if body_plain != blank
+      assign has_body = true
+    endif
+  endif
+
+  assign has_cta = false
+  if button_label != blank and button_link != blank
+    assign has_cta = true
+  endif
+
+  assign has_copy = false
+  if eyebrow != blank or heading != blank or has_body or has_cta
+    assign has_copy = true
+  endif
+-%}
+
+{% if has_copy or split_image != blank or request.design_mode %}
+  <section
+    class="editorial-split editorial-split--{{ layout }} editorial-split--card-{{ card_style }}"
+    id="EditorialSplit-{{ section.id }}"
+    style="
+      --esplit-pt: {{ section.settings.padding_top | default: 48 }}px;
+      --esplit-pb: {{ section.settings.padding_bottom | default: 48 }}px;
+      --esplit-pt-mobile: {{ section.settings.padding_top_mobile | default: 36 }}px;
+      --esplit-pb-mobile: {{ section.settings.padding_bottom_mobile | default: 36 }}px;
+      --esplit-bg: {{ section.settings.background_color | default: '#ffffff' }};
+      --esplit-card-bg: {{ section.settings.card_background_color | default: '#ffffff' }};
+      --esplit-card-border-color: {{ section.settings.card_border_color | default: '#e6e6e6' }};
+      --esplit-eyebrow: {{ section.settings.eyebrow_color | default: '#555555' }};
+      --esplit-heading: {{ section.settings.heading_color | default: '#1b1b1b' }};
+      --esplit-body: {{ section.settings.body_color | default: '#555555' }};
+      --esplit-button-bg: {{ section.settings.button_background_color | default: '#ffffff' }};
+      --esplit-button-text: {{ section.settings.button_text_color | default: '#1b1b1b' }};
+      --esplit-button-border: {{ section.settings.button_border_color | default: '#1b1b1b' }};
+      --esplit-focal: {{ focal_point }};
+    "
+    {{ section.shopify_attributes }}
+  >
+    <div class="editorial-split__inner">
+      <div class="editorial-split__stage">
+        <div class="editorial-split__media" data-animate="fade-up">
+          {% if split_image != blank %}
+            {{
+              split_image
+              | image_url: width: 1600
+              | image_tag:
+                class: 'editorial-split__image',
+                loading: 'lazy',
+                widths: '550, 750, 1100, 1400, 1600',
+                sizes: '(max-width: 899px) 100vw, 68vw',
+                alt: split_image.alt | default: heading | default: shop.name
+            }}
+          {% else %}
+            {% render 'apparel-placeholder', handle: 'lifestyle-1', class: 'editorial-split__placeholder', key: 'editorial-split', item_id: section.id %}
+          {% endif %}
+        </div>
+
+        {% if has_copy or request.design_mode %}
+          <div class="editorial-split__card" data-animate="fade-up">
+            {% if eyebrow != blank %}
+              <p class="editorial-split__eyebrow eyebrow">{{ eyebrow | escape }}</p>
+            {% endif %}
+
+            {% if heading != blank %}
+              <h2 class="editorial-split__heading">{{ heading | escape }}</h2>
+            {% endif %}
+
+            {% if has_body %}
+              <div class="editorial-split__body rte">
+                {{ section.settings.body }}
+              </div>
+            {% endif %}
+
+            {% if has_cta %}
+              <a class="button button--secondary editorial-split__cta" href="{{ button_link }}">
+                <span>{{ button_label | escape }}</span>
+                <svg class="editorial-split__cta-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M7 17 17 7"/>
+                  <path d="M7 7h10v10"/>
+                </svg>
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.editorial_split",
+  "tag": "section",
+  "class": "section-editorial-split",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:labels.layout_style",
+      "options": [
+        {
+          "value": "image_left",
+          "label": "t:options.split_layout.image_left"
+        },
+        {
+          "value": "image_right",
+          "label": "t:options.split_layout.image_right"
+        }
+      ],
+      "default": "image_left"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image"
+    },
+    {
+      "type": "header",
+      "content": "t:general.content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Thoughtful essentials for every day"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "t:labels.body_text",
+      "default": "<p>Natural fibers paired with careful construction and lasting proportions.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:labels.button_label",
+      "default": "Explore collection"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:labels.button_link"
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "t:labels.card_style",
+      "options": [
+        {
+          "value": "solid",
+          "label": "t:options.split_card_style.solid"
+        },
+        {
+          "value": "surface",
+          "label": "t:options.split_card_style.surface"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "t:labels.card_background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "t:labels.card_border_color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "t:labels.eyebrow_color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "t:labels.heading_color",
+      "default": "#1b1b1b"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "t:labels.body_color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "button_background_color",
+      "label": "t:labels.button_background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "t:labels.button_text_color",
+      "default": "#1b1b1b"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "t:labels.button_border_color",
+      "default": "#1b1b1b"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:labels.padding_top_mobile",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:labels.padding_bottom_mobile",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.editorial_split"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,793 @@
+{{ 'component-article-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-pagination.css' | asset_url | stylesheet_tag }}
+{{ 'section-main-collection.css' | asset_url | stylesheet_tag }}
+{{ 'section-main-blog.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'section-main-blog.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign per_page = section.settings.articles_per_page | default: 10
+  assign cols_desktop = section.settings.columns_desktop | default: 3
+  assign cols_mobile = section.settings.columns_mobile | default: '1'
+  assign layout_style = section.settings.layout_style | default: 'editorial_grid'
+  assign img_ratio = section.settings.image_aspect_ratio | default: 'portrait'
+
+  assign current_blog_handle = blog.handle | default: ''
+  assign doc_title_base = blog.title | default: page_title
+  assign active_tag_count = current_tags.size | default: 0
+
+  assign has_filtering_ui = false
+  if section.settings.enable_filtering and blog.all_tags.size > 0
+    assign has_filtering_ui = true
+  endif
+
+  assign has_sorting_ui = section.settings.enable_sorting
+-%}
+
+{%- capture doc_title -%}
+  {{ doc_title_base }}
+  {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+  {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+  {%- unless doc_title_base contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+{%- endcapture -%}
+
+<main-blog-section
+  class="main-blog"
+  id="MainBlogSection-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-current-blog-handle="{{ current_blog_handle | escape }}"
+  data-current-blog-title="{{ blog.title | escape }}"
+  data-current-blog-url="{{ blog.url | escape }}"
+  data-per-page="{{ per_page }}"
+  data-layout-style="{{ layout_style }}"
+  data-show-tab-counts="{{ section.settings.show_tab_counts }}"
+  data-enable-filtering="{{ section.settings.enable_filtering }}"
+  data-enable-sorting="{{ section.settings.enable_sorting }}"
+  data-document-title="{{ doc_title | strip | escape }}"
+  data-shop-name="{{ shop.name | escape }}"
+  data-home-label="{{ 'products.breadcrumb_home' | t | escape }}"
+  data-home-url="{{ routes.root_url | escape }}"
+  data-all-label="{{ 'blog.all_tab' | t | escape }}"
+  data-all-articles-title="{{ 'blog.all_articles' | t | escape }}"
+  data-count-one="{{ 'blog.articles_count.one' | t: count: 1 | escape }}"
+  data-count-other="{{ 'blog.articles_count.other' | t: count: '__COUNT__' | escape }}"
+  data-loaded-one="{{ 'blog.loaded_announcement_one' | t: title: '__TITLE__' | escape }}"
+  data-loaded-other="{{ 'blog.loaded_announcement' | t: title: '__TITLE__', count: '__COUNT__' | escape }}"
+  data-clear-tag-label="{{ 'blog.clear_tag' | t: tag: '__TAG__' | escape }}"
+  data-loading-text="{{ 'blog.loading' | t | escape }}"
+  data-error-text="{{ 'blog.update_error' | t | escape }}"
+  style="
+    --blog-cols-desktop: {{ cols_desktop }};
+    --blog-cols-mobile: {{ cols_mobile }};
+    --blog-pt: {{ section.settings.padding_top | default: 20 }}px;
+    --blog-pb: {{ section.settings.padding_bottom | default: 80 }}px;
+  "
+>
+  <p
+    class="sr-only"
+    id="MainBlogLiveStatus-{{ section.id }}"
+    data-blog-live-status
+    aria-live="polite"
+    aria-atomic="true"
+  ></p>
+
+  <div class="main-blog__tabs-bar" id="MainBlogTabs-{{ section.id }}">
+    <div class="main-blog__tabs-inner">
+      <nav class="main-blog__tabs" aria-label="{{ 'blog.tabs_label' | t | escape }}">
+        <ul class="main-blog__tabs-list" role="list" data-blog-tabs-list>
+          <li class="main-blog__tabs-item">
+            <a
+              href="{{ blog.url }}?tab=all"
+              class="main-blog__tab"
+              data-blog-tab
+              data-tab-handle="all"
+            >
+              <span class="main-blog__tab-label">{{ 'blog.all_tab' | t }}</span>
+              {% if section.settings.show_tab_counts %}
+                <span class="main-blog__tab-count" data-tab-count="all">{{ blog.articles_count }}</span>
+              {% endif %}
+            </a>
+          </li>
+
+          {% if blog != blank %}
+            <li class="main-blog__tabs-item">
+              <a
+                href="{{ blog.url }}"
+                class="main-blog__tab is-active"
+                aria-current="page"
+                data-blog-tab
+                data-tab-handle="{{ blog.handle | escape }}"
+              >
+                <span class="main-blog__tab-label">{{ blog.title | escape }}</span>
+                {% if section.settings.show_tab_counts %}
+                  <span class="main-blog__tab-count" data-tab-count="{{ blog.handle | escape }}">{{ blog.articles_count }}</span>
+                {% endif %}
+              </a>
+            </li>
+          {% endif %}
+
+          {%- assign ssr_handles = blog.handle | default: '' | append: ',' -%}
+          {%- assign nav_sources = 'main-menu,footer' | split: ',' -%}
+          {% for menu_handle in nav_sources %}
+            {% assign menu_obj = linklists[menu_handle] %}
+            {% if menu_obj != blank and menu_obj.links.size > 0 %}
+              {% for link in menu_obj.links %}
+                {% if link.type == 'blog_link' and link.object != blank %}
+                  {% assign handle_token = link.object.handle | append: ',' %}
+                  {% unless ssr_handles contains handle_token %}
+                    {% assign ssr_handles = ssr_handles | append: handle_token %}
+                    <li class="main-blog__tabs-item">
+                      <a
+                        href="{{ link.object.url }}"
+                        class="main-blog__tab"
+                        data-blog-tab
+                        data-tab-handle="{{ link.object.handle | escape }}"
+                      >
+                        <span class="main-blog__tab-label">{{ link.object.title | escape }}</span>
+                        {% if section.settings.show_tab_counts %}
+                          <span class="main-blog__tab-count" data-tab-count="{{ link.object.handle | escape }}">{{ link.object.articles_count }}</span>
+                        {% endif %}
+                      </a>
+                    </li>
+                  {% endunless %}
+                {% endif %}
+                {% for child_link in link.links %}
+                  {% if child_link.type == 'blog_link' and child_link.object != blank %}
+                    {% assign handle_token = child_link.object.handle | append: ',' %}
+                    {% unless ssr_handles contains handle_token %}
+                      {% assign ssr_handles = ssr_handles | append: handle_token %}
+                      <li class="main-blog__tabs-item">
+                        <a
+                          href="{{ child_link.object.url }}"
+                          class="main-blog__tab"
+                          data-blog-tab
+                          data-tab-handle="{{ child_link.object.handle | escape }}"
+                        >
+                          <span class="main-blog__tab-label">{{ child_link.object.title | escape }}</span>
+                          {% if section.settings.show_tab_counts %}
+                            <span class="main-blog__tab-count" data-tab-count="{{ child_link.object.handle | escape }}">{{ child_link.object.articles_count }}</span>
+                          {% endif %}
+                        </a>
+                      </li>
+                    {% endunless %}
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <div class="main-blog__body">
+    <div class="main-blog__inner">
+      {% paginate blog.articles by per_page %}
+        {%- liquid
+          assign live_announcement = ''
+          if blog != blank
+            if paginate.items == 1
+              assign live_announcement = 'blog.loaded_announcement_one' | t: title: blog.title
+            else
+              assign live_announcement = 'blog.loaded_announcement' | t: title: blog.title, count: paginate.items
+            endif
+          endif
+        -%}
+
+        <div
+          class="collection-toolbar main-blog__toolbar"
+          id="MainBlogToolbar-{{ section.id }}"
+          data-live-announcement="{{ live_announcement | escape }}"
+        >
+          <div class="collection-toolbar__left">
+            {% if has_filtering_ui or has_sorting_ui %}
+              <button
+                type="button"
+                class="collection-filter-trigger"
+                data-facets-drawer-open
+                aria-controls="BlogFacetsDrawer-{{ section.id }}"
+                aria-expanded="false"
+              >
+                <svg class="collection-filter-trigger__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>
+                <span>
+                  {% if has_filtering_ui and has_sorting_ui %}
+                    {{ 'collections.facets.filters_and_sort' | t }}
+                  {% elsif has_filtering_ui %}
+                    {{ 'collections.facets.filters' | t }}
+                  {% else %}
+                    {{ 'collections.facets.sort_by' | t }}
+                  {% endif %}
+                </span>
+                <span
+                  class="collection-filter-trigger__badge"
+                  data-blog-filter-badge
+                  {% if active_tag_count == 0 %}hidden{% endif %}
+                >
+                  {{ active_tag_count }}
+                </span>
+              </button>
+            {% endif %}
+
+            {% if section.settings.enable_view_toggle and layout_style != 'list_reveal' %}
+              <div class="collection-view-toggle" role="group" aria-label="{{ 'collections.facets.view_grid' | t | escape }}">
+                <button
+                  type="button"
+                  class="collection-view-toggle__btn is-active"
+                  data-view-mode="grid"
+                  aria-pressed="true"
+                  aria-label="{{ 'collections.facets.view_grid' | t | escape }}"
+                >
+                  <svg class="collection-view-toggle__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                </button>
+                <button
+                  type="button"
+                  class="collection-view-toggle__btn"
+                  data-view-mode="list"
+                  aria-pressed="false"
+                  aria-label="{{ 'collections.facets.view_list' | t | escape }}"
+                >
+                  <svg class="collection-view-toggle__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>
+                </button>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="collection-toolbar__right">
+            <p class="collection-toolbar__count" id="MainBlogCount-{{ section.id }}" data-blog-count>
+              {% if paginate.items == 1 %}
+                {{ 'blog.articles_count.one' | t: count: paginate.items }}
+              {% else %}
+                {{ 'blog.articles_count.other' | t: count: paginate.items }}
+              {% endif %}
+            </p>
+          </div>
+        </div>
+
+        {% if active_tag_count > 0 %}
+          <div class="collection-active-facets" id="MainBlogActiveFacets-{{ section.id }}" data-blog-active-facets>
+            <div class="collection-active-facets__list">
+              {% for tag in current_tags %}
+                {%- assign tag_handle = tag | handle -%}
+                <a
+                  href="{{ blog.url }}"
+                  class="collection-active-pill"
+                  data-blog-remove-tag="{{ tag_handle | escape }}"
+                >
+                  <span>{{ tag | escape }}</span>
+                  <span class="collection-active-pill__x" aria-hidden="true">&times;</span>
+                  <span class="sr-only">{{ 'blog.clear_tag' | t: tag: tag | escape }}</span>
+                </a>
+              {% endfor %}
+            </div>
+            <a href="{{ blog.url }}" class="collection-active-facets__clear" data-blog-clear-filters>
+              {{ 'collections.facets.clear_all' | t }}
+            </a>
+          </div>
+        {% else %}
+          <div class="collection-active-facets" id="MainBlogActiveFacets-{{ section.id }}" data-blog-active-facets hidden></div>
+        {% endif %}
+
+        <div
+          class="main-blog__error"
+          id="MainBlogError-{{ section.id }}"
+          role="alert"
+          data-blog-error
+          hidden
+        >
+          <p class="main-blog__error-text" data-blog-error-text></p>
+          <button type="button" class="button button--secondary main-blog__retry" data-blog-retry>
+            {{ 'blog.retry' | t }}
+          </button>
+        </div>
+
+        <div
+          class="main-blog__results"
+          id="MainBlogResults-{{ section.id }}"
+          data-blog-results-container
+        >
+          <div class="collection-loading-bar" aria-hidden="true"></div>
+
+          {% if blog.articles_count == 0 %}
+            <div class="main-blog__empty" data-animate="fade-up">
+              <p class="main-blog__empty-message">{{ 'blog.empty_state' | t }}</p>
+              <a href="{{ routes.root_url }}" class="button button--primary">
+                <span>{{ 'blog.back_to_home' | t }}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </a>
+            </div>
+          {% elsif blog.articles.size == 0 %}
+            <div class="main-blog__empty" data-animate="fade-up">
+              <p class="main-blog__empty-message">{{ 'blog.empty_tag_state' | t }}</p>
+              <a href="{{ blog.url }}" class="button button--secondary" data-blog-clear-filters>
+                <span>{{ 'blog.show_all_articles' | t }}</span>
+              </a>
+            </div>
+          {% else %}
+            {% if layout_style == 'list_reveal' %}
+              <div class="featured-blog__list-reveal main-blog__list-reveal" data-list-reveal>
+                <div class="featured-blog__list-reveal-items" data-blog-reveal-list>
+                  {% for article in blog.articles %}
+                    {% assign seq_index = paginate.current_offset | plus: forloop.index %}
+                    {% render 'article-reveal-row',
+                      article_item: article,
+                      row_index: seq_index,
+                      show_date: section.settings.show_date,
+                      show_tags: section.settings.show_tags,
+                      show_excerpt: section.settings.show_excerpt,
+                      show_image: section.settings.show_image,
+                      heading_tag: 'h2'
+                    %}
+                  {% endfor %}
+                </div>
+
+                <div class="featured-blog__floating-preview" data-floating-preview aria-hidden="true">
+                  <div class="featured-blog__floating-preview-inner" data-floating-preview-inner>
+                    <div class="featured-blog__floating-img" data-floating-img style="display: none;"></div>
+                    <span class="featured-blog__floating-badge" data-floating-badge style="display: none;"></span>
+                  </div>
+                </div>
+              </div>
+            {% else %}
+              {%- liquid
+                assign show_lead_feature = false
+                if layout_style == 'editorial_grid' and paginate.current_page == 1
+                  assign show_lead_feature = true
+                endif
+              -%}
+
+              {% if show_lead_feature %}
+                {% for article in blog.articles limit: 1 %}
+                  <div
+                    class="main-blog__lead-wrap"
+                    data-animate="fade-up"
+                    data-article-item
+                    data-article-url="{{ article.url | escape }}"
+                    data-article-date="{{ article.published_at | date: '%s' }}"
+                    data-article-title="{{ article.title | escape | downcase }}"
+                    data-article-tags="{{ article.tags | join: '||' | escape }}"
+                    data-article-blog-handle="{{ blog.handle | escape }}"
+                  >
+                    {% render 'article-lead-card',
+                      article_item: article,
+                      show_image: section.settings.show_image,
+                      show_tags: section.settings.show_tags,
+                      show_date: section.settings.show_date,
+                      show_author: section.settings.show_author,
+                      show_excerpt: section.settings.show_excerpt,
+                      show_read_more: section.settings.show_read_more,
+                      heading_tag: 'h2'
+                    %}
+                  </div>
+                {% endfor %}
+              {% endif %}
+
+              {%- assign grid_offset = 0 -%}
+              {%- if show_lead_feature -%}
+                {%- assign grid_offset = 1 -%}
+              {%- endif -%}
+
+              {% if blog.articles.size > grid_offset %}
+                <ul
+                  class="main-blog__grid"
+                  role="list"
+                  data-blog-grid
+                  data-animate="stagger-up"
+                  data-stagger-delay="0.04"
+                >
+                  {% for article in blog.articles offset: grid_offset %}
+                    {%- liquid
+                      assign card_seq = paginate.current_offset | plus: forloop.index | plus: grid_offset
+                      assign img_loading = 'lazy'
+                      assign img_priority = 'auto'
+                      if forloop.index <= cols_desktop and show_lead_feature == false
+                        assign img_loading = 'eager'
+                        assign img_priority = 'high'
+                      endif
+                    -%}
+                    <li
+                      class="main-blog__grid-item"
+                      data-article-item
+                      data-article-url="{{ article.url | escape }}"
+                      data-article-date="{{ article.published_at | date: '%s' }}"
+                      data-article-title="{{ article.title | escape | downcase }}"
+                      data-article-tags="{{ article.tags | join: '||' | escape }}"
+                      data-article-blog-handle="{{ blog.handle | escape }}"
+                    >
+                      {% render 'article-card',
+                        article_item: article,
+                        show_image: section.settings.show_image,
+                        image_aspect_ratio: img_ratio,
+                        show_tags: section.settings.show_tags,
+                        show_date: section.settings.show_date,
+                        show_author: section.settings.show_author,
+                        show_excerpt: section.settings.show_excerpt,
+                        show_read_more: section.settings.show_read_more,
+                        desktop_columns: cols_desktop,
+                        mobile_columns: cols_mobile,
+                        is_lead: false,
+                        is_placeholder: false,
+                        placeholder_index: forloop.index,
+                        card_index: card_seq,
+                        heading_tag: 'h2',
+                        image_loading: img_loading,
+                        image_priority: img_priority,
+                        card_variant: 'editorial_clean'
+                      %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            {% endif %}
+
+            <div id="MainBlogPagination-{{ section.id }}" data-blog-pagination>
+              {% render 'collection-pagination', paginate: paginate %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div id="BlogFacetsDrawerHost-{{ section.id }}">
+          {% if has_filtering_ui or has_sorting_ui %}
+            <div class="facets-drawer-backdrop" data-facets-drawer-backdrop hidden></div>
+            <div
+              class="facets-drawer"
+              id="BlogFacetsDrawer-{{ section.id }}"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="BlogFacetsDrawerTitle-{{ section.id }}"
+              hidden
+            >
+              <div class="facets-drawer__header">
+                <div>
+                  <h2 class="facets-drawer__title" id="BlogFacetsDrawerTitle-{{ section.id }}">
+                    {% if has_filtering_ui and has_sorting_ui %}
+                      {{ 'collections.facets.filters_and_sort' | t }}
+                    {% elsif has_filtering_ui %}
+                      {{ 'collections.facets.filters' | t }}
+                    {% else %}
+                      {{ 'collections.facets.sort_by' | t }}
+                    {% endif %}
+                  </h2>
+                  <p class="facets-drawer__subtitle" data-drawer-count>
+                    {% if paginate.items == 1 %}
+                      {{ 'blog.articles_count.one' | t: count: paginate.items }}
+                    {% else %}
+                      {{ 'blog.articles_count.other' | t: count: paginate.items }}
+                    {% endif %}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="facets-drawer__close"
+                  data-facets-drawer-close
+                  aria-label="{{ 'accessibility.close' | t | escape }}"
+                >
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="facets-drawer__body" id="BlogFacetsDrawerContent-{{ section.id }}">
+                <form class="facets-form facets-form--drawer" data-blog-facets-form>
+                  <div class="facets__groups facets__groups--drawer">
+                    {% if has_sorting_ui %}
+                      <details class="facets__disclosure facets__disclosure--drawer" data-filter-param="sort_by" open>
+                        <summary class="facets__summary">
+                          <span class="facets__summary-label">
+                            <span>{{ 'collections.facets.sort_by' | t }}</span>
+                          </span>
+                          <svg class="facets__summary-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
+                            <path d="M5 7.5L10 12.5L15 7.5"/>
+                          </svg>
+                        </summary>
+                        <div class="facets__panel">
+                          <ul class="facets-list facets-list--sort" role="list">
+                            {%- assign sort_options = 'date-desc,date-asc,title-asc,title-desc' | split: ',' -%}
+                            {% for opt in sort_options %}
+                              {%- liquid
+                                assign sort_input_id = 'BlogSort-' | append: section.id | append: '-' | append: opt
+                                case opt
+                                  when 'date-desc'
+                                    assign opt_label = 'blog.sort_newest' | t
+                                  when 'date-asc'
+                                    assign opt_label = 'blog.sort_oldest' | t
+                                  when 'title-asc'
+                                    assign opt_label = 'blog.sort_title_asc' | t
+                                  when 'title-desc'
+                                    assign opt_label = 'blog.sort_title_desc' | t
+                                endcase
+                              -%}
+                              <li class="facets-list__item">
+                                <label
+                                  for="{{ sort_input_id }}"
+                                  class="facets-checkbox{% if opt == 'date-desc' %} is-checked{% endif %}"
+                                >
+                                  <input
+                                    type="radio"
+                                    id="{{ sort_input_id }}"
+                                    class="facets-checkbox__input"
+                                    name="blog_sort_by"
+                                    value="{{ opt }}"
+                                    {% if opt == 'date-desc' %}checked{% endif %}
+                                  >
+                                  <span class="facets-checkbox__box" aria-hidden="true">
+                                    <svg viewBox="0 0 12 10" width="11" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                      <polyline points="1.5 5 4.5 8 10.5 2"/>
+                                    </svg>
+                                  </span>
+                                  <span class="facets-checkbox__text">{{ opt_label }}</span>
+                                </label>
+                              </li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      </details>
+                    {% endif %}
+
+                    {% if has_filtering_ui %}
+                      <details class="facets__disclosure facets__disclosure--drawer" data-filter-param="tag" open>
+                        <summary class="facets__summary">
+                          <span class="facets__summary-label">
+                            <span>{{ 'blog.filter_by_topic' | t }}</span>
+                          </span>
+                          <svg class="facets__summary-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
+                            <path d="M5 7.5L10 12.5L15 7.5"/>
+                          </svg>
+                        </summary>
+                        <div class="facets__panel">
+                          <ul class="facets-list" role="list" data-blog-tag-checkbox-list>
+                            {% for tag in blog.all_tags %}
+                              {%- liquid
+                                assign tag_handle = tag | handle
+                                assign is_checked = false
+                                if current_tags contains tag
+                                  assign is_checked = true
+                                endif
+                                assign input_id = 'BlogFilter-' | append: section.id | append: '-' | append: forloop.index
+                              -%}
+                              <li class="facets-list__item">
+                                <label
+                                  for="{{ input_id }}"
+                                  class="facets-checkbox{% if is_checked %} is-checked{% endif %}"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    id="{{ input_id }}"
+                                    class="facets-checkbox__input"
+                                    name="blog_tag"
+                                    value="{{ tag_handle | escape }}"
+                                    data-tag-label="{{ tag | escape }}"
+                                    {% if is_checked %}checked{% endif %}
+                                  >
+                                  <span class="facets-checkbox__box" aria-hidden="true">
+                                    <svg viewBox="0 0 12 10" width="11" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                      <polyline points="1.5 5 4.5 8 10.5 2"/>
+                                    </svg>
+                                  </span>
+                                  <span class="facets-checkbox__text">{{ tag | escape }}</span>
+                                </label>
+                              </li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      </details>
+                    {% endif %}
+                  </div>
+                </form>
+              </div>
+
+              <div class="facets-drawer__footer">
+                <a
+                  href="{{ blog.url }}"
+                  class="button button--secondary facets-drawer__clear"
+                  data-blog-clear-filters
+                >
+                  {{ 'collections.facets.clear_all' | t }}
+                </a>
+                <button
+                  type="button"
+                  class="button button--primary facets-drawer__apply"
+                  data-facets-drawer-close
+                  data-blog-drawer-apply
+                >
+                  {{ 'collections.facets.view_results' | t: count: paginate.items }}
+                </button>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      {% endpaginate %}
+    </div>
+  </div>
+</main-blog-section>
+
+{% schema %}
+{
+  "name": "t:general.main_blog",
+  "tag": "section",
+  "class": "section-main-blog",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:general.tabs"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tab_counts",
+      "label": "t:labels.show_tab_counts",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:general.filters_and_sort"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "t:labels.enable_filtering",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "t:labels.enable_sorting",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_view_toggle",
+      "label": "t:labels.enable_view_toggle",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "layout_style",
+      "label": "t:labels.layout_style",
+      "options": [
+        {
+          "value": "editorial_grid",
+          "label": "t:options.blog_layout_style.editorial_grid"
+        },
+        {
+          "value": "grid",
+          "label": "t:options.blog_layout_style.grid"
+        },
+        {
+          "value": "list_reveal",
+          "label": "t:options.blog_layout_style.list_reveal"
+        }
+      ],
+      "default": "editorial_grid"
+    },
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "label": "t:labels.articles_per_page",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "t:labels.columns_desktop",
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:labels.columns_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:options.n_1"
+        },
+        {
+          "value": "2",
+          "label": "t:options.n_2"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "header",
+      "content": "t:general.article_card"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "t:labels.show_featured_image",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_ratio",
+      "label": "t:labels.image_aspect_ratio",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "t:options.blog_image_ratio.portrait"
+        },
+        {
+          "value": "square",
+          "label": "t:options.blog_image_ratio.square"
+        },
+        {
+          "value": "landscape",
+          "label": "t:options.blog_image_ratio.landscape"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.blog_image_ratio.adapt"
+        }
+      ],
+      "default": "landscape"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "t:labels.show_category_badge",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "t:labels.show_publish_date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "t:labels.show_author",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "t:labels.show_excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_read_more",
+      "label": "t:labels.show_read_more",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:labels.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 8,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.padding_top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.padding_bottom",
+      "default": 80
+    }
+  ]
+}
+{% endschema %}

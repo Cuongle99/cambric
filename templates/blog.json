@@ -1,0 +1,59 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "blog-banner",
+      "settings": {
+        "text_alignment": "left",
+        "content_position": "bottom",
+        "height_desktop": 360,
+        "height_mobile": 240,
+        "eyebrow": "",
+        "description": "",
+        "overlay_opacity": 45,
+        "overlay_style": "gradient",
+        "overlay_color": "#000000",
+        "text_color": "#ffffff",
+        "show_breadcrumbs": true,
+        "show_description": true,
+        "show_article_count": false,
+        "show_badge": true,
+        "use_first_article_image": true
+      }
+    },
+    "main": {
+      "type": "main-blog",
+      "settings": {
+        "show_tab_counts": true,
+        "enable_filtering": true,
+        "enable_sorting": true,
+        "enable_view_toggle": true,
+        "layout_style": "grid",
+        "articles_per_page": 12,
+        "columns_desktop": 3,
+        "columns_mobile": "1",
+        "show_image": true,
+        "image_aspect_ratio": "landscape",
+        "show_tags": true,
+        "show_date": true,
+        "show_author": false,
+        "show_excerpt": true,
+        "show_read_more": true,
+        "padding_top": 20,
+        "padding_bottom": 80
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "main"
+  ]
+}

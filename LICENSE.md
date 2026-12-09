@@ -7,3 +7,18 @@ The rights granted above may only be exercised to develop themes that integrate 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+---
+
+## Third-Party Licenses
+
+See [assets/THIRD-PARTY-LICENSES.txt](assets/THIRD-PARTY-LICENSES.txt) for full license texts shipped inside the packaged theme archive.
+
+### Lucide Icons (ISC) & Feather Derivatives (MIT)
+
+- **Lucide**: ISC License — Copyright (c) Lucide Contributors 2026 (`https://lucide.dev/license`)
+- **Feather** (portions derived from Feather): MIT License — Copyright (c) 2013-2023 Cole Bemis
+
+### GSAP & ScrollTrigger (3.15.1)
+
+- `assets/gsap.min.js` & `assets/ScrollTrigger.min.js` — Copyright 2026, GreenSock. Subject to the terms at `https://gsap.com/standard-license`.

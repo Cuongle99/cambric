@@ -1,0 +1,134 @@
+/* Main 404 Page — Nexora Editorial Minimalism Design System */
+
+.main-404 {
+  --main-404-bg: var(--color-background, #ffffff);
+  --main-404-fg: var(--color-foreground, #1b1b1b);
+  --main-404-muted: color-mix(in srgb, var(--main-404-fg) 75%, var(--main-404-bg));
+  --main-404-border: color-mix(in srgb, var(--main-404-fg) 56%, var(--main-404-bg));
+  --main-404-input-bg: var(--color-background, #ffffff);
+  --main-404-input-fg: var(--color-foreground, #1b1b1b);
+  --main-404-radius: var(--style-border-radius-inputs, 4px);
+
+  display: block;
+  width: 100%;
+  background-color: var(--main-404-bg);
+  color: var(--main-404-fg);
+  padding-top: var(--main-404-pt, 80px);
+  padding-bottom: var(--main-404-pb, 80px);
+}
+
+.main-404--bg-surface {
+  --main-404-bg: var(--color-surface, #f4f4f4);
+  --main-404-fg: var(--color-surface-foreground, #202020);
+}
+
+.main-404__inner {
+  width: min(100% - 48px, 640px);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.main-404__code {
+  margin: 0 0 12px;
+  font-family: var(--font-heading--family, 'Space Grotesk', sans-serif);
+  font-size: clamp(3.5rem, 10vw, 5.5rem);
+  font-weight: var(--font-heading--weight, 400);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--main-404-fg);
+}
+
+.main-404__heading {
+  margin-block-end: 0;
+}
+
+.main-404__description {
+  margin: 16px 0 0;
+  max-width: 48ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--main-404-muted);
+}
+
+.main-404__search-form {
+  width: 100%;
+  max-width: 520px;
+  margin-top: 32px;
+}
+
+.main-404__search-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+}
+
+.main-404__search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--button-height-md, 52px);
+  padding: 12px 16px;
+  border: 1px solid var(--main-404-border);
+  border-radius: var(--main-404-radius);
+  background-color: var(--main-404-input-bg);
+  color: var(--main-404-input-fg);
+  font-family: var(--font-primary--family, 'Work Sans', sans-serif);
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: border-color var(--duration-fast, 160ms) ease;
+}
+
+.main-404__search-input::placeholder {
+  color: color-mix(in srgb, var(--main-404-input-fg) 60%, var(--main-404-input-bg));
+}
+
+.main-404__search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.main-404__search-input:focus-visible {
+  outline: var(--button-focus-ring, 2px solid currentColor);
+  outline-offset: var(--button-focus-offset, 2px);
+  border-color: var(--main-404-input-fg);
+}
+
+.main-404__search-submit {
+  flex-shrink: 0;
+}
+
+.main-404__actions {
+  margin-top: 24px;
+  max-width: 100%;
+}
+
+.main-404__description + .main-404__actions {
+  margin-top: 32px;
+}
+
+@media (max-width: 749px) {
+  .main-404 {
+    padding-top: min(var(--main-404-pt, 80px), 48px);
+    padding-bottom: min(var(--main-404-pb, 80px), 48px);
+  }
+
+  .main-404__inner {
+    width: min(100% - 40px, 640px);
+  }
+}
+
+@media (max-width: 479px) {
+  .main-404__search-controls {
+    flex-direction: column;
+  }
+
+  .main-404__search-input,
+  .main-404__search-submit,
+  .main-404__actions,
+  .main-404__home-link {
+    width: 100%;
+  }
+}

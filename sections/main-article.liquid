@@ -1,0 +1,948 @@
+{{ 'section-main-article.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'section-main-article.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign color_scheme = section.settings.color_scheme | default: 'default'
+  assign content_width_setting = section.settings.content_width | default: 'reading'
+
+  case content_width_setting
+    when 'editorial'
+      assign content_max_px = '860px'
+    when 'wide'
+      assign content_max_px = '980px'
+    else
+      assign content_max_px = '780px'
+  endcase
+
+  assign home_full_url = routes.root_url | prepend: request.origin
+  if blog != blank and blog.url != blank
+    assign blog_full_url = blog.url | prepend: request.origin
+  else
+    assign blog_full_url = request.origin
+  endif
+
+  if canonical_url != blank
+    assign article_full_url = canonical_url
+  elsif article != blank and article.url != blank
+    assign article_full_url = article.url | prepend: request.origin
+  else
+    assign article_full_url = request.origin
+  endif
+-%}
+
+<main-article-section
+  class="main-article main-article--bg-{{ color_scheme }}"
+  id="MainArticleSection-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-link-copied="{{ 'blog.link_copied' | t | escape }}"
+  style="
+    --article-pt: {{ section.settings.padding_top | default: 36 }}px;
+    --article-pb: {{ section.settings.padding_bottom | default: 80 }}px;
+    --article-content-max: {{ content_max_px }};
+  "
+>
+  {% if section.settings.show_reading_progress and article != blank %}
+    <div
+      class="main-article__progress"
+      role="progressbar"
+      aria-label="{{ 'blog.reading_progress_label' | t | escape }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      data-article-progress
+    >
+      <span class="main-article__progress-bar" data-article-progress-bar></span>
+    </div>
+  {% endif %}
+
+  {% if article != blank %}
+    <article class="main-article__article">
+      <div class="main-article__inner">
+        {% for block in section.blocks %}
+          {% case block.type %}
+            {% when '@app' %}
+              <div class="main-article__block main-article__block--reading main-article__app" {{ block.shopify_attributes }}>
+                {% render block %}
+              </div>
+
+            {% when 'custom_liquid' %}
+              {% if block.settings.custom_liquid != blank %}
+                <div class="main-article__block main-article__block--reading main-article__custom-liquid" {{ block.shopify_attributes }}>
+                  {{ block.settings.custom_liquid }}
+                </div>
+              {% endif %}
+
+            {% when 'breadcrumbs' %}
+              {%- liquid
+                assign back_name = 'products.breadcrumb_home' | t
+                assign back_url = routes.root_url
+                if blog != blank
+                  assign back_name = blog.title
+                  assign back_url = blog.url
+                endif
+              -%}
+              <nav
+                class="main-article__breadcrumbs"
+                aria-label="{{ 'blog.breadcrumbs_label' | t | escape }}"
+                {{ block.shopify_attributes }}
+              >
+                <ol class="main-article__breadcrumbs-list">
+                  <li>
+                    <a href="{{ routes.root_url }}">{{ 'products.breadcrumb_home' | t }}</a>
+                  </li>
+                  {% if blog != blank %}
+                    <li>
+                      <a href="{{ blog.url }}">{{ blog.title | escape }}</a>
+                    </li>
+                  {% endif %}
+                  <li>
+                    <span aria-current="page">{{ article.title | escape }}</span>
+                  </li>
+                </ol>
+                <a
+                  class="main-article__breadcrumbs-back"
+                  href="{{ back_url | escape }}"
+                  aria-label="{{ 'products.breadcrumb_back_to' | t: name: back_name }}"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="m15 18-6-6 6-6"/>
+                  </svg>
+                  <span>{{ back_name | escape }}</span>
+                </a>
+              </nav>
+
+              <script type="application/ld+json">
+                {
+                  "@context": "https://schema.org",
+                  "@type": "BreadcrumbList",
+                  "itemListElement": [
+                    {
+                      "@type": "ListItem",
+                      "position": 1,
+                      "name": {{ 'products.breadcrumb_home' | t | json }},
+                      "item": {{ home_full_url | json }}
+                    }
+                    {% if blog != blank %}
+                      ,{
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": {{ blog.title | json }},
+                        "item": {{ blog_full_url | json }}
+                      },
+                      {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "name": {{ article.title | json }},
+                        "item": {{ article_full_url | json }}
+                      }
+                    {% else %}
+                      ,{
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": {{ article.title | json }},
+                        "item": {{ article_full_url | json }}
+                      }
+                    {% endif %}
+                  ]
+                }
+              </script>
+
+            {% when 'tags' %}
+              {% if article.tags.size > 0 %}
+                <ul
+                  class="main-article__block main-article__block--reading main-article__tags"
+                  role="list"
+                  aria-label="{{ 'blog.topics_label' | t | escape }}"
+                  {{ block.shopify_attributes }}
+                >
+                  {% for tag in article.tags %}
+                    <li class="main-article__tags-item">
+                      {% if blog != blank %}
+                        <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="main-article__tag">
+                          #{{ tag | escape }}
+                        </a>
+                      {% else %}
+                        <span class="main-article__tag main-article__tag--static">#{{ tag | escape }}</span>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+
+            {% when 'title' %}
+              <header class="main-article__block main-article__block--reading main-article__header" {{ block.shopify_attributes }}>
+                <h1 class="main-article__title">{{ article.title | escape }}</h1>
+              </header>
+
+            {% when 'meta' %}
+              {%- liquid
+                assign show_date = block.settings.show_date
+                assign show_author = block.settings.show_author
+                assign show_comment_count = block.settings.show_comment_count
+                assign has_meta_item = false
+                if show_date or show_author and article.author != blank or show_comment_count and blog.comments_enabled?
+                  assign has_meta_item = true
+                endif
+              -%}
+              {% if has_meta_item %}
+                <div
+                  class="main-article__block main-article__block--reading main-article__meta"
+                  role="group"
+                  aria-label="{{ 'blog.byline_label' | t | escape }}"
+                  {{ block.shopify_attributes }}
+                >
+                  {% if show_date %}
+                    <span class="main-article__meta-item main-article__meta-date">
+                      {{ article.published_at | time_tag: format: 'date' }}
+                    </span>
+                  {% endif %}
+
+                  {% if show_author and article.author != blank %}
+                    <span class="main-article__meta-item main-article__meta-author">
+                      {{ 'blog.author_by' | t: author: article.author }}
+                    </span>
+                  {% endif %}
+
+                  {% if show_comment_count and blog.comments_enabled? %}
+                    <a href="#comments" class="main-article__meta-item main-article__meta-comments">
+                      {% if article.comments_count == 1 %}
+                        {{ 'blog.comments_count.one' | t: count: article.comments_count }}
+                      {% else %}
+                        {{ 'blog.comments_count.other' | t: count: article.comments_count }}
+                      {% endif %}
+                    </a>
+                  {% endif %}
+                </div>
+              {% endif %}
+
+            {% when 'featured_image' %}
+              {% if article.image != blank %}
+                {%- liquid
+                  assign img_width_mode = block.settings.image_width | default: 'editorial'
+                  assign img_ratio_mode = block.settings.image_aspect_ratio | default: 'adapt'
+                  assign focal_point = article.image.presentation.focal_point | default: '50% 50%'
+                  assign img_alt = article.image.alt | default: article.title | escape
+
+                  case img_width_mode
+                    when 'reading'
+                      assign img_sizes = '(min-width: 900px) ' | append: content_max_px | append: ', calc(100vw - 32px)'
+                    when 'full'
+                      assign img_sizes = '(min-width: 1488px) 1440px, (min-width: 750px) calc(100vw - 48px), calc(100vw - 32px)'
+                    else
+                      assign img_sizes = '(min-width: 1200px) 1120px, (min-width: 750px) calc(100vw - 48px), calc(100vw - 32px)'
+                  endcase
+                -%}
+                <figure
+                  class="main-article__block main-article__media-wrap main-article__media-wrap--{{ img_width_mode }}"
+                  {{ block.shopify_attributes }}
+                >
+                  <div
+                    class="main-article__media main-article__media--{{ img_ratio_mode }}"
+                    style="--article-focal-point: {{ focal_point }};{% if img_ratio_mode == 'adapt' %} aspect-ratio: {{ article.image.aspect_ratio }};{% endif %}"
+                  >
+                    {{
+                      article.image
+                      | image_url: width: 2200
+                      | image_tag:
+                        class: 'main-article__image',
+                        alt: img_alt,
+                        loading: 'eager',
+                        fetchpriority: 'high',
+                        widths: '480, 720, 960, 1200, 1440, 1800, 2200',
+                        sizes: img_sizes
+                    }}
+                  </div>
+                </figure>
+              {% endif %}
+
+            {% when 'content' %}
+              {% if article.content != blank %}
+                <div
+                  class="main-article__block main-article__block--reading main-article__content rte"
+                  data-article-body
+                  data-table-region-label="{{ 'blog.table_region_label' | t | escape }}"
+                  {{ block.shopify_attributes }}
+                >
+                  {{ article.content }}
+                </div>
+              {% endif %}
+
+            {% when 'share' %}
+              {%- liquid
+                assign show_copy = block.settings.show_copy_link
+                assign show_social = block.settings.show_social_links
+                assign show_back = block.settings.show_back_to_blog
+              -%}
+              {% if show_copy or show_social or show_back and blog != blank %}
+                <div
+                  class="main-article__block main-article__block--reading main-article__share"
+                  data-animate="fade-up"
+                  {{ block.shopify_attributes }}
+                >
+                  <div class="main-article__share-left">
+                    {% if show_back and blog != blank %}
+                      <a href="{{ blog.url }}" class="main-article__back-link">
+                        <svg width="18" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                          <path d="M25 7H1M7 1L1 7l6 6"/>
+                        </svg>
+                        <span>{{ 'blog.back_to_blog' | t: title: blog.title }}</span>
+                      </a>
+                    {% endif %}
+                  </div>
+
+                  <div class="main-article__share-right">
+                    {% if show_copy %}
+                      <button
+                        type="button"
+                        class="button button--secondary button--small main-article__share-btn"
+                        data-article-share
+                        data-share-title="{{ article.title | escape }}"
+                        data-share-url="{{ article_full_url | escape }}"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                        </svg>
+                        <span data-article-share-label>{{ 'blog.copy_link' | t }}</span>
+                      </button>
+                    {% endif %}
+
+                    {% if show_social %}
+                      <ul class="main-article__share-socials" role="list" aria-label="{{ 'blog.share_article' | t | escape }}">
+                        <li>
+                          <a
+                            href="https://www.facebook.com/sharer/sharer.php?u={{ article_full_url | url_encode }}"
+                            class="main-article__social-link"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="{{ 'blog.share_on_facebook' | t | escape }}"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                            </svg>
+                          </a>
+                        </li>
+                        <li>
+                          <a
+                            href="https://twitter.com/intent/tweet?text={{ article.title | url_encode }}&url={{ article_full_url | url_encode }}"
+                            class="main-article__social-link"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="{{ 'blog.share_on_x' | t | escape }}"
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                          </a>
+                        </li>
+                        <li>
+                          <a
+                            href="https://pinterest.com/pin/create/button/?url={{ article_full_url | url_encode }}{% if article.image != blank %}&media={{ article.image | image_url: width: 1200 | prepend: 'https:' | url_encode }}{% endif %}&description={{ article.title | url_encode }}"
+                            class="main-article__social-link"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="{{ 'blog.share_on_pinterest' | t | escape }}"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                              <circle cx="12" cy="12" r="9"/>
+                              <path d="M10.5 19l1.8-7.5"/>
+                              <path d="M9.5 13.5c-1.5-.8-1.5-4.5 2.5-4.5 2.8 0 4 2 3.5 4.2-.4 2-1.8 2.8-3 2.5-.8-.2-1.1-.8-.9-1.6"/>
+                            </svg>
+                          </a>
+                        </li>
+                        <li>
+                          <a
+                            href="mailto:?subject={{ article.title | url_encode }}&body={{ article_full_url | url_encode }}"
+                            class="main-article__social-link"
+                            aria-label="{{ 'blog.share_via_email' | t | escape }}"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                              <rect x="3" y="5" width="18" height="14" rx="2"/>
+                              <polyline points="3 7 12 13 21 7"/>
+                            </svg>
+                          </a>
+                        </li>
+                      </ul>
+                    {% endif %}
+                  </div>
+
+                  <p class="sr-only" role="status" aria-live="polite" data-article-share-status></p>
+                </div>
+              {% endif %}
+
+            {% when 'article_navigation' %}
+              {% if blog != blank %}
+                {%- liquid
+                  assign prev_article = blank
+                  assign next_article = blank
+                  assign current_idx = -1
+
+                  for item in blog.articles
+                    if item.id == article.id
+                      assign current_idx = forloop.index0
+                      break
+                    endif
+                  endfor
+
+                  if current_idx >= 0
+                    if current_idx > 0
+                      assign prev_idx = current_idx | minus: 1
+                      assign prev_article = blog.articles[prev_idx]
+                    endif
+                    assign next_idx = current_idx | plus: 1
+                    if next_idx < blog.articles.size
+                      assign next_article = blog.articles[next_idx]
+                    endif
+                  else
+                    assign prev_article = blog.previous_article
+                    assign next_article = blog.next_article
+                    if prev_article != blank and prev_article.id == article.id
+                      assign prev_article = blank
+                    endif
+                    if next_article != blank and next_article.id == article.id
+                      assign next_article = blank
+                    endif
+                    if next_article != blank and prev_article != blank and next_article.id == prev_article.id
+                      assign next_article = blank
+                    endif
+                  endif
+                -%}
+                {% if prev_article != blank or next_article != blank %}
+                  <nav
+                    class="main-article__block main-article__block--reading main-article__nav"
+                    aria-label="{{ 'blog.article_navigation' | t | escape }}"
+                    data-animate="fade-up"
+                    {{ block.shopify_attributes }}
+                  >
+                    <div class="main-article__nav-grid{% if prev_article == blank or next_article == blank %} main-article__nav-grid--single{% endif %}">
+                      {% if prev_article != blank %}
+                        <a href="{{ prev_article.url }}" class="main-article__nav-card main-article__nav-card--prev">
+                          {% if block.settings.show_thumbnails and prev_article.image != blank %}
+                            <span class="main-article__nav-thumb">
+                              {{
+                                prev_article.image
+                                | image_url: width: 320
+                                | image_tag:
+                                  loading: 'lazy',
+                                  widths: '160, 240, 320',
+                                  sizes: '96px',
+                                  alt: prev_article.image.alt | default: prev_article.title | escape
+                              }}
+                            </span>
+                          {% endif %}
+                          <span class="main-article__nav-body">
+                            <span class="main-article__nav-label">
+                              <svg width="16" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M25 7H1M7 1L1 7l6 6"/>
+                              </svg>
+                              <span>{{ 'blog.previous_article' | t }}</span>
+                            </span>
+                            <span class="main-article__nav-title">{{ prev_article.title | escape }}</span>
+                          </span>
+                        </a>
+                      {% endif %}
+
+                      {% if next_article != blank %}
+                        <a href="{{ next_article.url }}" class="main-article__nav-card main-article__nav-card--next">
+                          <span class="main-article__nav-body">
+                            <span class="main-article__nav-label">
+                              <span>{{ 'blog.next_article' | t }}</span>
+                              <svg width="16" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M1 7h24M19 1l6 6-6 6"/>
+                              </svg>
+                            </span>
+                            <span class="main-article__nav-title">{{ next_article.title | escape }}</span>
+                          </span>
+                          {% if block.settings.show_thumbnails and next_article.image != blank %}
+                            <span class="main-article__nav-thumb">
+                              {{
+                                next_article.image
+                                | image_url: width: 320
+                                | image_tag:
+                                  loading: 'lazy',
+                                  widths: '160, 240, 320',
+                                  sizes: '96px',
+                                  alt: next_article.image.alt | default: next_article.title | escape
+                              }}
+                            </span>
+                          {% endif %}
+                        </a>
+                      {% endif %}
+                    </div>
+                  </nav>
+                {% endif %}
+              {% endif %}
+
+            {% when 'comments' %}
+              {% if blog.comments_enabled? %}
+                {%- liquid
+                  assign comments_per_page = block.settings.comments_per_page | default: 10
+                  assign comment_form_id = 'CommentForm-' | append: section.id
+                  assign author_input_id = 'CommentForm-author-' | append: section.id
+                  assign email_input_id = 'CommentForm-email-' | append: section.id
+                  assign body_input_id = 'CommentForm-body-' | append: section.id
+                -%}
+                <section
+                  class="main-article__block main-article__block--reading main-article__comments"
+                  id="comments"
+                  aria-labelledby="CommentsHeading-{{ section.id }}"
+                  data-animate="fade-up"
+                  {{ block.shopify_attributes }}
+                >
+                  <div class="main-article__comments-header">
+                    <h2 class="main-article__comments-heading h3" id="CommentsHeading-{{ section.id }}">
+                      {{ 'blog.article_comments' | t }}
+                      <span class="main-article__comments-count">({{ article.comments_count }})</span>
+                    </h2>
+                  </div>
+
+                  {% paginate article.comments by comments_per_page %}
+                    {% if article.comments_count > 0 %}
+                      <div class="main-article__comments-list">
+                        {% for comment in article.comments %}
+                          <article class="main-article__comment" id="{{ comment.id }}">
+                            <header class="main-article__comment-header">
+                              <h3 class="main-article__comment-author">{{ comment.author | escape }}</h3>
+                              <span class="main-article__comment-date">
+                                {{- comment.created_at | time_tag: format: 'date' -}}
+                              </span>
+                            </header>
+                            <div class="main-article__comment-body rte">
+                              {{ comment.content }}
+                            </div>
+                          </article>
+                        {% endfor %}
+                      </div>
+
+                      {% render 'collection-pagination', paginate: paginate, anchor: '#comments' %}
+                    {% else %}
+                      <p class="main-article__comments-empty">{{ 'blog.comments_empty' | t }}</p>
+                    {% endif %}
+                  {% endpaginate %}
+
+                  <div class="main-article__comment-form-wrap">
+                    {% form 'new_comment', article, id: comment_form_id, class: 'main-article__comment-form' %}
+                      <div class="main-article__comment-form-header">
+                        <h3 class="main-article__comment-form-title h4">{{ 'blog.comment_form_title' | t }}</h3>
+                        <p class="main-article__comment-form-subtitle">{{ 'blog.comment_form_subtitle' | t }}</p>
+                      </div>
+
+                      {% if form.posted_successfully? %}
+                        {%- liquid
+                          if blog.moderated?
+                            assign post_message = 'blog.comment_success_moderated' | t
+                          else
+                            assign post_message = 'blog.comment_success_published' | t
+                          endif
+                        -%}
+                        <div
+                          class="main-article__form-status main-article__form-status--success"
+                          role="status"
+                          tabindex="-1"
+                          data-comment-status
+                        >
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="m9 12 2 2 4-4"/>
+                          </svg>
+                          <span>{{ post_message }}</span>
+                        </div>
+                      {% endif %}
+
+                      {% if form.errors %}
+                        <div
+                          class="main-article__form-status main-article__form-status--error"
+                          role="alert"
+                          tabindex="-1"
+                          data-comment-errors
+                        >
+                          <div class="main-article__form-error-head">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                              <circle cx="12" cy="12" r="10"/>
+                              <line x1="12" y1="8" x2="12" y2="12"/>
+                              <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                            <p class="main-article__form-error-heading">{{ 'blog.comment_form_error_heading' | t }}</p>
+                          </div>
+                          <ul class="main-article__form-error-list">
+                            {% for field in form.errors %}
+                              <li>
+                                {% if field == 'form' %}
+                                  {{ form.errors.messages[field] }}
+                                {% else %}
+                                  <a href="#CommentForm-{{ field }}-{{ section.id }}">
+                                    {{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}
+                                  </a>
+                                {% endif %}
+                              </li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      {% endif %}
+
+                      <div class="main-article__form-fields">
+                        <div class="main-article__form-row">
+                          <div class="main-article__field">
+                            <label class="main-article__label" for="{{ author_input_id }}">
+                              {{ 'blog.comment_form_name' | t }}
+                              <span class="main-article__required" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              name="comment[author]"
+                              id="{{ author_input_id }}"
+                              class="main-article__input{% if form.errors contains 'author' %} is-invalid{% endif %}"
+                              value="{{ form.author | escape }}"
+                              placeholder="{{ 'blog.comment_form_name_placeholder' | t | escape }}"
+                              autocomplete="name"
+                              required
+                              aria-required="true"
+                              {% if form.errors contains 'author' %}
+                                aria-invalid="true"
+                                aria-describedby="{{ author_input_id }}-error"
+                              {% endif %}
+                            >
+                            {% if form.errors contains 'author' %}
+                              <p class="main-article__field-error" id="{{ author_input_id }}-error">
+                                {{ form.errors.translated_fields.author | capitalize }} {{ form.errors.messages.author }}
+                              </p>
+                            {% endif %}
+                          </div>
+
+                          <div class="main-article__field">
+                            <label class="main-article__label" for="{{ email_input_id }}">
+                              {{ 'blog.comment_form_email' | t }}
+                              <span class="main-article__required" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                              type="email"
+                              name="comment[email]"
+                              id="{{ email_input_id }}"
+                              class="main-article__input{% if form.errors contains 'email' %} is-invalid{% endif %}"
+                              value="{{ form.email | escape }}"
+                              placeholder="{{ 'blog.comment_form_email_placeholder' | t | escape }}"
+                              autocomplete="email"
+                              autocapitalize="off"
+                              spellcheck="false"
+                              required
+                              aria-required="true"
+                              {% if form.errors contains 'email' %}
+                                aria-invalid="true"
+                                aria-describedby="{{ email_input_id }}-error"
+                              {% endif %}
+                            >
+                            {% if form.errors contains 'email' %}
+                              <p class="main-article__field-error" id="{{ email_input_id }}-error">
+                                {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+                              </p>
+                            {% endif %}
+                          </div>
+                        </div>
+
+                        <div class="main-article__field">
+                          <label class="main-article__label" for="{{ body_input_id }}">
+                            {{ 'blog.comment_form_body' | t }}
+                            <span class="main-article__required" aria-hidden="true">*</span>
+                          </label>
+                          <textarea
+                            name="comment[body]"
+                            id="{{ body_input_id }}"
+                            rows="5"
+                            class="main-article__textarea{% if form.errors contains 'body' %} is-invalid{% endif %}"
+                            placeholder="{{ 'blog.comment_form_body_placeholder' | t | escape }}"
+                            required
+                            aria-required="true"
+                            {% if form.errors contains 'body' %}
+                              aria-invalid="true"
+                              aria-describedby="{{ body_input_id }}-error"
+                            {% endif %}
+                          >{{ form.body }}</textarea>
+                          {% if form.errors contains 'body' %}
+                            <p class="main-article__field-error" id="{{ body_input_id }}-error">
+                              {{ form.errors.translated_fields.body | capitalize }} {{ form.errors.messages.body }}
+                            </p>
+                          {% endif %}
+                        </div>
+                      </div>
+
+                      {% if blog.moderated? %}
+                        <p class="main-article__moderation-note">{{ 'blog.comment_moderation_note' | t }}</p>
+                      {% endif %}
+
+                      <div class="main-article__form-actions">
+                        <button type="submit" class="button button--primary main-article__comment-submit">
+                          <span>{{ 'blog.comment_form_submit' | t }}</span>
+                          <svg width="18" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <path d="M1 7h24M19 1l6 6-6 6"/>
+                          </svg>
+                        </button>
+                      </div>
+                    {% endform %}
+                  </div>
+                </section>
+              {% elsif request.design_mode %}
+                <div class="main-article__block main-article__block--reading main-article__editor-notice" {{ block.shopify_attributes }}>
+                  <p>{{ 'blog.comments_disabled_editor_notice' | t }}</p>
+                </div>
+              {% endif %}
+          {% endcase %}
+        {% endfor %}
+      </div>
+    </article>
+  {% elsif request.design_mode %}
+    <div class="main-article__inner">
+      <div class="main-article__block main-article__block--reading main-article__editor-notice">
+        <p>{{ 'blog.article_empty_editor_notice' | t }}</p>
+      </div>
+    </div>
+  {% endif %}
+</main-article-section>
+
+{% schema %}
+{
+  "name": "t:general.main_article",
+  "tag": "section",
+  "class": "section-main-article",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "info": "t:info.article_color_scheme",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.color_scheme.default"
+        },
+        {
+          "value": "surface",
+          "label": "t:options.color_scheme.surface"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "t:labels.content_width",
+      "options": [
+        {
+          "value": "reading",
+          "label": "t:options.article_content_width.reading"
+        },
+        {
+          "value": "editorial",
+          "label": "t:options.article_content_width.editorial"
+        },
+        {
+          "value": "wide",
+          "label": "t:options.article_content_width.wide"
+        }
+      ],
+      "default": "reading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reading_progress",
+      "label": "t:labels.show_reading_progress",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:labels.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 8,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.padding_bottom",
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "breadcrumbs",
+      "name": "t:general.breadcrumbs",
+      "limit": 1
+    },
+    {
+      "type": "tags",
+      "name": "t:general.tags",
+      "limit": 1
+    },
+    {
+      "type": "title",
+      "name": "t:labels.title",
+      "limit": 1
+    },
+    {
+      "type": "meta",
+      "name": "t:general.meta",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "t:labels.show_publish_date",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_author",
+          "label": "t:labels.show_author",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_comment_count",
+          "label": "t:labels.show_comment_count",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "featured_image",
+      "name": "t:general.featured_image",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "image_width",
+          "label": "t:labels.image_width",
+          "info": "t:info.article_image_width",
+          "options": [
+            {
+              "value": "reading",
+              "label": "t:options.article_image_width.reading"
+            },
+            {
+              "value": "editorial",
+              "label": "t:options.article_image_width.editorial"
+            },
+            {
+              "value": "full",
+              "label": "t:options.article_image_width.full"
+            }
+          ],
+          "default": "editorial"
+        },
+        {
+          "type": "select",
+          "id": "image_aspect_ratio",
+          "label": "t:labels.image_aspect_ratio",
+          "options": [
+            {
+              "value": "adapt",
+              "label": "t:options.article_image_ratio.adapt"
+            },
+            {
+              "value": "landscape",
+              "label": "t:options.article_image_ratio.landscape"
+            },
+            {
+              "value": "editorial",
+              "label": "t:options.article_image_ratio.editorial"
+            },
+            {
+              "value": "classic",
+              "label": "t:options.article_image_ratio.classic"
+            }
+          ],
+          "default": "adapt"
+        }
+      ]
+    },
+    {
+      "type": "content",
+      "name": "t:general.article_content",
+      "limit": 1
+    },
+    {
+      "type": "share",
+      "name": "t:general.share",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_copy_link",
+          "label": "t:labels.show_copy_link",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_social_links",
+          "label": "t:labels.show_social_links",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_back_to_blog",
+          "label": "t:labels.show_back_to_blog",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "article_navigation",
+      "name": "t:general.article_navigation",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_thumbnails",
+          "label": "t:labels.show_thumbnails",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "comments",
+      "name": "t:general.comments",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "comments_per_page",
+          "min": 3,
+          "max": 24,
+          "step": 1,
+          "label": "t:labels.comments_per_page",
+          "info": "t:info.article_comments_per_page",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:general.custom_liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:general.custom_liquid"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,161 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "page-banner",
+      "settings": {
+        "text_alignment": "left",
+        "content_position": "bottom",
+        "height_desktop": 360,
+        "height_mobile": 240,
+        "eyebrow": "",
+        "description": "Discover a store near you.",
+        "overlay_opacity": 20,
+        "overlay_style": "gradient",
+        "overlay_color": "#000000",
+        "text_color": "#ffffff",
+        "show_breadcrumbs": true,
+        "show_description": true,
+        "show_badge": true,
+        "custom_image": "shopify://shop_images/store-locator-breadcrumb-bg.webp"
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "show_breadcrumbs": false,
+        "show_title": false,
+        "content_width": "wide",
+        "text_alignment": "left",
+        "color_scheme": "default",
+        "show_bottom_divider": false,
+        "padding_top": 24,
+        "padding_bottom": 64
+      }
+    },
+    "store_locator": {
+      "type": "store-locator",
+      "blocks": {
+        "location_1": {
+          "type": "store_location",
+          "settings": {
+            "image": "shopify://shop_images/airy-loft-boutique.webp",
+            "badge": "Flagship",
+            "region": "Northeast",
+            "name": "New York Studio",
+            "address": "New York, NY",
+            "hours": "Monday–Saturday: 10:00 AM–7:00 PM\nSunday: 11:00 AM–6:00 PM",
+            "phone": "",
+            "email": "",
+            "services": "Personal styling, Pickup",
+            "directions_url": "",
+            "button_label": ""
+          }
+        },
+        "location_2": {
+          "type": "store_location",
+          "settings": {
+            "image": "shopify://shop_images/industrial-modern-boutique.webp",
+            "badge": "Showroom",
+            "region": "West Coast",
+            "name": "Los Angeles Showroom",
+            "address": "Los Angeles, CA",
+            "hours": "Monday–Saturday: 10:00 AM–7:00 PM\nSunday: 11:00 AM–5:00 PM",
+            "phone": "",
+            "email": "",
+            "services": "Personal styling, Pickup",
+            "directions_url": "",
+            "button_label": ""
+          }
+        },
+        "location_3": {
+          "type": "store_location",
+          "settings": {
+            "image": "shopify://shop_images/sunlit-courtyard-boutique.webp",
+            "badge": "Store",
+            "region": "Midwest",
+            "name": "Chicago Store",
+            "address": "Chicago, IL",
+            "hours": "Monday–Friday: 10:00 AM–6:00 PM\nSaturday: 10:00 AM–5:00 PM\nSunday: 12:00 PM–5:00 PM",
+            "phone": "",
+            "email": "",
+            "services": "Pickup, Returns",
+            "directions_url": "",
+            "button_label": ""
+          }
+        },
+        "location_4": {
+          "type": "store_location",
+          "settings": {
+            "image": "shopify://shop_images/airy-loft-boutique.webp",
+            "badge": "Store",
+            "region": "South",
+            "name": "Austin Store",
+            "address": "Austin, TX",
+            "hours": "Tuesday–Saturday: 10:00 AM–6:00 PM\nSunday–Monday: Closed",
+            "phone": "",
+            "email": "",
+            "services": "Personal styling, Returns",
+            "directions_url": "",
+            "button_label": ""
+          }
+        },
+        "location_5": {
+          "type": "store_location",
+          "settings": {
+            "image": "shopify://shop_images/urban-luxury-boutique.webp",
+            "badge": "Store",
+            "region": "Pacific Northwest",
+            "name": "Seattle Store",
+            "address": "Seattle, WA",
+            "hours": "Monday–Saturday: 10:00 AM–6:00 PM\nSunday: 11:00 AM–5:00 PM",
+            "phone": "",
+            "email": "",
+            "services": "Pickup, Returns",
+            "directions_url": "",
+            "button_label": ""
+          }
+        }
+      },
+      "block_order": [
+        "location_1",
+        "location_2",
+        "location_3",
+        "location_4",
+        "location_5"
+      ],
+      "settings": {
+        "eyebrow": "Find us",
+        "heading": "Visit our stores",
+        "description": "Explore our locations and discover what each store offers.",
+        "layout_style": "list",
+        "columns_desktop": 3,
+        "image_ratio": "landscape",
+        "show_image": true,
+        "initial_limit": 6,
+        "load_more_step": 6,
+        "load_more_label": "",
+        "show_search": false,
+        "show_region_filter": false,
+        "directions_button_label": "",
+        "show_top_divider": false,
+        "color_scheme": "default",
+        "padding_top": 48,
+        "padding_bottom": 80
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "main",
+    "store_locator"
+  ]
+}

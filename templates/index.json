@@ -1,0 +1,958 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "hero-banner",
+      "blocks": {
+        "col_women": {
+          "type": "column",
+          "settings": {
+            "title": "Women",
+            "tagline": "Effortless style crafted with pure cashmere, fine merino wool, and breathable thermal layers.",
+            "description": "The Women collection balances minimalist silhouettes with lasting comfort. Tailored for movement, warmth, and versatility across work, leisure, and everyday living.",
+            "pills": "Cashmere Knits, Seamless Down Coats, Pleated Wide Pants, Rayon & Silk Blouses",
+            "button_label": "Explore Collection",
+            "button_link": "",
+            "collection": "",
+            "image": "shopify://shop_images/Camel_coat_in_concrete_city.png"
+          }
+        },
+        "col_men": {
+          "type": "column",
+          "settings": {
+            "title": "Men",
+            "tagline": "Precision cutting meets all-day comfort with natural stretch and wrinkle-resistant fabrics.",
+            "description": "From extra-fine Merino wool knits to relaxed tailored blazers and combed cotton essentials, explore versatile wardrobe staples designed for the modern lifestyle.",
+            "pills": "Merino Wool Knits, Tailored Blazers, Pleated Ankle Pants, Cotton Poplin Shirts",
+            "button_label": "Explore Collection",
+            "button_link": "",
+            "collection": "",
+            "image": "shopify://shop_images/Quiet_luxury_in_a_winter_city.png"
+          }
+        },
+        "col_kids": {
+          "type": "column",
+          "settings": {
+            "title": "Kids",
+            "tagline": "Vibrant, flexible, and ultra-durable essentials engineered for playground adventures and school days.",
+            "description": "Designed for non-stop action with 4-way stretch fabrics, seamless inner tags to prevent irritation, and quick-drying tech to keep kids fresh and active all day long.",
+            "pills": "Stretch Pants, Soft Fleece Jackets, Graphic Tees, Lightweight Padded Parkas",
+            "button_label": "Explore Collection",
+            "button_link": "",
+            "collection": "",
+            "image": "shopify://shop_images/Playful_winter_layers_in_courtyard_light.png"
+          }
+        },
+        "col_baby": {
+          "type": "column",
+          "settings": {
+            "title": "Baby",
+            "tagline": "Nurturing delicate newborn skin with cloud-soft organic cotton and zero harmful chemicals.",
+            "description": "Every newborn piece features exterior seam construction, hypoallergenic nickel-free snap buttons, and ultra-soft breathable cotton to gently embrace your baby.",
+            "pills": "Organic Bodysuits & Rompers, Newborn Gift Sets, Muslin Swaddles, Cozy Quilted Sleepwear",
+            "button_label": "Explore Collection",
+            "button_link": "",
+            "collection": "",
+            "image": "shopify://shop_images/Tender_beginnings_in_cream_and_blush.png"
+          }
+        }
+      },
+      "block_order": [
+        "col_women",
+        "col_men",
+        "col_kids",
+        "col_baby"
+      ],
+      "settings": {
+        "heading": "Editorial Collection",
+        "active_flex": 12,
+        "autoplay": true,
+        "autoplay_interval": 5
+      }
+    },
+    "text_marquee": {
+      "type": "text-marquee",
+      "blocks": {
+        "text_1": {
+          "type": "text_item",
+          "settings": {
+            "text": "Complimentary express delivery on all orders over",
+            "highlight_text": "",
+            "link": "",
+            "icon": "truck",
+            "outline_text": false
+          }
+        },
+        "text_2": {
+          "type": "text_item",
+          "settings": {
+            "text": "Thoughtfully crafted with 100% sustainable materials",
+            "highlight_text": "",
+            "link": "",
+            "icon": "leaf",
+            "outline_text": false
+          }
+        },
+        "text_3": {
+          "type": "text_item",
+          "settings": {
+            "text": "Spring and Summer 2026 Collection - Now Live",
+            "highlight_text": "New",
+            "link": "",
+            "icon": "sparkle",
+            "outline_text": false
+          }
+        },
+        "text_4": {
+          "type": "text_item",
+          "settings": {
+            "text": "Hassle-free 30-day returns and exchanges",
+            "highlight_text": "",
+            "link": "",
+            "icon": "shield",
+            "outline_text": false
+          }
+        }
+      },
+      "block_order": [
+        "text_1",
+        "text_2",
+        "text_3",
+        "text_4"
+      ],
+      "settings": {
+        "font_family": "heading",
+        "text_size": "medium",
+        "font_weight": "500",
+        "text_transform": "uppercase",
+        "letter_spacing": 1,
+        "direction": "rtl",
+        "speed": 50,
+        "pause_on_hover": true,
+        "show_pause_button": false,
+        "gap": 48,
+        "separator": "diamond",
+        "color_scheme": "default",
+        "custom_background": "#000000",
+        "custom_text_color": "#ffffff",
+        "custom_accent_color": "#e60012",
+        "custom_border_color": "#e5e5e5",
+        "border_top": true,
+        "border_bottom": true,
+        "padding_top": 16,
+        "padding_bottom": 16,
+        "accessibility_label": "Promotional announcements"
+      }
+    },
+    "categories": {
+      "type": "category-grid",
+      "settings": {
+        "heading": "Search by category",
+        "button_label": "SEE ALL CATEGORIES"
+      }
+    },
+    "campaign_outerwear": {
+      "type": "campaign-banner",
+      "blocks": {
+        "copy": {
+          "type": "banner-copy",
+          "settings": {
+            "eyebrow": "",
+            "heading": "Outerwear Collection",
+            "description": "Designed for warmer comfort without the bulk in a range of styles and colors.",
+            "featured_product_title": "Seamless Down Parka",
+            "featured_price": "$149.90",
+            "featured_offer": "Limited-Time Offer until 11/11"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "copy"
+      ],
+      "settings": {
+        "heading": "Outerwear Collection",
+        "desktop_image": "shopify://shop_images/outerwear-desktop.jpg",
+        "mobile_image": "shopify://shop_images/outerwear.jpg",
+        "link": "",
+        "content_position": "bottom-left",
+        "bottom_spacing": "default"
+      }
+    },
+    "outerwear_products": {
+      "type": "product-carousel",
+      "settings": {
+        "eyebrow": "Curated selection",
+        "heading": "Outerwear Essentials",
+        "description": "Explore our iconic essentials engineered for comfort, versatility, and everyday elegance.",
+        "text_alignment": "left",
+        "products": [
+          "cloudlite-hooded-puffer-parka",
+          "cropped-fine-knit-crewneck",
+          "cropped-lightweight-zip-bomber",
+          "cropped-tailored-blazer",
+          "everyday-cooling-uv-mesh-hoodie",
+          "fine-ribbed-cropped-cardigan",
+          "fitted-smooth-cotton-crew-tee",
+          "soft-fine-knit-crewneck-sweater"
+        ],
+        "collection": "sweatshirts-hoodies",
+        "products_to_show": 8,
+        "show_view_all": false,
+        "desktop_columns": 4,
+        "mobile_columns": "1.3",
+        "show_image_carousel": true,
+        "enable_quick_add": true,
+        "autoplay": false,
+        "autoplay_interval": 5
+      }
+    },
+    "campaign_winter": {
+      "type": "campaign-banner",
+      "blocks": {
+        "copy": {
+          "type": "banner-copy",
+          "settings": {
+            "eyebrow": "Seasonal\nCollection",
+            "heading": "Warm Winter Styles",
+            "description": "Discover how layered looks and quality, comfortable fabrics bring effortless style to your winter wardrobe.",
+            "featured_product_title": "",
+            "featured_price": "",
+            "featured_offer": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "copy"
+      ],
+      "settings": {
+        "heading": "Warm Winter Styles",
+        "desktop_image": "shopify://shop_images/winter-desktop.jpg",
+        "mobile_image": "shopify://shop_images/winter.jpg",
+        "link": "",
+        "content_position": "bottom-left",
+        "bottom_spacing": "default"
+      }
+    },
+    "spatial_lookbook": {
+      "type": "spatial-lookbook",
+      "blocks": {
+        "look_1": {
+          "type": "look",
+          "settings": {
+            "title": "Soft Oatmeal Casual",
+            "notes": "Soft oatmeal knit sweater paired with casual denim for a relaxed, cozy, and effortlessly chic everyday look.",
+            "image": "shopify://shop_images/Soft_Oatmeal_Casual_look_modal.webp",
+            "product1": "fine-ribbed-cropped-cardigan",
+            "piece1": "Heavyweight Charcoal Crewneck",
+            "x1": 60,
+            "y1": 26,
+            "product2": "low-profile-leather-suede-sneakers",
+            "piece2": "990v6 Grey Suede Runner",
+            "tag": "",
+            "x2": 57,
+            "y2": 92,
+            "product3": "high-rise-wide-straight-jeans",
+            "piece3": "Baggy Vintage Blue Jeans",
+            "x3": 45,
+            "y3": 62
+          }
+        },
+        "look_2": {
+          "type": "look",
+          "settings": {
+            "title": "Modern Office Chic",
+            "notes": "Tailored wide-leg trousers paired with a crisp poplin shirt and a structured blazer",
+            "image": "shopify://shop_images/Modern_Office_Chic_look_modal.webp",
+            "product1": "cropped-tailored-blazer",
+            "piece1": "Oversized Optic White Tee",
+            "x1": 49,
+            "y1": 33,
+            "product2": "minimalist-leather-low-top-sneakers",
+            "piece2": "Chuck 70 Canvas Low Black",
+            "tag": "",
+            "x2": 58,
+            "y2": 93,
+            "product3": "pleated-wide-leg-trousers",
+            "piece3": "Oxide Sage Wide-Leg Jeans",
+            "x3": 46,
+            "y3": 64
+          }
+        },
+        "look_3": {
+          "type": "look",
+          "settings": {
+            "title": "Pastel Knit Minimal",
+            "notes": "Soft pastel knit sweater paired with clean-cut straight trousers",
+            "image": "shopify://shop_images/Pastel_Knit_Minimal_look_modal.webp",
+            "product1": "soft-fine-knit-crewneck-sweater",
+            "piece1": "Moss Ribbed Wool Sweater",
+            "x1": 50,
+            "y1": 33,
+            "product2": "suede-toe-minimalist-sneakers",
+            "piece2": "Tobacco Suede Penny Loafer",
+            "tag": "",
+            "x2": 56,
+            "y2": 93,
+            "product3": "high-waist-wide-cotton-trousers",
+            "piece3": "Espresso Wide Pleated Trouser",
+            "x3": 46,
+            "y3": 65
+          }
+        },
+        "look_4": {
+          "type": "look",
+          "settings": {
+            "title": "Urban Olive Layer",
+            "notes": "Olive overshirt layered over a plain tee, paired with relaxed dark denim",
+            "image": "shopify://shop_images/Urban_Olive_Layer.webp",
+            "product1": "cropped-lightweight-zip-bomber",
+            "piece1": "Hoodie Black",
+            "x1": 53,
+            "y1": 32,
+            "product2": "retro-low-profile-sneakers",
+            "piece2": "Air Jordan 12 Retro",
+            "tag": "",
+            "x2": 45,
+            "y2": 91,
+            "product3": "high-rise-straight-jeans",
+            "piece3": "Tshirt & Sky Denim Set",
+            "x3": 46,
+            "y3": 61
+          }
+        },
+        "look_5": {
+          "type": "look",
+          "settings": {
+            "title": "Crisp Everyday Tee",
+            "notes": "Crisp white cotton tee paired with relaxed straight-leg denim",
+            "image": "shopify://shop_images/Crisp_Everyday_Tee.webp",
+            "product1": "fitted-smooth-cotton-crew-tee",
+            "piece1": "Oxblood Heavy Crewneck",
+            "x1": 50,
+            "y1": 33,
+            "product2": "gum-sole-leather-sneakers",
+            "piece2": "Lug-Sole Leather Derby Black",
+            "tag": "",
+            "x2": 56,
+            "y2": 93,
+            "product3": "pleated-wide-leg-trousers",
+            "piece3": "Washed Charcoal Pleated Jean",
+            "x3": 46,
+            "y3": 64
+          }
+        },
+        "look_6": {
+          "type": "look",
+          "settings": {
+            "title": "Effortless Denim Studio",
+            "notes": "Relaxed denim jacket paired with a plain white tee and straight-leg jeans",
+            "image": "shopify://shop_images/Effortless_Denim_Studio.webp",
+            "product1": "cropped-fine-knit-crewneck",
+            "piece1": "Heather Fleece Pullover",
+            "x1": 49,
+            "y1": 34,
+            "product2": "minimalist-leather-low-top-sneakers",
+            "piece2": "Luka 5 Court White/Black",
+            "tag": "",
+            "x2": 57,
+            "y2": 93,
+            "product3": "classic-straight-leg-jeans",
+            "piece3": "Ice Wash Relaxed Skate Jean",
+            "x3": 45,
+            "y3": 63
+          }
+        }
+      },
+      "block_order": [
+        "look_1",
+        "look_2",
+        "look_3",
+        "look_4",
+        "look_5",
+        "look_6"
+      ],
+      "settings": {
+        "heading": "Try the Look.",
+        "intro": "Six looks, styled head to toe. Tap a model or pin to see the piece.",
+        "start": 0,
+        "style": "ring",
+        "mstyle": "classic",
+        "feel": "balanced",
+        "autoplay": true,
+        "speed": 5,
+        "bundle_title": "Complete the look",
+        "bundle_note": "",
+        "color_stage": "#ffffff",
+        "color_panel": "#ffffff",
+        "color_text": "#151413",
+        "color_muted": "#555555",
+        "color_accent": "#e60012",
+        "color_line": "#e2e2e2"
+      }
+    },
+    "campaign_holiday": {
+      "type": "campaign-banner",
+      "blocks": {
+        "copy": {
+          "type": "banner-copy",
+          "settings": {
+            "eyebrow": "",
+            "heading": "Holiday Gift Guide is Here",
+            "description": "Gifts they want, gifts they need, and gifts they'll love.",
+            "featured_product_title": "",
+            "featured_price": "",
+            "featured_offer": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "copy"
+      ],
+      "settings": {
+        "heading": "Holiday Gift Guide is Here",
+        "desktop_image": "shopify://shop_images/knitwear.avif",
+        "mobile_image": "shopify://shop_images/knitwear.avif",
+        "video": "shopify://files/videos/holiday-desktop.mp4",
+        "link": "",
+        "content_position": "bottom-left",
+        "bottom_spacing": "default"
+      }
+    },
+    "featured_product_qpAtih": {
+      "type": "featured-product",
+      "blocks": {
+        "title_P9gMdk": {
+          "type": "title",
+          "settings": {}
+        },
+        "price_TmnpmL": {
+          "type": "price",
+          "settings": {}
+        },
+        "short_description_TWWk3A": {
+          "type": "short_description",
+          "settings": {
+            "text": ""
+          }
+        },
+        "variant_picker_qVzVK3": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "quantity_selector_4NVXmN": {
+          "type": "quantity_selector",
+          "settings": {}
+        },
+        "buy_buttons_KQWAMU": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true
+          }
+        },
+        "pickup_availability_cE8zBQ": {
+          "type": "pickup_availability",
+          "settings": {}
+        },
+        "description_n38AYt": {
+          "type": "description",
+          "settings": {
+            "heading": "Description",
+            "preview_characters": 500
+          }
+        },
+        "product_information_gc74Ea": {
+          "type": "product_information",
+          "settings": {
+            "heading": "Product information",
+            "open_by_default": false
+          }
+        }
+      },
+      "block_order": [
+        "title_P9gMdk",
+        "price_TmnpmL",
+        "short_description_TWWk3A",
+        "variant_picker_qVzVK3",
+        "quantity_selector_4NVXmN",
+        "buy_buttons_KQWAMU",
+        "pickup_availability_cE8zBQ",
+        "description_n38AYt",
+        "product_information_gc74Ea"
+      ],
+      "name": "Featured product",
+      "settings": {
+        "product": "essential-drop-shoulder-zip-hoodie",
+        "show_breadcrumbs": false,
+        "gallery_layout": "stacked_2_col",
+        "show_sticky_bar": false
+      }
+    },
+    "campaign_knitwear": {
+      "type": "campaign-banner",
+      "blocks": {
+        "copy": {
+          "type": "banner-copy",
+          "settings": {
+            "eyebrow": "",
+            "heading": "Knitwear Collection",
+            "description": "Soft layers to wear all season long.",
+            "featured_product_title": "",
+            "featured_price": "",
+            "featured_offer": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "copy"
+      ],
+      "settings": {
+        "heading": "Knitwear Collection",
+        "desktop_image": "shopify://shop_images/knitwear-desktop.avif",
+        "mobile_image": "shopify://shop_images/knitwear.avif",
+        "link": "",
+        "content_position": "bottom-left",
+        "bottom_spacing": "default"
+      }
+    },
+    "knitwear_products": {
+      "type": "product-carousel",
+      "settings": {
+        "eyebrow": "Curated selection",
+        "heading": "Knitwear Essentials",
+        "description": "Explore our iconic essentials engineered for comfort, versatility, and everyday elegance.",
+        "text_alignment": "left",
+        "products": [
+          "high-rise-straight-jeans",
+          "high-rise-wide-straight-jeans",
+          "high-waist-wide-cotton-trousers",
+          "pleated-wide-leg-trousers",
+          "classic-straight-leg-jeans",
+          "daily-high-waist-straight-jeans"
+        ],
+        "collection": "sweaters-knitwear",
+        "products_to_show": 8,
+        "show_view_all": false,
+        "desktop_columns": 4,
+        "mobile_columns": "1.3",
+        "show_image_carousel": true,
+        "enable_quick_add": true,
+        "autoplay": false,
+        "autoplay_interval": 5
+      }
+    },
+    "campaign_thermal": {
+      "type": "campaign-banner",
+      "blocks": {
+        "copy": {
+          "type": "banner-copy",
+          "settings": {
+            "eyebrow": "",
+            "heading": "Thermal Cashmere Blend",
+            "description": "Warmth that makes every day more comfortable.",
+            "featured_product_title": "",
+            "featured_price": "",
+            "featured_offer": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "copy"
+      ],
+      "settings": {
+        "heading": "Thermal Cashmere Blend",
+        "desktop_image": "shopify://shop_images/heattech-desktop.jpg",
+        "mobile_image": "shopify://shop_images/heattech.jpg",
+        "link": "",
+        "content_position": "bottom-left",
+        "bottom_spacing": "default"
+      }
+    },
+    "fleece_products": {
+      "type": "product-carousel",
+      "settings": {
+        "eyebrow": "Everyday comfort & softness",
+        "heading": "Fleece & Layering Essentials",
+        "description": "Plush textures, relaxed fits, and thermal innovation designed for effortless everyday comfort indoors and out.",
+        "text_alignment": "left",
+        "products": [
+          "fleece-lined-rib-cuff-mittens",
+          "soft-matte-winter-scarf",
+          "suede-toe-minimalist-sneakers",
+          "retro-low-profile-sneakers",
+          "minimalist-leather-low-top-sneakers",
+          "low-profile-leather-suede-sneakers",
+          "gum-sole-leather-sneakers"
+        ],
+        "collection": "",
+        "products_to_show": 8,
+        "show_view_all": false,
+        "desktop_columns": 4,
+        "mobile_columns": "1.3",
+        "show_image_carousel": true,
+        "enable_quick_add": true,
+        "autoplay": false,
+        "autoplay_interval": 5
+      }
+    },
+    "campaign_sale": {
+      "type": "campaign-banner",
+      "blocks": {
+        "copy": {
+          "type": "banner-copy",
+          "settings": {
+            "eyebrow": "Limited-Time Deals",
+            "heading": "Fluffy Cashmere Relaxed V-Neck Sweater",
+            "description": "Limited-time offers and sale styles.",
+            "featured_product_title": "Fluffy Cashmere Relaxed V-Neck",
+            "featured_price": ".90",
+            "featured_offer": "Limited-Time Offer"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "copy"
+      ],
+      "settings": {
+        "heading": "Fluffy Cashmere Relaxed V-Neck Sweater",
+        "desktop_image": "shopify://shop_images/sale-desktop.jpg",
+        "mobile_image": "shopify://shop_images/sale-desktop.jpg",
+        "link": "",
+        "content_position": "bottom-left",
+        "bottom_spacing": "none"
+      }
+    },
+    "store_benefits": {
+      "type": "store-benefits",
+      "blocks": {
+        "delivery": {
+          "type": "benefit",
+          "settings": {
+            "icon": "truck",
+            "badge_text": "",
+            "title": "FREE shipping $99+",
+            "text": "FREE in-store pick up",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "membership": {
+          "type": "benefit",
+          "settings": {
+            "icon": "person",
+            "badge_text": "",
+            "title": "Membership",
+            "text": "Join our membership & save up to $15!",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "payment": {
+          "type": "benefit",
+          "settings": {
+            "icon": "payment",
+            "badge_text": "",
+            "title": "Flexible payment",
+            "text": "Buy now, pay later with Klarna",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "support": {
+          "type": "benefit",
+          "settings": {
+            "icon": "support",
+            "badge_text": "",
+            "title": "Customer support",
+            "text": "We're here to help with your order",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "delivery",
+        "membership",
+        "payment",
+        "support"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "",
+        "description": "",
+        "header_alignment": "center",
+        "background": "#f4f4f4",
+        "card_background": "#ffffff",
+        "card_border_color": "#e2e2e2",
+        "card_corner_radius": 4,
+        "text_color": "#151413",
+        "subtext_color": "#555555",
+        "icon_bg_color": "#f4f4f4",
+        "icon_color": "#151413",
+        "columns_desktop": 4,
+        "mobile_layout": "scroll",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "testimonials_iXWAwi": {
+      "type": "testimonials",
+      "blocks": {
+        "testimonial_DHEycw": {
+          "type": "testimonial",
+          "settings": {
+            "star_rating": 5,
+            "title": "Incredible Comfort & Fit",
+            "text": "The fabric feels extraordinarily soft and breathable. The silhouette drapes naturally, making it an essential layer for everyday living.",
+            "author_name": "Elena Vance",
+            "author_title": "Tokyo, Japan",
+            "author_image": "shopify://shop_images/avt-1.jpg",
+            "is_accent": false,
+            "show_verified_badge": true,
+            "verified_badge_text": "Verified Purchase",
+            "product": "cloudlite-hooded-puffer-parka",
+            "custom_product_title": "Extra Fine Merino Crew Neck",
+            "custom_product_price": ".90",
+            "custom_product_url": ""
+          }
+        },
+        "testimonial_DHpieU": {
+          "type": "testimonial",
+          "settings": {
+            "star_rating": 5,
+            "title": "Effortless Minimalism",
+            "text": "Subtle tailoring and high quality stitching that holds up perfectly after multiple washes. Exactly what I look for in modern wardrobe essentials.",
+            "author_name": "Marcus Thorne",
+            "author_title": "New York, USA",
+            "author_image": "shopify://shop_images/avt-2.jpg",
+            "is_accent": false,
+            "show_verified_badge": true,
+            "verified_badge_text": "Verified Purchase",
+            "product": "classic-rib-wool-blend-beanie",
+            "custom_product_title": "Pleated Wide Pants",
+            "custom_product_price": ".90",
+            "custom_product_url": ""
+          }
+        },
+        "testimonial_video": {
+          "type": "video",
+          "settings": {
+            "image": "shopify://shop_images/modal-women-1.jpg",
+            "video": "shopify://files/videos/uniqlo_u_no_logo.mp4",
+            "video_url_text": "",
+            "video_url": "",
+            "video_aspect_ratio": "auto",
+            "title": "Winter Collection in motion",
+            "product": ""
+          }
+        },
+        "testimonial_QPqm93": {
+          "type": "testimonial",
+          "settings": {
+            "star_rating": 5,
+            "title": "Lightweight Warmth",
+            "text": "Clean matte finish without unnecessary bulk. Shields wind effortlessly during cold mornings while remaining featherlight.",
+            "author_name": "Sophia Chen",
+            "author_title": "London, UK",
+            "author_image": "shopify://shop_images/avt-3.jpg",
+            "is_accent": false,
+            "show_verified_badge": true,
+            "verified_badge_text": "Verified Purchase",
+            "product": "cropped-lightweight-zip-bomber",
+            "custom_product_title": "Ultra Light Down Jacket",
+            "custom_product_price": ".90",
+            "custom_product_url": ""
+          }
+        },
+        "testimonial_cashmere": {
+          "type": "testimonial",
+          "settings": {
+            "star_rating": 5,
+            "title": "Pure Luxury in Everyday Wear",
+            "text": "The 100% cashmere feels like a cloud against the skin. Incredibly warm yet never overheats. Worth every single penny for cold winter days.",
+            "author_name": "Liam Davies",
+            "author_title": "Melbourne, Australia",
+            "author_image": "shopify://shop_images/avt-4.jpg",
+            "is_accent": false,
+            "show_verified_badge": true,
+            "verified_badge_text": "Verified Purchase",
+            "product": "compact-raglan-hooded-jacket",
+            "custom_product_title": "100% Cashmere Crew Neck Sweater",
+            "custom_product_price": ".90",
+            "custom_product_url": ""
+          }
+        },
+        "testimonial_video_styling": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/uniqlo_u_no_logo.mp4",
+            "video_url_text": "",
+            "video_url": "",
+            "video_aspect_ratio": "vertical",
+            "title": "Styling Everyday Essentials: Day to Night",
+            "product": ""
+          }
+        },
+        "testimonial_thermal": {
+          "type": "testimonial",
+          "settings": {
+            "star_rating": 5,
+            "title": "The Ultimate Winter Essential",
+            "text": "An absolute staple for layering. It keeps you warm throughout sub-zero commutes without adding bulk to tailored coats.",
+            "author_name": "Aiko Takahashi",
+            "author_title": "Kyoto, Japan",
+            "author_image": "shopify://shop_images/avt-5.jpg",
+            "is_accent": false,
+            "show_verified_badge": true,
+            "verified_badge_text": "Verified Purchase",
+            "product": "fine-ribbed-cropped-cardigan",
+            "custom_product_title": "Thermal Cashmere Blend",
+            "custom_product_price": ".90",
+            "custom_product_url": ""
+          }
+        },
+        "testimonial_fleece": {
+          "type": "testimonial",
+          "settings": {
+            "star_rating": 5,
+            "title": "Unmatched Comfort for Daily Living",
+            "text": "The relaxed silhouette is modern and flattering. Super cozy microfleece that stays soft wash after wash. My go-to weekend layer.",
+            "author_name": "Julian Moreau",
+            "author_title": "Paris, France",
+            "author_image": "shopify://shop_images/avt-6.jpg",
+            "is_accent": false,
+            "show_verified_badge": true,
+            "verified_badge_text": "Verified Purchase",
+            "product": "fitted-smooth-cotton-crew-tee",
+            "custom_product_title": "Fleece Relaxed Full-Zip Jacket",
+            "custom_product_price": ".90",
+            "custom_product_url": ""
+          }
+        }
+      },
+      "block_order": [
+        "testimonial_DHEycw",
+        "testimonial_DHpieU",
+        "testimonial_video",
+        "testimonial_QPqm93",
+        "testimonial_cashmere",
+        "testimonial_video_styling",
+        "testimonial_thermal",
+        "testimonial_fleece"
+      ],
+      "name": "Testimonials",
+      "settings": {
+        "eyebrow": "Community voices",
+        "heading": "What our clients say",
+        "description": "Thoughtfully crafted garments designed to elevate daily living. Read real feedback from verified customers.",
+        "text_alignment": "left",
+        "show_trust_badge": false,
+        "trust_badge_text": "Rated 4.9/5 by over 12,000 customers worldwide",
+        "overlay_opacity": 25,
+        "overlay_color": "#000000",
+        "layout": "carousel",
+        "bento_accent_color": "#c3f53b",
+        "bento_accent_text_color": "#151413",
+        "card_style": "surface",
+        "columns_desktop": 4,
+        "columns_mobile": "peek",
+        "autoplay": false,
+        "autoplay_interval": 5,
+        "color_scheme": "default",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "campaign_miami": {
+      "type": "campaign-banner",
+      "blocks": {
+        "copy": {
+          "type": "banner-copy",
+          "settings": {
+            "eyebrow": "",
+            "heading": "Coming Soon to Miami",
+            "description": "",
+            "featured_product_title": "",
+            "featured_price": "",
+            "featured_offer": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "copy"
+      ],
+      "settings": {
+        "heading": "Coming Soon to Miami",
+        "desktop_image": "shopify://shop_images/miami-desktop.avif",
+        "mobile_image": "shopify://shop_images/miami-desktop.avif",
+        "link": "",
+        "content_position": "bottom-left",
+        "bottom_spacing": "none"
+      }
+    },
+    "featured_blog": {
+      "type": "featured-blog",
+      "settings": {
+        "blog": "lifewear-magazine",
+        "eyebrow": "Stories & Perspectives",
+        "heading": "Editorial Journal",
+        "description": "Exploring clothing, culture, craftsmanship, and the art of everyday living.",
+        "show_view_all": true,
+        "full_width": true,
+        "enable_edge_blur": true,
+        "layout": "list_reveal",
+        "post_limit": 6,
+        "columns_desktop": 3,
+        "columns_mobile": "1",
+        "swipe_on_mobile": true,
+        "enable_entrance": true,
+        "enable_tilt": true,
+        "enable_parallax": true,
+        "show_image": true,
+        "image_aspect_ratio": "portrait",
+        "show_tags": true,
+        "show_date": true,
+        "show_author": false,
+        "show_excerpt": true,
+        "show_read_more": true,
+        "color_scheme": "default",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "text_marquee",
+    "categories",
+    "campaign_outerwear",
+    "outerwear_products",
+    "campaign_winter",
+    "spatial_lookbook",
+    "campaign_holiday",
+    "featured_product_qpAtih",
+    "campaign_knitwear",
+    "knitwear_products",
+    "campaign_thermal",
+    "fleece_products",
+    "campaign_sale",
+    "store_benefits",
+    "testimonials_iXWAwi",
+    "campaign_miami",
+    "featured_blog"
+  ]
+}

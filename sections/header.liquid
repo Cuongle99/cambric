@@ -1,0 +1,460 @@
+{% liquid
+  assign is_home = false
+  if request.page_type == 'index'
+    assign is_home = true
+  endif
+
+  assign transparent_header = false
+  if is_home and section.settings.enable_transparent_header
+    assign transparent_header = true
+  endif
+
+  assign header_logo = settings.logo
+  assign header_logo_transparent = settings.logo_transparent
+  assign header_logo_width = settings.logo_width | default: 140
+  assign header_logo_mobile_width = settings.mobile_logo_width | default: 100
+  assign header_logo_sizes = '(max-width: 1023px) ' | append: header_logo_mobile_width | append: 'px, ' | append: header_logo_width | append: 'px'
+
+  assign has_multiple_languages = false
+  if localization.available_languages.size > 1
+    assign has_multiple_languages = true
+  endif
+
+  assign has_multiple_countries = false
+  if localization.available_countries.size > 1
+    assign has_multiple_countries = true
+  endif
+
+  assign has_localization_options = false
+  if has_multiple_languages or has_multiple_countries
+    assign has_localization_options = true
+  endif
+
+  assign show_localization_trigger = false
+  if section.settings.show_localization
+    if has_localization_options or request.design_mode
+      assign show_localization_trigger = true
+    endif
+  endif
+%}
+
+{{ 'header-navigation.css' | asset_url | stylesheet_tag }}
+
+<header
+  class="site-header{% if section.settings.enable_sticky_header %} site-header--sticky{% endif %}{% if transparent_header %} site-header--transparent{% endif %}"
+  id="siteHeader"
+  data-is-home="{{ is_home }}"
+  data-transparent="{{ transparent_header }}"
+  style="--color-accent: {{ settings.accent_color | default: '#e60012' }};"
+>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="header-left">
+        <button
+          class="header-action-btn header-action-btn--menu header-mobile-only"
+          id="menuTrigger"
+          type="button"
+          aria-label="{{ 'accessibility.open_menu' | t }}"
+          aria-expanded="false"
+          aria-controls="drawer"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+
+        {%- if request.page_type == 'index' -%}
+          <h1 class="header-heading">
+        {%- endif -%}
+        <a
+          class="brand"
+          href="{{ routes.root_url }}"
+          aria-label="{{ 'header.home' | t: shop_name: shop.name }}"
+          style="--brand-logo-width: {{ header_logo_width }}px; --brand-logo-mobile-width: {{ header_logo_mobile_width }}px;"
+        >
+          {% if header_logo != blank %}
+            {{
+              header_logo
+              | image_url: width: 500
+              | image_tag:
+                alt: shop.name,
+                class: 'brand-logo brand-logo--default',
+                loading: 'eager',
+                widths: '100, 140, 200, 280, 360, 500',
+                sizes: header_logo_sizes
+            }}
+            {% if header_logo_transparent != blank %}
+              {{
+                header_logo_transparent
+                | image_url: width: 500
+                | image_tag:
+                  alt: shop.name,
+                  class: 'brand-logo brand-logo--transparent',
+                  loading: 'eager',
+                  widths: '100, 140, 200, 280, 360, 500',
+                  sizes: header_logo_sizes
+              }}
+            {% endif %}
+          {% else %}
+            <span class="brand-badge" aria-hidden="true">
+              <span class="brand-badge__text">{{ shop.name | escape }}</span>
+            </span>
+            <span class="sr-only">{{ shop.name | escape }}</span>
+          {% endif %}
+        </a>
+        {%- if request.page_type == 'index' -%}
+          </h1>
+        {%- endif -%}
+
+        <nav class="header-navigation header-navigation--desktop" aria-label="{{ 'header.navigation' | t }}">
+          {% render 'header-menu', menu: section.settings.menu, promo_blocks: section.blocks, presentation: 'desktop' %}
+        </nav>
+      </div>
+
+      {% if section.settings.show_search %}
+        <div class="header-search" id="headerSearch">
+          <form
+            class="header-search__form"
+            id="headerSearchForm"
+            action="{{ routes.search_url }}"
+            method="get"
+            role="search"
+          >
+            <label class="sr-only" for="headerSearchInput">{{ 'search.placeholder' | t }}</label>
+            <input
+              id="headerSearchInput"
+              class="header-search__input"
+              name="q"
+              type="search"
+              placeholder="{{ 'search.placeholder' | t }}"
+              autocomplete="off"
+              aria-label="{{ 'search.placeholder' | t }}"
+              aria-controls="headerSearchResults"
+            >
+            <button
+              class="header-search__button"
+              id="headerSearchBtn"
+              type="submit"
+              aria-label="{{ 'search.submit' | t }}"
+            >
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="8.5" cy="8.5" r="5.5"/>
+                <line x1="12.5" y1="12.5" x2="17" y2="17"/>
+              </svg>
+            </button>
+          </form>
+          <div
+            id="headerSearchResults"
+            class="header-search__results"
+            role="region"
+            aria-live="polite"
+            hidden
+          ></div>
+        </div>
+      {% endif %}
+
+      <div class="header-actions">
+        {% if section.settings.show_search %}
+          <button
+            class="header-action-btn header-action-btn--search header-mobile-only"
+            id="mobileSearchTrigger"
+            type="button"
+            aria-label="{{ 'header.search' | t }}"
+            aria-controls="drawer"
+          >
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5"/>
+              <line x1="12.5" y1="12.5" x2="17" y2="17"/>
+            </svg>
+          </button>
+        {% endif %}
+
+        {% if show_localization_trigger %}
+          <button
+            class="header-action-btn header-action-btn--localization"
+            id="localizationTrigger"
+            type="button"
+            aria-label="{{ 'localization.selector_label' | t }}"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="localizationModal"
+            data-localization-trigger
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3 12h18"/>
+              <ellipse cx="12" cy="12" rx="3.8" ry="9"/>
+            </svg>
+          </button>
+        {% endif %}
+
+        {% if shop.customer_accounts_enabled %}
+          <shopify-account
+            class="header-action-btn header-action-btn--account"
+            menu="customer-account-main-menu"
+          >
+            <span slot="signed-out-avatar" class="header-account-slot" title="{{ 'header.account' | t }}">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="7" r="4"/>
+                <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
+              </svg>
+              <span class="sr-only">{{ 'header.account' | t }}</span>
+            </span>
+          </shopify-account>
+        {% else %}
+          <button
+            class="header-action-btn header-action-btn--account"
+            id="accountTrigger"
+            type="button"
+            aria-label="{{ 'header.account' | t }}"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="7" r="4"/>
+              <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
+            </svg>
+          </button>
+        {% endif %}
+
+        {% if settings.enable_cart_drawer and request.page_type != 'cart' %}
+          <button
+            class="header-action-btn header-action-btn--cart"
+            id="cartTrigger"
+            type="button"
+            aria-label="{{ 'header.cart' | t }}"
+            aria-controls="cartDrawer"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+            <span
+              class="cart-count-badge"
+              id="cartCountBadge"
+              {% if cart.item_count == 0 %}hidden{% endif %}
+            >
+              {{ cart.item_count }}
+            </span>
+          </button>
+        {% else %}
+          <a
+            class="header-action-btn header-action-btn--cart"
+            id="cartTrigger"
+            href="{{ routes.cart_url }}"
+            aria-label="{{ 'header.cart' | t }}"
+            {% if request.page_type == 'cart' %}aria-current="page"{% endif %}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+            <span
+              class="cart-count-badge"
+              id="cartCountBadge"
+              {% if cart.item_count == 0 %}hidden{% endif %}
+            >
+              {{ cart.item_count }}
+            </span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="overlay" id="overlay" hidden></div>
+
+<div
+  class="drawer"
+  id="drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="drawerTitle"
+  style="--color-accent: {{ settings.accent_color | default: '#e60012' }};"
+  hidden
+>
+  <div class="drawer-head">
+    <h2 id="drawerTitle">{{ 'accessibility.menu' | t }}</h2>
+    <button
+      class="close-button"
+      id="drawerClose"
+      type="button"
+      aria-label="{{ 'accessibility.close_menu' | t }}"
+    >
+      &times;
+    </button>
+  </div>
+  <div id="drawerBody"></div>
+</div>
+
+{% render 'search-modal' %}
+{% if show_localization_trigger %}
+  {% render 'localization-modal', has_multiple_languages: has_multiple_languages, has_multiple_countries: has_multiple_countries %}
+{% endif %}
+
+<template id="drawerMenuTemplate">
+  <div class="drawer-menu-wrapper">
+    <form class="drawer-search-form" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="sr-only" for="drawerSearchInput-{{ section.id }}">{{ 'search.placeholder' | t }}</label>
+      <input
+        id="drawerSearchInput-{{ section.id }}"
+        class="drawer-search-input"
+        name="q"
+        type="search"
+        placeholder="{{ 'search.placeholder' | t }}"
+        autocomplete="off"
+        aria-label="{{ 'search.placeholder' | t }}"
+      >
+      <button class="drawer-search-submit" type="submit" aria-label="{{ 'search.submit' | t }}">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5"/>
+          <line x1="12.5" y1="12.5" x2="17" y2="17"/>
+        </svg>
+      </button>
+    </form>
+    {% render 'header-menu', menu: section.settings.menu, promo_blocks: section.blocks, presentation: 'drawer' %}
+    <div class="drawer-quick-links">
+      <a class="drawer-quick-link" href="{{ routes.account_login_url }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="7" r="4"/>
+          <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
+        </svg>
+        <span>{{ 'header.account' | t }}</span>
+      </a>
+    </div>
+  </div>
+</template>
+
+{%- capture apparel_placeholder_html -%}{%- render 'apparel-placeholder', handle: 'product-apparel-1', class: 'header-search-placeholder-svg', key: 'header-config' -%}{%- endcapture -%}
+<script type="application/json" id="headerConfigData">
+  {
+    "placeholderHtml": {{ apparel_placeholder_html | json }},
+    "strings": {
+      "menuTitle": {{ 'accessibility.menu' | t | json }},
+      "accountTitle": {{ 'customers.account.title' | t | json }},
+      "accountWelcome": {{ 'customers.account.welcome' | t: shop_name: shop.name | json }},
+      "accountCta": {{ 'customers.account.sign_in_cta' | t | json }},
+      "cartTitle": {{ 'cart.title' | t | json }},
+      "cartEmpty": {{ 'cart.empty' | t | json }},
+      "cartContinue": {{ 'cart.continue_shopping' | t | json }},
+      "cartView": {{ 'cart.view_cart' | t | json }},
+      "cartCheckout": {{ 'cart.checkout' | t | json }},
+      "cartSubtotal": {{ 'cart.subtotal' | t | json }},
+      "cartQuantity": {{ 'cart.quantity' | t | json }},
+      "cartRemove": {{ 'cart.remove' | t | json }},
+      "cartUnitPrice": {{ 'cart.unit_price' | t | json }},
+      "cartTaxesIncluded": {{ 'cart.taxes_included' | t | json }},
+      "cartTaxesIncludedValue": {{ cart.taxes_included | json }},
+      "cartUpdateError": {{ 'cart.update_error' | t | json }},
+      "popularCategories": {{ 'search.popular_categories' | t | json }},
+      "products": {{ 'search.products' | t | json }},
+      "categories": {{ 'collections.title' | t | json }},
+      "noResults": {{ 'search.no_results' | t | json }},
+      "viewAllResults": {{ 'search.view_all_results' | t | json }}
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "t:general.header",
+  "class": "header-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:labels.header_behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_header",
+      "default": true,
+      "label": "t:labels.enable_sticky_header"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_transparent_header",
+      "default": true,
+      "label": "t:labels.enable_transparent_header"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "main-menu",
+      "label": "t:labels.menu",
+      "info": "t:info.header_menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "default": true,
+      "label": "t:labels.show_search"
+    },
+    {
+      "type": "collection_list",
+      "id": "search_explore_collections",
+      "label": "t:labels.search_explore_collections",
+      "limit": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_voice_search",
+      "default": true,
+      "label": "t:labels.enable_voice_search"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.localization_header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_localization",
+      "default": true,
+      "label": "t:labels.show_localization",
+      "info": "t:info.show_localization"
+    }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "mega_menu_promo",
+      "name": "t:general.mega_menu_promo",
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "t:labels.mega_menu_item",
+          "info": "t:info.mega_menu_item"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "t:labels.button_label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

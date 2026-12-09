@@ -1,0 +1,257 @@
+/* Collection List Carousel — Compact Strip (Nexora Design System) */
+
+.section-collection-list-carousel {
+  background-color: var(--cc-bg, #ffffff);
+  color: var(--cc-text, #1b1b1b);
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.product-carousel.collection-carousel {
+  display: block;
+  width: 100%;
+  padding-top: var(--cc-pt, 28px);
+  padding-bottom: var(--cc-pb, 28px);
+}
+
+.collection-carousel .product-carousel__inner {
+  width: min(100% - 48px, 1440px);
+  margin-inline: auto;
+}
+
+.collection-carousel__viewport {
+  position: relative;
+  min-width: 0;
+}
+
+.collection-carousel .product-carousel__track {
+  --pc-gap: clamp(20px, 2.2vw, 32px);
+  padding-block: var(--cc-track-py, 6px);
+  padding-inline: 4px;
+  scroll-padding-inline: 4px;
+}
+
+.collection-carousel .product-carousel__item {
+  flex: 0 0 116px;
+}
+
+.collection-carousel .product-carousel__item:first-child {
+  margin-inline-start: auto;
+}
+
+.collection-carousel .product-carousel__item:last-child {
+  margin-inline-end: auto;
+}
+
+/* Carousel Prev / Next arrows (compact 28px visual button, 44px touch target) */
+.collection-carousel__nav-btn {
+  position: absolute;
+  top: calc(var(--cc-track-py, 6px) + var(--cc-media-half-height, 50px));
+  transform: translateY(-50%);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background-color: rgba(255, 255, 255, 0.96);
+  color: #111111;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: opacity var(--duration-fast, 160ms) ease,
+    background-color var(--duration-fast, 160ms) ease,
+    border-color var(--duration-fast, 160ms) ease,
+    color var(--duration-fast, 160ms) ease,
+    transform var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.collection-carousel__nav-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.collection-carousel__nav-btn--prev {
+  inset-inline-start: -14px;
+}
+
+.collection-carousel__nav-btn--next {
+  inset-inline-end: -14px;
+}
+
+[dir="rtl"] .collection-carousel__nav-btn svg {
+  transform: scaleX(-1);
+}
+
+.collection-carousel__nav-btn:not(:disabled):hover {
+  background-color: #151413;
+  border-color: #151413;
+  color: #ffffff;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.collection-carousel__nav-btn:not(:disabled):active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.collection-carousel__nav-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.collection-carousel__nav-btn:disabled,
+.collection-carousel__nav-btn[disabled],
+.collection-carousel__nav-btn[aria-disabled="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Compact Collection Card (matches Nexora category card rhythm) */
+.collection-carousel-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  text-align: center;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.collection-carousel-card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.collection-carousel-card__media {
+  position: relative;
+  display: block;
+  width: 100px;
+  aspect-ratio: var(--cc-aspect-ratio, 1 / 1);
+  overflow: hidden;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.collection-carousel-card__image,
+.collection-carousel-card__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--cc-focal-point, 50% 50%);
+}
+
+.collection-carousel-card__image {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.collection-carousel-card__placeholder {
+  fill: #999999;
+  background-color: var(--color-surface, #f4f4f4);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .collection-carousel-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .collection-carousel-card:hover .collection-carousel-card__image {
+    transform: scale(1.06);
+  }
+
+  .collection-carousel-card:hover .collection-carousel-card__title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.collection-carousel-card__title {
+  font-family: var(--font-primary--family, 'Work Sans', sans-serif);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  margin: 0;
+  text-align: center;
+  color: inherit;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Theme Editor helper notice when previewing a non-all collection */
+.collection-carousel__editor-notice {
+  width: min(100% - 48px, 1440px);
+  margin: 12px auto;
+  padding: 10px 14px;
+  border: 1px dashed color-mix(in srgb, currentColor 30%, transparent);
+  background-color: var(--color-surface, #f4f4f4);
+  font-size: 0.8125rem;
+  color: inherit;
+}
+
+.collection-carousel__editor-notice p {
+  margin: 0;
+}
+
+@media (max-width: 749px) {
+  .product-carousel.collection-carousel {
+    padding-top: clamp(8px, 4vw, var(--cc-pt, 28px));
+    padding-bottom: clamp(8px, 4vw, var(--cc-pb, 28px));
+  }
+
+  .collection-carousel .product-carousel__inner {
+    width: 100%;
+  }
+
+  .collection-carousel .product-carousel__track {
+    --pc-gap: 16px;
+    padding-inline: 0;
+    scroll-padding-inline: 16px;
+  }
+
+  .collection-carousel .product-carousel__track::before,
+  .collection-carousel .product-carousel__track::after {
+    content: '';
+    flex: 0 0 0px;
+  }
+
+  .collection-carousel .product-carousel__item {
+    flex: 0 0 108px;
+  }
+
+  .collection-carousel__nav-btn {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  }
+
+  .collection-carousel__nav-btn::after {
+    inset: -4px;
+  }
+
+  .collection-carousel__nav-btn--prev {
+    inset-inline-start: 6px;
+  }
+
+  .collection-carousel__nav-btn--next {
+    inset-inline-end: 6px;
+  }
+
+  .collection-carousel-card__title {
+    font-size: 0.75rem;
+  }
+
+  .collection-carousel__editor-notice {
+    width: min(100% - 32px, 1440px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-carousel-card,
+  .collection-carousel-card__image,
+  .collection-carousel__nav-btn {
+    transition: none;
+  }
+}

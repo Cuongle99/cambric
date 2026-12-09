@@ -1,0 +1,84 @@
+{% doc %}
+  Renders separate Shopify option values as accessible luxury choices.
+  @param {product} product - Product to display.
+  @param {section} section - Product section.
+  @param {block} [size_guide_block] - Optional size guide block.
+  @param {collection} [current_collection] - Optional current collection context.
+{% enddoc %}
+{% unless product.has_only_default_variant %}
+  <div class="pdp__options">
+    {% for option in product.options_with_values %}
+      {% assign option_name = option.name | downcase %}
+      {% assign option_kind = 'standard' %}
+      {% if option_name contains 'size' or option_name contains 'kích thước' or option_name contains 'kích cỡ' or option_name contains 'cỡ' or option_name contains 'taille' or option_name contains 'talla' or option_name contains 'größe' or option_name contains 'groesse' %}{% assign option_kind = 'size' %}{% endif %}
+      {% if option_name contains 'color' or option_name contains 'colour' or option_name contains 'màu' or option_name contains 'couleur' %}{% assign option_kind = 'color' %}{% endif %}
+      {% assign option_label_id = 'ProductOptionLabel-' | append: section.id | append: '-' | append: option.position %}
+      <div class="pdp__option pdp__option--{{ option_kind }}" role="group" aria-labelledby="{{ option_label_id }}" data-option-position="{{ option.position }}" data-option-kind="{{ option_kind }}">
+        <div class="pdp__option-heading">
+          <div class="pdp__option-legend" id="{{ option_label_id }}">
+            <span class="pdp__option-title">{{ option.name | escape }}:</span>
+            <span class="pdp__option-selected-value" data-selected-option>{{ option.selected_value | escape }}</span>
+          </div>
+          {% if option_kind == 'size' and size_guide_block != blank %}
+            {% render 'size-guide', product: product, section: section, block: size_guide_block, current_collection: current_collection, output: 'trigger' %}
+          {% endif %}
+        </div>
+        <div class="pdp__option-values">
+          {% for value in option.values %}
+            {% assign input_id = 'ProductOption-' | append: section.id | append: '-' | append: option.position | append: '-' | append: forloop.index %}
+            <input class="pdp__option-input" type="radio" id="{{ input_id }}" name="pdp-option-{{ option.position }}" value="{{ value | escape }}" data-option-value-id="{{ value.id }}" data-product-url="{{ value.product_url }}" {% if value.selected %}checked{% endif %} {% unless value.available %}data-unavailable="true"{% endunless %}>
+            {% if option_kind == 'color' %}
+              {% liquid
+                assign swatch_img = ''
+                assign swatch_col = value.swatch.color
+                assign two_tone_block = blank
+                if value.swatch.image != blank
+                  assign swatch_img = value.swatch.image
+                elsif value.variant.featured_media.preview_image != blank
+                  assign swatch_img = value.variant.featured_media.preview_image
+                endif
+                assign value_key = value.name | downcase | strip
+                for candidate in section.blocks
+                  if candidate.type == 'two_tone_swatch' and candidate.settings.first_color != blank and candidate.settings.second_color != blank
+                    assign candidate_key = candidate.settings.option_value | downcase | strip
+                    if candidate_key != blank and candidate_key == value_key
+                      assign two_tone_block = candidate
+                      break
+                    endif
+                  endif
+                endfor
+                if swatch_img == blank and swatch_col == blank and two_tone_block == blank
+                  capture resolved_color
+                    render 'swatch-color', value: value.name
+                  endcapture
+                  assign swatch_col = resolved_color | strip
+                endif
+              %}
+              <label class="pdp__option-label pdp__option-label--color{% if swatch_img != blank and swatch_col == blank and two_tone_block == blank %} pdp__option-label--image-no-color{% endif %}{% unless value.available %} is-unavailable{% endunless %}" for="{{ input_id }}" title="{{ value | escape }}"{% if two_tone_block != blank %} {{ two_tone_block.shopify_attributes }}{% endif %}>
+                {% if swatch_img != blank %}
+                  <span class="pdp__swatch{% if two_tone_block != blank %} pdp__swatch--gradient{% endif %}"{% if two_tone_block != blank %} style="--swatch-color-1: {{ two_tone_block.settings.first_color }}; --swatch-color-2: {{ two_tone_block.settings.second_color }}"{% elsif swatch_col != blank %} style="--swatch-color: {{ swatch_col }}"{% endif %} aria-hidden="true">
+              {{ swatch_img | image_url: width: 96, height: 96, crop: 'center' | image_tag: class: 'pdp__swatch-image', alt: '', width: 34, height: 34, sizes: '34px', loading: 'lazy' }}
+                  </span>
+                  {% if swatch_col == blank and two_tone_block == blank %}<span class="pdp__option-text" aria-hidden="true">{{ value | escape }}</span>{% endif %}
+                {% elsif two_tone_block != blank %}
+                  <span class="pdp__swatch pdp__swatch--gradient" style="--swatch-color-1: {{ two_tone_block.settings.first_color }}; --swatch-color-2: {{ two_tone_block.settings.second_color }}" aria-hidden="true"></span>
+                {% elsif swatch_col != blank %}
+                  <span class="pdp__swatch" style="--swatch-color: {{ swatch_col }}" aria-hidden="true"></span>
+                {% else %}
+                  <span class="pdp__swatch pdp__swatch--placeholder" aria-hidden="true">{% render 'swatch-placeholder' %}</span>
+                {% endif %}
+                <span class="sr-only">{{ value | escape }}</span>
+                <span class="sr-only" data-option-availability>{% unless value.available %}({{ 'products.sold_out' | t }}){% endunless %}</span>
+              </label>
+            {% else %}
+              <label class="pdp__option-label pdp__option-label--chip{% unless value.available %} is-unavailable{% endunless %}" for="{{ input_id }}">
+                <span class="pdp__chip-text">{{ value | escape }}</span>
+                {% unless value.available %}<span class="sr-only">({{ 'products.sold_out' | t }})</span>{% endunless %}
+              </label>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endunless %}

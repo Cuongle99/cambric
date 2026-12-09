@@ -1,0 +1,182 @@
+{% doc %}
+  Renders purchase options (one-time purchase and selling plans) inside the product form.
+  @param {product} product - Product to display.
+  @param {variant} variant - Selected variant.
+  @param {section} section - Product section.
+{% enddoc %}
+{% if product != blank and product.selling_plan_groups.size > 0 and variant != blank and variant.selling_plan_allocations.size > 0 %}
+  {% liquid
+    assign allocations = variant.selling_plan_allocations
+    assign requires_plan = false
+    if variant.requires_selling_plan or product.requires_selling_plan
+      assign requires_plan = true
+    endif
+
+    assign selected_allocation = product.selected_selling_plan_allocation
+    assign selected_is_valid = false
+    if selected_allocation != blank
+      for allocation in allocations
+        if allocation.selling_plan.id == selected_allocation.selling_plan.id
+          assign selected_is_valid = true
+          assign selected_allocation = allocation
+          break
+        endif
+      endfor
+    endif
+    unless selected_is_valid
+      assign selected_allocation = blank
+    endunless
+
+    if selected_allocation == blank and requires_plan
+      assign selected_allocation = allocations.first
+    endif
+
+    assign selected_plan_id = selected_allocation.selling_plan.id | default: ''
+    assign selected_group_id = selected_allocation.selling_plan_group_id | default: ''
+    assign radio_group_name = 'pdp-selling-plan-group-' | append: section.id
+    assign one_time_price = variant.price | money
+    assign one_time_compare = ''
+    if variant.compare_at_price > variant.price
+      assign one_time_compare = variant.compare_at_price | money
+    endif
+  %}
+
+  <input
+    type="hidden"
+    name="selling_plan"
+    value="{{ selected_plan_id }}"
+    data-selling-plan-input
+    {% if selected_plan_id == blank %}disabled{% endif %}
+  >
+
+  <fieldset class="pdp__selling-plans" data-selling-plans>
+    <legend class="pdp__selling-plans-legend">{{ 'products.selling_plans.title' | t }}</legend>
+
+    <div class="pdp__selling-plan-list">
+      {% unless requires_plan %}
+        {% assign one_time_id = 'SellingPlanOneTime-' | append: section.id %}
+        <div class="pdp__selling-plan-option{% if selected_plan_id == blank %} is-selected{% endif %}" data-selling-plan-group>
+          <label class="pdp__selling-plan-header" for="{{ one_time_id }}">
+            <span class="pdp__selling-plan-control">
+              <input
+                type="radio"
+                id="{{ one_time_id }}"
+                class="pdp__selling-plan-radio"
+                name="{{ radio_group_name }}"
+                value=""
+                data-selling-plan-group-radio
+                data-plan-price="{{ one_time_price | escape }}"
+                data-plan-compare-price="{{ one_time_compare | escape }}"
+                {% if selected_plan_id == blank %}checked{% endif %}
+              >
+              <span class="pdp__selling-plan-name">{{ 'products.selling_plans.one_time' | t }}</span>
+            </span>
+            <span class="pdp__selling-plan-price">{{ one_time_price }}</span>
+          </label>
+        </div>
+      {% endunless %}
+
+      {% for group in product.selling_plan_groups %}
+        {% liquid
+          assign group_allocations_count = 0
+          assign group_active_allocation = blank
+          for allocation in allocations
+            if allocation.selling_plan_group_id == group.id
+              assign group_allocations_count = group_allocations_count | plus: 1
+              if group_active_allocation == blank
+                assign group_active_allocation = allocation
+              endif
+              if allocation.selling_plan.id == selected_plan_id
+                assign group_active_allocation = allocation
+              endif
+            endif
+          endfor
+        %}
+        {% if group_allocations_count > 0 %}
+          {% liquid
+            assign is_group_selected = false
+            if selected_group_id == group.id
+              assign is_group_selected = true
+            endif
+            assign group_radio_id = 'SellingPlanGroup-' | append: section.id | append: '-' | append: group.id | handle
+            assign group_select_id = 'SellingPlanSelect-' | append: section.id | append: '-' | append: group.id | handle
+            assign active_plan = group_active_allocation.selling_plan
+            assign active_price = group_active_allocation.price | money
+            assign active_compare = ''
+            if group_active_allocation.compare_at_price > group_active_allocation.price
+              assign active_compare = group_active_allocation.compare_at_price | money
+            endif
+          %}
+          <div class="pdp__selling-plan-option{% if is_group_selected %} is-selected{% endif %}" data-selling-plan-group="{{ group.id | escape }}">
+            <label class="pdp__selling-plan-header" for="{{ group_radio_id }}">
+              <span class="pdp__selling-plan-control">
+                <input
+                  type="radio"
+                  id="{{ group_radio_id }}"
+                  class="pdp__selling-plan-radio"
+                  name="{{ radio_group_name }}"
+                  value="{{ group.id | escape }}"
+                  data-selling-plan-group-radio
+                  data-plan-id="{{ active_plan.id }}"
+                  data-plan-price="{{ active_price | escape }}"
+                  data-plan-compare-price="{{ active_compare | escape }}"
+                  data-plan-description="{{ active_plan.description | escape }}"
+                  {% if is_group_selected %}checked{% endif %}
+                >
+                <span class="pdp__selling-plan-name">{{ group.name | escape }}</span>
+              </span>
+              <span class="pdp__selling-plan-price" data-selling-plan-group-price>{{ active_price }}</span>
+            </label>
+
+            <div class="pdp__selling-plan-details">
+              {% if group_allocations_count > 1 %}
+                <div class="pdp__selling-plan-select-wrap">
+                  <label class="pdp__selling-plan-select-label" for="{{ group_select_id }}">
+                    {{ 'products.selling_plans.select_option' | t }}
+                  </label>
+                  <select
+                    id="{{ group_select_id }}"
+                    class="pdp__selling-plan-select"
+                    data-selling-plan-select
+                  >
+                    {% for allocation in allocations %}
+                      {% if allocation.selling_plan_group_id == group.id %}
+                        {% liquid
+                          assign plan = allocation.selling_plan
+                          assign plan_price = allocation.price | money
+                          assign plan_compare = ''
+                          if allocation.compare_at_price > allocation.price
+                            assign plan_compare = allocation.compare_at_price | money
+                          endif
+                        %}
+                        <option
+                          value="{{ plan.id }}"
+                          data-plan-price="{{ plan_price | escape }}"
+                          data-plan-compare-price="{{ plan_compare | escape }}"
+                          data-plan-description="{{ plan.description | escape }}"
+                          {% if plan.id == active_plan.id %}selected{% endif %}
+                        >
+                          {{ plan.name | escape }}
+                        </option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+              {% else %}
+                <p class="pdp__selling-plan-single">{{ active_plan.name | escape }}</p>
+              {% endif %}
+
+              <p
+                class="pdp__selling-plan-description"
+                data-selling-plan-description
+                {% if active_plan.description == blank %}hidden{% endif %}
+              >
+                {{ active_plan.description | escape }}
+              </p>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </fieldset>
+{% endif %}

@@ -1,0 +1,94 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "announcement": {
+          "type": "announcement",
+          "settings": {
+            "text": "Everyday essentials. Effortless style.",
+            "link": ""
+          }
+        },
+        "announcement_layers": {
+          "type": "announcement",
+          "settings": {
+            "text": "Soft layers. Comfort for every day.",
+            "link": ""
+          }
+        },
+        "announcement_family": {
+          "type": "announcement",
+          "settings": {
+            "text": "Discover new favorites for the whole family.",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "announcement",
+        "announcement_layers",
+        "announcement_family"
+      ],
+      "settings": {
+        "background_color": "#171717",
+        "text_color": "#ffffff",
+        "autoplay": true,
+        "interval": 6
+      }
+    },
+    "header": {
+      "type": "header",
+      "blocks": {
+        "mega_menu_promo_djCmR7": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "CLOTHING",
+            "image": "shopify://shop_images/promo-01-cloudlite-outerwear.jpg",
+            "heading": "CloudLite Outerwear",
+            "button_label": "Shop Outerwear",
+            "link": "/collections/outerwear"
+          }
+        },
+        "mega_menu_promo_99yRm6": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "CLOTHING",
+            "image": "shopify://shop_images/promo-02-ss26-everyday-edit.jpg",
+            "heading": "SS26 Everyday Edit",
+            "button_label": "Explore Lookbook",
+            "link": "/pages/lookbook"
+          }
+        }
+      },
+      "block_order": [
+        "mega_menu_promo_djCmR7",
+        "mega_menu_promo_99yRm6"
+      ],
+      "settings": {
+        "enable_sticky_header": true,
+        "enable_transparent_header": true,
+        "menu": "main-menu",
+        "show_search": true,
+        "search_explore_collections": [],
+        "enable_voice_search": true,
+        "show_localization": true
+      }
+    }
+  },
+  "order": [
+    "announcement-bar",
+    "header"
+  ]
+}

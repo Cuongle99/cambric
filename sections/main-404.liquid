@@ -1,0 +1,124 @@
+{{ 'section-main-404.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign color_scheme = section.settings.color_scheme | default: 'default'
+  assign search_input_id = 'Main404SearchInput-' | append: section.id
+-%}
+
+<div
+  class="main-404 main-404--bg-{{ color_scheme }}"
+  id="Main404-{{ section.id }}"
+  style="
+    --main-404-pt: {{ section.settings.padding_top | default: 80 }}px;
+    --main-404-pb: {{ section.settings.padding_bottom | default: 80 }}px;
+  "
+  {{ section.shopify_attributes }}
+>
+  <div class="main-404__inner">
+    <p class="main-404__code">{{ '404.title' | t }}</p>
+
+    <h1 class="main-404__heading">{{ '404.heading' | t }}</h1>
+
+    <p class="main-404__description">{{ '404.description' | t }}</p>
+
+    {%- if section.settings.show_search -%}
+      <form
+        action="{{ routes.search_url }}"
+        method="get"
+        role="search"
+        class="main-404__search-form"
+      >
+        <input type="hidden" name="type" value="product,article,page">
+        <input type="hidden" name="options[prefix]" value="last">
+
+        <div class="main-404__search-controls">
+          <label for="{{ search_input_id }}" class="sr-only">
+            {{ '404.search_label' | t }}
+          </label>
+          <input
+            type="search"
+            id="{{ search_input_id }}"
+            name="q"
+            placeholder="{{ '404.search_placeholder' | t | escape }}"
+            class="main-404__search-input"
+            autocomplete="off"
+          >
+          <button
+            type="submit"
+            class="button button--primary main-404__search-submit"
+          >
+            <span>{{ '404.search_submit' | t }}</span>
+          </button>
+        </div>
+      </form>
+    {%- endif -%}
+
+    <div class="main-404__actions">
+      <a
+        href="{{ routes.root_url }}"
+        class="button {% if section.settings.show_search %}button--secondary{% else %}button--primary{% endif %} main-404__home-link"
+      >
+        <span>{{ '404.back_to_home' | t }}</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:general.404",
+  "tag": "section",
+  "class": "section-main-404",
+  "limit": 1,
+  "enabled_on": {
+    "templates": [
+      "404"
+    ]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "t:labels.show_search",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "info": "t:info.article_color_scheme",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.color_scheme.default"
+        },
+        {
+          "value": "surface",
+          "label": "t:options.color_scheme.surface"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ]
+}
+{% endschema %}

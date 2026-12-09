@@ -1,0 +1,115 @@
+/* Editorial Statement Section */
+
+.editorial-statement {
+  --es-bg: var(--color-background, #ffffff);
+  --es-fg: var(--color-foreground, #1b1b1b);
+  --es-muted: #555555;
+  --es-line: #e2e2e2;
+  --es-accent: var(--color-accent, #e60012);
+
+  display: block;
+  width: 100%;
+  background-color: var(--es-bg);
+  color: var(--es-fg);
+  padding-top: var(--es-pt, 80px);
+  padding-bottom: var(--es-pb, 80px);
+}
+
+.editorial-statement--bg-surface {
+  --es-bg: var(--color-surface, #f4f4f4);
+  --es-fg: var(--color-surface-foreground, #202020);
+}
+
+.editorial-statement--divider {
+  border-bottom: 1px solid var(--es-line);
+}
+
+.editorial-statement__inner {
+  width: min(100% - 48px, var(--es-max-width, 880px));
+  margin-inline: auto;
+}
+
+.editorial-statement__intro {
+  text-align: center;
+}
+
+.editorial-statement__eyebrow {
+  margin: 0 0 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--es-fg);
+}
+
+.editorial-statement__heading {
+  margin: 0;
+  font-size: var(--font-heading-h2-size);
+  line-height: var(--font-heading-h2-line-height, 1.15);
+  letter-spacing: var(--font-heading-h2-letter-spacing, -0.02em);
+}
+
+.editorial-statement__underline {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--es-fg);
+}
+
+.editorial-statement__lead {
+  margin-top: clamp(28px, 3.5vw, 44px);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--es-fg);
+  text-align: left;
+}
+
+.editorial-statement__columns {
+  display: grid;
+  grid-template-columns: repeat(var(--es-cols, 2), minmax(0, 1fr));
+  gap: clamp(24px, 3.5vw, 48px);
+  margin-top: clamp(24px, 3vw, 36px);
+}
+
+.editorial-statement__column {
+  min-width: 0;
+}
+
+.editorial-statement__column-heading {
+  margin: 0 0 12px;
+  font-size: var(--font-heading-h4-size);
+  font-weight: 500;
+  line-height: var(--font-heading-h4-line-height, 1.25);
+}
+
+.editorial-statement__column-body {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--es-muted);
+}
+
+.editorial-statement__editor-notice {
+  margin: 0;
+  padding: 20px;
+  border: 1px dashed #767676;
+  background-color: var(--color-surface, #f4f4f4);
+  color: var(--es-muted);
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 749px) {
+  .editorial-statement {
+    padding-top: min(var(--es-pt, 80px), 52px);
+    padding-bottom: min(var(--es-pb, 80px), 52px);
+  }
+
+  .editorial-statement__inner {
+    width: min(100% - 32px, var(--es-max-width, 880px));
+  }
+
+  .editorial-statement__columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

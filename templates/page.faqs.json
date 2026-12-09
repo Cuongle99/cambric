@@ -1,0 +1,337 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "page-banner",
+      "settings": {
+        "text_alignment": "left",
+        "content_position": "bottom",
+        "height_desktop": 360,
+        "height_mobile": 240,
+        "eyebrow": "",
+        "description": "Clear answers on orders, shipping, returns, sizing, and garment care.",
+        "overlay_opacity": 20,
+        "overlay_style": "gradient",
+        "overlay_color": "#000000",
+        "text_color": "#ffffff",
+        "show_breadcrumbs": true,
+        "show_description": true,
+        "show_badge": true,
+        "custom_image": "shopify://shop_images/faq-breadcrumb-bg.webp"
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "show_breadcrumbs": false,
+        "show_title": false,
+        "content_width": "reading",
+        "text_alignment": "left",
+        "color_scheme": "default",
+        "show_bottom_divider": false,
+        "padding_top": 48,
+        "padding_bottom": 0
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "cat_orders": {
+          "type": "faq-category",
+          "settings": {
+            "title": "Orders & Payments",
+            "description": "Order tracking, edits, payment options, and gift cards."
+          },
+          "blocks": {
+            "track_order": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "How can I track my order?",
+                "answer": "<p>Once your order ships, we send a confirmation email containing your tracking link and carrier details. You can also check your latest order status anytime by signing in to your customer account.</p>",
+                "page": "",
+                "open_by_default": true
+              },
+              "blocks": {}
+            },
+            "edit_cancel_order": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Can I change or cancel my order after placing it?",
+                "answer": "<p>If your order has not been fulfilled yet, reach out through our <a href=\"/pages/contact\">contact page</a> as soon as possible with your order number and requested change so our team can review whether an update is still available.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "payment_methods": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Which payment methods are accepted?",
+                "answer": "<p>Accepted cards, digital wallets, and accelerated checkout options such as Shop Pay or Apple Pay are displayed automatically at checkout based on your store region and currency.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "promo_gift_cards": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "How do I apply a discount code or gift card?",
+                "answer": "<p>Enter your discount code in the order summary on the cart page or at checkout before completing payment. Gift card codes can be entered in the same payment step during checkout.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "track_order",
+            "edit_cancel_order",
+            "payment_methods",
+            "promo_gift_cards"
+          ]
+        },
+        "cat_shipping": {
+          "type": "faq-category",
+          "settings": {
+            "title": "Shipping & Delivery",
+            "description": "Delivery coverage, transit windows, and package updates."
+          },
+          "blocks": {
+            "shipping_rates": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "How are shipping methods and rates calculated?",
+                "answer": "<p>Available delivery methods, estimated transit windows, and shipping rates are calculated at checkout once you enter your shipping address. Review our store Shipping Policy for full coverage details.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "processing_time": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "When will my order ship?",
+                "answer": "<p>Orders are prepared at our fulfillment center in the order they are received. During seasonal releases or promotions, dispatch may take slightly longer before carrier tracking activates.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "international_shipping": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Do you ship internationally and include duties?",
+                "answer": "<p>Available countries and regions appear in the country selector and at checkout. Any applicable local taxes, duties, or import fees are shown at checkout when supported for your destination.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "delayed_package": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "What should I do if my tracking has not updated?",
+                "answer": "<p>Carrier scans can occasionally take a short time to appear after label creation. If tracking shows no movement or your package appears delayed, share your order number with us on our <a href=\"/pages/contact\">contact page</a>.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "shipping_rates",
+            "processing_time",
+            "international_shipping",
+            "delayed_package"
+          ]
+        },
+        "cat_returns": {
+          "type": "faq-category",
+          "settings": {
+            "title": "Returns & Exchanges",
+            "description": "Eligibility, size exchanges, and refund timelines."
+          },
+          "blocks": {
+            "return_eligibility": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "What items are eligible for a return?",
+                "answer": "<p>Eligible items should be unworn, unwashed, and have original garment tags attached. Please consult our published Refund Policy for full eligibility requirements and any excluded categories.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "start_return": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "How do I request a return or size exchange?",
+                "answer": "<p>Send us a message through the <a href=\"/pages/contact\">contact page</a> with your order number, the item name, and whether you prefer an exchange or refund. Our support team will provide the next steps.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "refund_timing": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "How long does it take to receive a refund?",
+                "answer": "<p>Once your returned parcel is received and inspected, refunds are issued back to your original payment method. Bank or card processing times depend on your payment provider.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "damaged_item": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "What if my item arrives damaged or incorrect?",
+                "answer": "<p>Please contact our support team promptly with your order number and a description of the issue so we can arrange a replacement or resolution for you.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "return_eligibility",
+            "start_return",
+            "refund_timing",
+            "damaged_item"
+          ]
+        },
+        "cat_sizing": {
+          "type": "faq-category",
+          "settings": {
+            "title": "Sizing & Fit",
+            "description": "Measurements, garment proportions, and availability."
+          },
+          "blocks": {
+            "size_guide": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "How do I choose the right size?",
+                "answer": "<p>Open the Size Guide on any product page to view garment measurements in centimeters or inches, measuring instructions, and personalized fit recommendations.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "between_sizes": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "What if I am between two sizes?",
+                "answer": "<p>For tailored outer layers or layering over knitwear, consider sizing up for comfortable movement. For close-fitting base layers, choosing your closer measurement offers a cleaner silhouette.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "restock_availability": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Will sold-out sizes or colors be restocked?",
+                "answer": "<p>Core essentials are periodically replenished across seasons, while limited seasonal colorways may not return once sold out. You can also explore similar pieces across our <a href=\"/collections/all\">full collection</a>.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "size_guide",
+            "between_sizes",
+            "restock_availability"
+          ]
+        },
+        "cat_care": {
+          "type": "faq-category",
+          "settings": {
+            "title": "Garment Care & Materials",
+            "description": "Keeping natural fibers and technical layers at their best."
+          },
+          "blocks": {
+            "wool_cashmere_care": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "How should I care for cashmere and merino wool?",
+                "answer": "<p>Air wool and cashmere knits between wears rather than washing after every use. When laundering is needed, follow the garment care label using cold water, gentle wool detergent, and flat drying away from direct heat.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "outerwear_heattech_care": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "How do I wash down outerwear and thermal base layers?",
+                "answer": "<p>Check the care label sewn inside each garment. Thermal base layers generally machine-wash cold on a gentle cycle in a mesh laundry bag, while down outerwear should be washed mildly or professionally cleaned and dried thoroughly to restore loft.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "material_sourcing": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Where can I find fabric composition and care details?",
+                "answer": "<p>Each product page includes a Material &amp; Care tab detailing fiber composition and care guidance. You can also read more about our material standards on our <a href=\"/pages/about-us\">About Us</a> page.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "wool_cashmere_care",
+            "outerwear_heattech_care",
+            "material_sourcing"
+          ]
+        }
+      },
+      "block_order": [
+        "cat_orders",
+        "cat_shipping",
+        "cat_returns",
+        "cat_sizing",
+        "cat_care"
+      ],
+      "settings": {
+        "heading": "Browse by topic",
+        "subheading": "Search by keyword or filter by category to find what you need.",
+        "layout_style": "split",
+        "list_style": "lines",
+        "icon_style": "plus",
+        "allow_multiple": true,
+        "show_top_divider": false,
+        "show_search": true,
+        "search_placeholder": "Search shipping, returns, sizing, care...",
+        "show_category_nav": true,
+        "show_expand_all": true,
+        "enable_schema": true,
+        "cta_style": "card",
+        "support_heading": "Still need help?",
+        "support_text": "Our customer care team is happy to help with order updates, sizing advice, or product details.",
+        "link_label": "Contact support",
+        "link_url": "/pages/contact",
+        "color_scheme": "default",
+        "padding_top": 64,
+        "padding_bottom": 80
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "main",
+    "faq"
+  ]
+}

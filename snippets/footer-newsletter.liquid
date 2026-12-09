@@ -1,0 +1,65 @@
+{% doc %}
+  Renders the newsletter column within the footer.
+  @param {section} section - Footer section with newsletter settings.
+{% enddoc %}
+{% liquid
+  assign newsletter_button_text = section.settings.newsletter_button_text
+  if newsletter_button_text == blank
+    assign newsletter_button_text = 'footer.newsletter_submit' | t
+  endif
+  assign newsletter_placeholder = 'footer.newsletter_placeholder' | t
+%}
+{% if section.settings.enable_newsletter %}
+  <div class="footer-newsletter">
+    <div class="footer-newsletter__inner">
+      <div class="footer-newsletter__copy">
+        <p class="footer-newsletter__eyebrow">{{ 'footer.newsletter_label' | t }}</p>
+        {% if section.settings.newsletter_heading != blank %}
+          <h2 class="footer-newsletter__heading">{{ section.settings.newsletter_heading | escape }}</h2>
+        {% endif %}
+        {% if section.settings.newsletter_subtext != blank %}
+          <p class="footer-newsletter__subtext">{{ section.settings.newsletter_subtext | escape }}</p>
+        {% endif %}
+      </div>
+      {% form 'customer', id: 'FooterNewsletterForm', class: 'footer-newsletter__form' %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <div class="footer-newsletter__input-row">
+          <label class="sr-only" for="FooterNewsletterInput-{{ section.id }}">{{ newsletter_placeholder | escape }}</label>
+          <input
+            id="FooterNewsletterInput-{{ section.id }}"
+            type="email"
+            name="contact[email]"
+            class="footer-newsletter__input"
+            value="{{ form.email | escape }}"
+            placeholder="{{ newsletter_placeholder | escape }}"
+            aria-label="{{ newsletter_placeholder | escape }}"
+            autocomplete="email"
+            required
+            aria-required="true"
+            {% if form.errors %}
+              aria-invalid="true"
+              aria-describedby="FooterNewsletterStatus-{{ section.id }}"
+            {% elsif form.posted_successfully? %}
+              aria-describedby="FooterNewsletterStatus-{{ section.id }}"
+            {% endif %}
+          >
+          <button class="footer-newsletter__submit-btn" type="submit">
+            <span class="sr-only">{{ newsletter_button_text | escape }}</span>
+            <span class="footer-newsletter__btn-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8L22 12L18 16"/><path d="M2 12H22"/></svg></span>
+          </button>
+        </div>
+        {% if shop.privacy_policy != blank %}
+          <p class="footer-newsletter__privacy">
+            {{ 'footer.privacy_notice' | t }}
+            <a href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title | escape }}</a>.
+          </p>
+        {% endif %}
+        {% if form.posted_successfully? %}
+          <p id="FooterNewsletterStatus-{{ section.id }}" class="footer-newsletter__status footer-newsletter__status--success" role="status">{{ 'footer.newsletter_success' | t }}</p>
+        {% elsif form.errors %}
+          <p id="FooterNewsletterStatus-{{ section.id }}" class="footer-newsletter__status footer-newsletter__status--error" role="alert">{{ form.errors.messages.email }}</p>
+        {% endif %}
+      {% endform %}
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,69 @@
+<section class="categories" id="categories">
+  <div class="section-inner">
+    {% if section.settings.heading != blank %}
+      <h2 data-animate="fade-up">{{ section.settings.heading | escape }}</h2>
+    {% endif %}
+
+    {% paginate collections by 24 %}
+      {% if collections.size > 0 %}
+        <div class="category-grid" id="categoryGrid" data-animate="stagger-up" data-stagger-delay="0.04">
+          {% for item_collection in collections %}
+            {% liquid
+              assign item_image = item_collection.featured_image
+              assign item_alt = item_image.alt | default: item_collection.title
+              assign focal_point = item_image.presentation.focal_point | default: '50% 50%'
+              assign image_style = focal_point | prepend: 'object-position: ' | append: ';'
+            %}
+            <a class="category-card" href="{{ item_collection.url }}">
+              {% if item_image != blank %}
+                {{ item_image | image_url: width: 144, height: 144 | image_tag: alt: item_alt, loading: 'lazy', width: 72, height: 72, sizes: '72px', style: image_style }}
+              {% else %}
+                {% assign placeholder_index = forloop.index0 | modulo: 4 | plus: 1 %}
+                {% assign placeholder_name = 'collection-apparel-' | append: placeholder_index %}
+                {% render 'apparel-placeholder', handle: placeholder_name, class: 'category-placeholder', key: 'category-grid', index: forloop.index0, item_id: nil %}
+              {% endif %}
+              <span>{{ item_collection.title | escape }}</span>
+            </a>
+          {% endfor %}
+        </div>
+        {% render 'collection-pagination', paginate: paginate, anchor: '#categories' %}
+      {% else %}
+        <p>{{ 'collections.list.empty' | t }}</p>
+      {% endif %}
+    {% endpaginate %}
+
+    {% if section.settings.button_label != blank and collections.size > 0 %}
+      <div class="category-grid__actions" data-animate="fade-up">
+        <a class="outline-button button button--secondary" href="{{ routes.collections_url }}" data-magnetic>
+          <span>{{ section.settings.button_label | escape }}</span>
+          <svg class="button__arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:general.categories",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Search by category"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:labels.button_label",
+      "default": "SEE ALL CATEGORIES"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.categories"
+    }
+  ]
+}
+{% endschema %}

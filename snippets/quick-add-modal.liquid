@@ -1,0 +1,37 @@
+{% doc %}
+  Shared native <dialog> shell for the server-rendered quick view modal.
+{% enddoc %}
+<quick-add-modal
+  class="quick-view"
+  hidden
+  data-section-id="quick-view"
+  data-cart-url="{{ routes.cart_url }}"
+  data-cart-add-url="{{ routes.cart_add_url }}"
+  data-dialog-label="{{ 'products.quick_view.dialog_label' | t | escape }}"
+  data-close-label="{{ 'accessibility.close' | t | escape }}"
+  data-loading-label="{{ 'products.quick_view.loading' | t | escape }}"
+  data-load-error="{{ 'products.quick_view.load_error' | t | escape }}"
+  data-retry-label="{{ 'products.quick_view.retry' | t | escape }}"
+  data-go-product-label="{{ 'products.quick_view.go_to_product' | t | escape }}"
+  data-add-error="{{ 'products.error_adding_to_cart' | t | escape }}"
+  data-adding-label="{{ 'products.adding_to_cart' | t | escape }}"
+  data-added-label="{{ 'products.added_to_cart' | t | escape }}"
+  data-variant-error="{{ 'products.variant_error' | t | escape }}"
+  data-cart-refresh-error="{{ 'products.quick_view.cart_refresh_error' | t | escape }}"
+  data-retry-cart-label="{{ 'products.quick_view.retry_cart_refresh' | t | escape }}"
+  data-view-cart-label="{{ 'products.quick_view.view_cart' | t | escape }}"
+  data-qty-min-error="{{ 'products.quantity_rules.min_error' | t: min: '__MIN__' | escape }}"
+  data-qty-max-error="{{ 'products.quantity_rules.max_error' | t: max: '__MAX__' | escape }}"
+  data-qty-step-error="{{ 'products.quantity_rules.step_error' | t: step: '__STEP__', min: '__MIN__' | escape }}"
+  data-qty-invalid-error="{{ 'products.quantity_rules.invalid_error' | t | escape }}"
+  data-size-guide-css="{{ 'size-guide.css' | asset_url }}"
+  data-size-guide-js="{{ 'size-guide.js' | asset_url }}"
+>
+  <dialog
+    class="quick-view__dialog"
+    data-qv-dialog
+    aria-label="{{ 'products.quick_view.dialog_label' | t | escape }}"
+  >
+    <div class="quick-view__container" data-qv-container></div>
+  </dialog>
+</quick-add-modal>

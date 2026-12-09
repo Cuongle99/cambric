@@ -1,0 +1,22 @@
+{% doc %}
+  Renders a Shopify apparel placeholder with IDs scoped to this occurrence.
+
+  @param {string} handle - Shopify apparel placeholder name.
+  @param {string} [class] - CSS classes for the SVG.
+  @param {string} key - Unique call-site name within a section.
+  @param {string} [index] - Position within a repeated call site.
+  @param {string} [block_id] - Section block ID when rendered in a block.
+  @param {string} [item_id] - Product, collection, article, or line-item ID.
+{% enddoc %}
+
+{%- liquid
+  assign svg_markup = handle | placeholder_svg_tag: class
+  assign id_prefix = 'apparel-' | append: section.id | append: '-' | append: key | append: '-' | append: block_id | append: '-' | append: item_id | append: '-' | append: index | append: '-'
+  assign id_start = 'id="' | append: id_prefix
+  assign url_start = 'url(#' | append: id_prefix
+  assign href_start = 'href="#' | append: id_prefix
+  assign single_id_start = "id='" | append: id_prefix
+  assign single_href_start = "href='#" | append: id_prefix
+  assign svg_markup = svg_markup | replace: 'id="', id_start | replace: 'url(#', url_start | replace: 'href="#', href_start | replace: "id='", single_id_start | replace: "href='#", single_href_start
+-%}
+{{- svg_markup -}}

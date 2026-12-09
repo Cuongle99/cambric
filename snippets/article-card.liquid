@@ -1,0 +1,202 @@
+{% doc %}
+  Renders an editorial article card for blog sections and listings.
+
+  @param {article} article_item - The article object to render
+  @param {boolean} show_image - Whether to display the featured image
+  @param {string} image_aspect_ratio - Image ratio: 'adapt', 'portrait', 'square', 'landscape'
+  @param {boolean} show_tags - Whether to display article tags/badge
+  @param {boolean} show_date - Whether to display publish date
+  @param {boolean} show_author - Whether to display author name
+  @param {boolean} show_excerpt - Whether to display excerpt
+  @param {boolean} show_read_more - Whether to display read more link
+  @param {number} desktop_columns - Number of columns on desktop for responsive image sizes
+  @param {string} mobile_columns - Number of columns on mobile ('1' or '2')
+  @param {boolean} is_placeholder - Render dummy editorial card if true
+  @param {number} placeholder_index - Placeholder index (1..3)
+  @param {boolean} [is_lead] - True if this is the large lead article in editorial magazine layout
+  @param {number} [card_index] - Article card position index for watermark numbering
+  @param {string} [heading_tag] - Heading tag level ('h2' or 'h3', defaults to 'h3')
+  @param {string} [image_loading] - Image loading attribute ('eager' or 'lazy', defaults to 'lazy')
+  @param {string} [image_priority] - Image fetchpriority ('high' or 'auto', defaults to 'auto')
+  @param {string} [card_variant] - Card layout variant ('default' or 'editorial_clean')
+{% enddoc %}
+
+{% liquid
+  assign card_aspect_ratio = image_aspect_ratio | default: 'portrait'
+  assign desktop_cols = desktop_columns | default: 3
+  assign mobile_cols = mobile_columns | default: '1'
+  assign placeholder_idx = placeholder_index | default: 1
+  assign num_idx = card_index | default: placeholder_idx
+  assign card_watermark_num = num_idx | prepend: '0' | slice: -2, 2
+  assign card_heading_tag = heading_tag | default: 'h3'
+  assign img_loading = image_loading | default: 'lazy'
+  assign img_priority = image_priority | default: 'auto'
+  assign variant_mode = card_variant | default: 'default'
+
+  assign has_article = false
+  if article_item != blank and is_placeholder != true
+    assign has_article = true
+  endif
+
+  if has_article
+    assign card_image = article_item.image
+    assign card_title = article_item.title
+    assign card_url = article_item.url
+    assign card_date = article_item.published_at | time_tag: format: 'date'
+    assign card_author = article_item.author
+    assign card_tag = article_item.tags.first
+    assign card_excerpt = article_item.excerpt_or_content | strip_html | truncatewords: 28
+  else
+    assign card_image = blank
+    assign card_url = '#'
+    assign card_author = shop.name | default: 'Editorial Team'
+    assign card_date = 'now' | time_tag: format: 'date'
+
+    case placeholder_idx
+      when 1
+        assign card_title = 'Getting Started: A Short Introduction to Our Store'
+        assign card_tag = 'Innovation'
+        assign card_excerpt = 'A short introduction to what we do and what you can expect from our store.'
+        assign placeholder_svg_name = 'blog-apparel-1'
+      when 2
+        assign card_title = 'Behind the Scenes: How We Choose Our Products'
+        assign card_tag = 'Materials'
+        assign card_excerpt = 'A look at how we select products and the standards we hold them to.'
+        assign placeholder_svg_name = 'blog-apparel-2'
+      when 3
+        assign card_title = 'Design Notes: Thoughtful Details for Everyday Use'
+        assign card_tag = 'Culture'
+        assign card_excerpt = 'Why simple, well-considered details make everyday products better.'
+        assign placeholder_svg_name = 'blog-apparel-3'
+      when 4
+        assign card_title = 'Ideas and Inspiration for Every Season'
+        assign card_tag = 'Style Guide'
+        assign card_excerpt = 'Fresh ideas and inspiration to help you get more from your products.'
+        assign placeholder_svg_name = 'blog-apparel-1'
+      when 5
+        assign card_title = 'Simple Ideas: Making the Most of What You Buy'
+        assign card_tag = 'Editorial'
+        assign card_excerpt = 'Practical tips for choosing, using and caring for the things you buy.'
+        assign placeholder_svg_name = 'blog-apparel-2'
+      else
+        assign card_title = 'Our Approach: Responsible Choices, Step by Step'
+        assign card_tag = 'Sustainability'
+        assign card_excerpt = 'A transparent look at the choices we make and the goals we are working toward.'
+        assign placeholder_svg_name = 'blog-apparel-1'
+    endcase
+  endif
+
+  if is_lead
+    assign card_sizes = '(min-width: 1200px) 720px, (min-width: 750px) 60vw, 100vw'
+  else
+    assign desktop_max_width = 1440.0 | divided_by: desktop_cols | round
+    assign desktop_vw = 100.0 | divided_by: desktop_cols | round
+    assign mobile_vw = 100
+    if mobile_cols == '2'
+      assign mobile_vw = 50
+    endif
+    assign card_sizes = '(min-width: 1200px) ' | append: desktop_max_width | append: 'px, (min-width: 750px) ' | append: desktop_vw | append: 'vw, ' | append: mobile_vw | append: 'vw'
+  endif
+%}
+
+<article class="article-card{% if is_lead %} article-card--lead{% endif %}{% if variant_mode == 'editorial_clean' %} article-card--clean{% endif %}" data-card-index="{{ num_idx }}">
+  {% unless variant_mode == 'editorial_clean' %}
+    <div class="article-card__spotlight" aria-hidden="true"></div>
+    <span class="article-card__watermark" aria-hidden="true">{{ card_watermark_num }}</span>
+  {% endunless %}
+
+  {% if show_image %}
+    <div class="article-card__media-wrapper">
+      <a
+        href="{{ card_url }}"
+        class="article-card__media article-card__media--{{ card_aspect_ratio }}"
+        aria-label="{{ card_title | escape }}"
+        tabindex="-1"
+      >
+        <div class="article-card__media-parallax" data-parallax-target>
+          {% if has_article and card_image != blank %}
+            {% assign image_alt = card_image.alt | default: card_title | escape %}
+            {{
+              card_image
+              | image_url: width: 1400
+              | image_tag:
+                loading: img_loading,
+                fetchpriority: img_priority,
+                widths: '320, 480, 640, 800, 1000, 1200, 1400',
+                sizes: card_sizes,
+                class: 'article-card__image',
+                alt: image_alt
+            }}
+          {% else %}
+            <div class="article-card__placeholder">
+              {% assign svg_name = placeholder_svg_name | default: 'blog-apparel-1' %}
+              {% render 'apparel-placeholder', handle: svg_name, class: 'article-card__placeholder-svg', key: 'article-card-1', index: num_idx, block_id: block.id, item_id: article_item.id %}
+            </div>
+          {% endif %}
+        </div>
+
+        {% unless variant_mode == 'editorial_clean' %}
+          {% if show_tags and card_tag != blank %}
+            <span class="article-card__badge">{{ card_tag | escape }}</span>
+          {% endif %}
+
+          <div class="article-card__hover-badge" aria-hidden="true">
+            <span>{{ 'blog.read_more' | t }}</span>
+            <svg class="article-card__hover-badge-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </div>
+        {% endunless %}
+      </a>
+    </div>
+  {% endif %}
+
+  <div class="article-card__content">
+    {% if show_date or show_author or variant_mode == 'editorial_clean' and show_tags and card_tag != blank %}
+      <div class="article-card__meta{% if variant_mode == 'editorial_clean' %} article-card__meta--split{% endif %}">
+        <div class="article-card__meta-left">
+          {% if show_date %}
+            <span class="article-card__date">{{ card_date }}</span>
+          {% endif %}
+
+          {% if show_author and card_author != blank %}
+            {% if show_date %}
+              <span class="article-card__separator" aria-hidden="true">•</span>
+            {% endif %}
+            <span class="article-card__author">{{ 'blog.author_by' | t: author: card_author }}</span>
+          {% endif %}
+        </div>
+
+        {% if variant_mode == 'editorial_clean' and show_tags and card_tag != blank %}
+          <span class="article-card__meta-tag">#{{ card_tag | escape }}</span>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <{{ card_heading_tag }} class="article-card__title">
+      <a href="{{ card_url }}" class="article-card__title-link">
+        {{ card_title | escape }}
+      </a>
+    </{{ card_heading_tag }}>
+
+    {% if show_excerpt and card_excerpt != blank %}
+      <p class="article-card__excerpt">{{ card_excerpt }}</p>
+    {% endif %}
+  </div>
+
+  {% if show_read_more %}
+    <div class="article-card__footer{% if variant_mode == 'editorial_clean' %} article-card__footer--separated{% endif %}">
+      <a
+        href="{{ card_url }}"
+        class="article-card__read-more"
+        aria-label="{{ 'blog.read_more' | t | escape }}: {{ card_title | escape }}"
+      >
+        <span>{{ 'blog.read_more' | t }}</span>
+        <svg class="article-card__arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M1 7h24M19 1l6 6-6 6"/>
+        </svg>
+      </a>
+    </div>
+  {% endif %}
+</article>

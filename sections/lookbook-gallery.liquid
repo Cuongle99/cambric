@@ -1,0 +1,528 @@
+{{ 'section-lookbook-gallery.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'section-lookbook-gallery.js' | asset_url }}" defer></script>
+
+{% liquid
+  assign use_page_content = false
+  if section.settings.source == 'page_content'
+    assign use_page_content = true
+  endif
+
+  assign visible_count = 0
+  assign category_tokens = '|'
+  assign category_labels = ''
+  unless use_page_content
+    for block in section.blocks
+      if block.settings.image != blank
+        assign visible_count = visible_count | plus: 1
+      endif
+      assign raw_cat = block.settings.category | strip
+      if raw_cat != blank
+        assign cat_handle = raw_cat | handleize
+        assign cat_token = '|' | append: cat_handle | append: '|'
+        unless category_tokens contains cat_token
+          assign category_tokens = category_tokens | append: cat_handle | append: '|'
+          if category_labels == ''
+            assign category_labels = raw_cat
+          else
+            assign category_labels = category_labels | append: '||' | append: raw_cat
+          endif
+        endunless
+      endif
+    endfor
+  endunless
+
+  assign category_array = category_labels | split: '||'
+  assign show_filter_bar = false
+  if use_page_content == false and section.settings.show_filters and category_array.size >= 2 and visible_count > 0
+    assign show_filter_bar = true
+  endif
+
+  assign should_render = false
+  if visible_count > 0 or request.design_mode
+    assign should_render = true
+  endif
+  if use_page_content and page.content != blank
+    assign should_render = true
+  endif
+
+  assign aspect_setting = section.settings.aspect_ratio | default: 'portrait'
+  case aspect_setting
+    when 'editorial'
+      assign card_ratio = '4 / 5'
+    when 'square'
+      assign card_ratio = '1 / 1'
+    else
+      assign card_ratio = '3 / 4'
+  endcase
+
+  assign desktop_cols = section.settings.columns_desktop | default: 3 | plus: 0
+  assign heading_id = 'LookbookGalleryHeading-' | append: section.id
+%}
+
+{% if should_render %}
+  <lookbook-gallery
+    class="lookbook-gallery lookbook-gallery--{{ section.settings.color_scheme }}"
+    style="--lookbook-columns: {{ desktop_cols }}; --lookbook-pt: {{ section.settings.padding_top }}px; --lookbook-pb: {{ section.settings.padding_bottom }}px; --lookbook-ratio: {{ card_ratio }};"
+    data-lookbook-source="{{ section.settings.source | default: 'blocks' }}"
+    data-untitled="{{ 'lookbook_gallery.untitled_look' | t | escape }}"
+    data-view="{{ 'lookbook_gallery.view_details' | t | escape }}"
+    data-view-look="{{ 'lookbook_gallery.view_look' | t: title: '__TITLE__' | escape }}"
+    data-linked-label="{{ 'lookbook_gallery_links.view_linked_page' | t | escape }}"
+    data-counter-template="{{ 'lookbook_gallery.look_counter' | t: current: '__CURRENT__', total: '__TOTAL__' | escape }}"
+    data-shown-template="{{ 'lookbook_gallery.looks_shown' | t: count: '__COUNT__', total: '__TOTAL__' | escape }}"
+    data-section-id="{{ section.id }}"
+    {{ section.shopify_attributes }}
+  >
+    <div class="lookbook-gallery__inner">
+      {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank %}
+        <header class="lookbook-gallery__header" data-animate="fade-up">
+          {% if section.settings.eyebrow != blank %}
+            <p class="lookbook-gallery__eyebrow eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {% endif %}
+          {% if section.settings.heading != blank %}
+            <h2 class="lookbook-gallery__heading" id="{{ heading_id }}">{{ section.settings.heading | escape }}</h2>
+          {% endif %}
+          {% if section.settings.description != blank %}
+            <p class="lookbook-gallery__description">{{ section.settings.description | escape }}</p>
+          {% endif %}
+        </header>
+      {% endif %}
+
+      {% if show_filter_bar %}
+        <div class="lookbook-gallery__toolbar" data-animate="fade-up">
+          <div
+            class="lookbook-gallery__filters"
+            role="group"
+            aria-label="{{ 'lookbook_gallery.filter_label' | t | escape }}"
+          >
+            <button
+              type="button"
+              class="lookbook-gallery__filter is-active"
+              data-lookbook-filter="all"
+              aria-pressed="true"
+            >
+              <span>{{ 'lookbook_gallery.all_looks' | t }}</span>
+              <span class="lookbook-gallery__filter-count">{{ visible_count }}</span>
+            </button>
+            {% for cat_label in category_array %}
+              {% liquid
+                assign cat_slug = cat_label | handleize
+                assign cat_count = 0
+                for block in section.blocks
+                  assign block_cat_slug = block.settings.category | strip | handleize
+                  if block.settings.image != blank and block_cat_slug == cat_slug
+                    assign cat_count = cat_count | plus: 1
+                  endif
+                endfor
+              %}
+              {% if cat_count > 0 %}
+                <button
+                  type="button"
+                  class="lookbook-gallery__filter"
+                  data-lookbook-filter="{{ cat_slug }}"
+                  aria-pressed="false"
+                >
+                  <span>{{ cat_label | escape }}</span>
+                  <span class="lookbook-gallery__filter-count">{{ cat_count }}</span>
+                </button>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <p class="lookbook-gallery__count" data-lookbook-count aria-live="polite" aria-atomic="true">
+            {{ 'lookbook_gallery.looks_shown' | t: count: visible_count, total: visible_count }}
+          </p>
+        </div>
+      {% endif %}
+
+      {% if use_page_content and page.content == blank and request.design_mode %}
+        <p class="lookbook-gallery__editor-note">{{ 'lookbook_gallery_editor.add_content_images' | t }}</p>
+      {% elsif visible_count == 0 and request.design_mode and use_page_content == false %}
+        <p class="lookbook-gallery__editor-note">{{ 'lookbook_gallery.add_image' | t }}</p>
+      {% endif %}
+
+      {% if use_page_content and page.content != blank %}
+        <div class="lookbook-gallery__source rte" data-lookbook-page-content>
+          {{ page.content }}
+        </div>
+      {% endif %}
+
+      <div
+        class="lookbook-gallery__grid"
+        data-lookbook-grid
+        data-animate="stagger-up"
+        data-stagger-delay="0.06"
+        {% if use_page_content %}hidden{% endif %}
+      >
+        {% unless use_page_content %}
+          {% for block in section.blocks %}
+            {% liquid
+              assign look_image = block.settings.image
+              assign look_title = block.settings.title | strip
+              if look_title == blank
+                assign look_title = 'lookbook_gallery.untitled_look' | t
+              endif
+              assign look_alt = look_image.alt | default: look_title
+              assign look_category = block.settings.category | strip
+              assign look_category_slug = look_category | handleize
+              assign look_number = forloop.index | prepend: '0' | slice: -2, 2
+              assign is_featured = false
+              if block.settings.featured and desktop_cols >= 3
+                assign is_featured = true
+              endif
+
+              assign product_count = 0
+              for i in (1..4)
+                assign product_key = 'product_' | append: i
+                if block.settings[product_key] != blank
+                  assign product_count = product_count | plus: 1
+                endif
+              endfor
+
+              assign look_loading = 'lazy'
+              if section.index <= 2 and forloop.index <= desktop_cols
+                assign look_loading = 'eager'
+              endif
+
+              assign cta_label = 'lookbook_gallery.view_details' | t
+              if product_count > 0
+                assign cta_label = 'lookbook_gallery.shop_look' | t
+              endif
+              assign index_str = forloop.index0 | append: ''
+            %}
+            {% if look_image != blank or request.design_mode %}
+              <article
+                class="lookbook-gallery__card{% if is_featured %} lookbook-gallery__card--featured{% endif %}"
+                data-lookbook-card
+                data-look-index="{{ forloop.index0 }}"
+                data-look-category="{{ look_category_slug }}"
+                {{ block.shopify_attributes }}
+              >
+                {% if look_image != blank %}
+                  <a
+                    class="lookbook-gallery__trigger"
+                    href="{{ look_image | image_url: width: 1800 }}"
+                    data-lookbook-open
+                    style="--lookbook-focal: {{ look_image.presentation.focal_point | default: '50% 50%' }};"
+                    aria-label="{{ 'lookbook_gallery.view_look' | t: title: look_title | escape }}"
+                  >
+                    {% if is_featured %}
+                      {% assign card_sizes = '(min-width: 1100px) 66vw, (min-width: 750px) 100vw, 100vw' %}
+                      {{ look_image | image_url: width: 1500 | image_tag: class: 'lookbook-gallery__image', loading: look_loading, widths: '540, 750, 1100, 1500', sizes: card_sizes, alt: look_alt }}
+                    {% else %}
+                      {% assign card_sizes = '(min-width: 1100px) 33vw, (min-width: 750px) 50vw, 100vw' %}
+                      {{ look_image | image_url: width: 1100 | image_tag: class: 'lookbook-gallery__image', loading: look_loading, widths: '360, 540, 750, 1100', sizes: card_sizes, alt: look_alt }}
+                    {% endif %}
+
+                    {% if section.settings.show_look_index or look_category != blank %}
+                      <span class="lookbook-gallery__badges" aria-hidden="true">
+                        {% if section.settings.show_look_index %}
+                          <span class="lookbook-gallery__index">{{ look_number }}</span>
+                        {% endif %}
+                        {% if look_category != blank %}
+                          <span class="lookbook-gallery__category-tag">{{ look_category | escape }}</span>
+                        {% endif %}
+                      </span>
+                    {% endif %}
+
+                    <span class="lookbook-gallery__view">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                        <path d="M3 6h18"/>
+                        <path d="M16 10a4 4 0 0 1-8 0"/>
+                      </svg>
+                      <span>{{ cta_label }}</span>
+                      {% if product_count > 0 %}
+                        <span class="lookbook-gallery__view-count">({{ product_count }})</span>
+                      {% endif %}
+                    </span>
+                  </a>
+                {% else %}
+                  <div class="lookbook-gallery__placeholder">
+                    {% render 'apparel-placeholder', handle: 'lifestyle-1', class: 'lookbook-gallery__placeholder-svg', key: 'lookbook-gallery', index: index_str, block_id: block.id, item_id: '' %}
+                    <span class="lookbook-gallery__placeholder-label">{{ 'lookbook_gallery.add_image' | t }}</span>
+                  </div>
+                {% endif %}
+
+                <div class="lookbook-gallery__caption">
+                  <div class="lookbook-gallery__caption-head">
+                    <h3>{{ look_title | escape }}</h3>
+                    {% if product_count > 0 %}
+                      <span class="lookbook-gallery__pieces-meta">{{ 'lookbook_gallery.pieces_count' | t: count: product_count }}</span>
+                    {% endif %}
+                  </div>
+                  {% if block.settings.caption != blank %}
+                    <p>{{ block.settings.caption | escape }}</p>
+                  {% endif %}
+                  {% if product_count > 0 %}
+                    <ul class="lookbook-gallery__quick-links" role="list">
+                      {% for i in (1..4) %}
+                        {% assign product_key = 'product_' | append: i %}
+                        {% assign linked_product = block.settings[product_key] %}
+                        {% if linked_product != blank %}
+                          <li><a href="{{ linked_product.url }}">{{ linked_product.title | escape }}</a></li>
+                        {% endif %}
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+
+                {% if look_image != blank %}
+                  <template data-lookbook-content>
+                    <div class="lookbook-gallery__detail">
+                      <div class="lookbook-gallery__detail-media">
+                        {{ look_image | image_url: width: 1800 | image_tag: class: 'lookbook-gallery__detail-image', loading: 'lazy', widths: '750, 1100, 1500, 1800', sizes: '(min-width: 750px) 52vw, 100vw', alt: look_alt }}
+                      </div>
+                      <div class="lookbook-gallery__detail-copy">
+                        {% if section.settings.show_look_index or look_category != blank %}
+                          <p class="lookbook-gallery__detail-eyebrow eyebrow">
+                            {% if section.settings.show_look_index %}
+                              {{ 'lookbook_gallery.look_label' | t: number: look_number }}
+                            {% endif %}
+                            {% if section.settings.show_look_index and look_category != blank %} &middot; {% endif %}
+                            {% if look_category != blank %}{{ look_category | escape }}{% endif %}
+                          </p>
+                        {% endif %}
+                        <h2 id="LookbookDialogTitle-{{ section.id }}">{{ look_title | escape }}</h2>
+                        {% if block.settings.caption != blank %}
+                          <p class="lookbook-gallery__detail-caption">{{ block.settings.caption | escape }}</p>
+                        {% endif %}
+                        {% if block.settings.description != blank %}
+                          <div class="lookbook-gallery__detail-rte rte">{{ block.settings.description }}</div>
+                        {% endif %}
+
+                        {% if product_count > 0 %}
+                          <div class="lookbook-gallery__detail-products-head">
+                            <h3>{{ 'lookbook_gallery.shop_look' | t }}</h3>
+                            <span class="lookbook-gallery__pieces-meta">{{ 'lookbook_gallery.pieces_count' | t: count: product_count }}</span>
+                          </div>
+                          <ul class="lookbook-gallery__products" role="list">
+                            {% for i in (1..4) %}
+                              {% assign product_key = 'product_' | append: i %}
+                              {% assign linked_product = block.settings[product_key] %}
+                              {% if linked_product != blank %}
+                                {% liquid
+                                  assign product_variant = linked_product.selected_or_first_available_variant | default: linked_product.variants.first
+                                  assign product_image = product_variant.featured_image | default: linked_product.featured_image
+                                  assign product_alt = product_image.alt | default: linked_product.title
+                                  assign compare_price = product_variant.compare_at_price | default: linked_product.compare_at_price_max
+                                  assign current_price = product_variant.price | default: linked_product.price_min
+                                  assign is_on_sale = false
+                                  if compare_price > current_price
+                                    assign is_on_sale = true
+                                    assign save_pct = compare_price | minus: current_price | times: 100.0 | divided_by: compare_price | round
+                                  endif
+                                %}
+                                <li class="lookbook-gallery__product-row{% unless linked_product.available %} is-soldout{% endunless %}">
+                                  <a class="lookbook-gallery__product-thumb" href="{{ linked_product.url }}" tabindex="-1" aria-hidden="true">
+                                    {% if product_image != blank %}
+                                      {{ product_image | image_url: width: 200 | image_tag: loading: 'lazy', widths: '144, 200', sizes: '72px', alt: product_alt }}
+                                    {% else %}
+                                      {% assign linked_product_id_str = linked_product.id | append: '' %}
+                                      {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'lookbook-gallery__product-placeholder', key: 'lookbook-product', index: index_str, block_id: block.id, item_id: linked_product_id_str %}
+                                    {% endif %}
+                                  </a>
+
+                                  <div class="lookbook-gallery__product-info">
+                                    <a class="lookbook-gallery__product-title" href="{{ linked_product.url }}">
+                                      {{ linked_product.title | escape }}
+                                    </a>
+                                    <div class="lookbook-gallery__product-price">
+                                      {% if linked_product.price_varies %}
+                                        <span class="lookbook-gallery__price-current">
+                                          {{ linked_product.price_min | money }} &ndash; {{ linked_product.price_max | money }}
+                                        </span>
+                                      {% else %}
+                                        <span class="lookbook-gallery__price-current{% if is_on_sale %} is-sale{% endif %}">
+                                          {{ current_price | money }}
+                                        </span>
+                                      {% endif %}
+                                      {% if is_on_sale and linked_product.price_varies == false %}
+                                        <del class="lookbook-gallery__price-compare">{{ compare_price | money }}</del>
+                                        {% if save_pct > 0 %}
+                                          <span class="lookbook-gallery__price-badge">-{{ save_pct }}%</span>
+                                        {% endif %}
+                                      {% endif %}
+                                      {% unless linked_product.available %}
+                                        <span class="lookbook-gallery__soldout-badge">{{ 'products.sold_out' | t }}</span>
+                                      {% endunless %}
+                                    </div>
+                                  </div>
+
+                                  {% if section.settings.show_quick_shop %}
+                                    <div class="lookbook-gallery__product-action">
+                                      {% unless linked_product.available %}
+                                        <a class="button button--secondary lookbook-gallery__shop-btn" href="{{ linked_product.url }}">
+                                          {{ 'lookbook_gallery.view_product' | t }}
+                                        </a>
+                                      {% elsif linked_product.has_only_default_variant %}
+                                        <button
+                                          type="button"
+                                          class="button lookbook-gallery__shop-btn"
+                                          data-lookbook-add
+                                          data-variant-id="{{ product_variant.id }}"
+                                          data-min-qty="{{ product_variant.quantity_rule.min | default: 1 }}"
+                                          data-default-label="{{ 'lookbook_gallery.add_to_bag' | t | escape }}"
+                                          data-adding-label="{{ 'lookbook_gallery.adding' | t | escape }}"
+                                          data-added-label="{{ 'lookbook_gallery.added' | t | escape }}"
+                                          data-error-label="{{ 'lookbook_gallery.add_error' | t | escape }}"
+                                        >
+                                          {{ 'lookbook_gallery.add_to_bag' | t }}
+                                        </button>
+                                      {% else %}
+                                        <button
+                                          type="button"
+                                          class="button lookbook-gallery__shop-btn"
+                                          data-lookbook-quick-view
+                                          data-product-url="{{ linked_product.url }}"
+                                          aria-haspopup="dialog"
+                                        >
+                                          {{ 'lookbook_gallery.select_options' | t }}
+                                        </button>
+                                      {% endunless %}
+                                    </div>
+                                  {% endif %}
+                                </li>
+                              {% endif %}
+                            {% endfor %}
+                          </ul>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </template>
+                {% endif %}
+              </article>
+            {% endif %}
+          {% endfor %}
+        {% endunless %}
+      </div>
+
+      <div class="lookbook-gallery__empty" data-lookbook-empty hidden>
+        <p>{{ 'lookbook_gallery.empty_filter' | t }}</p>
+        <button type="button" class="button button--secondary" data-lookbook-reset>
+          {{ 'lookbook_gallery.reset_filter' | t }}
+        </button>
+      </div>
+    </div>
+
+    <dialog
+      class="lookbook-gallery__dialog"
+      data-lookbook-dialog
+      aria-labelledby="LookbookDialogTitle-{{ section.id }}"
+    >
+      <div class="lookbook-gallery__dialog-bar">
+        <div class="lookbook-gallery__dialog-nav" data-lookbook-nav hidden>
+          <button
+            type="button"
+            class="lookbook-gallery__nav-btn"
+            data-lookbook-prev
+            aria-label="{{ 'lookbook_gallery.previous_look' | t }}"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="lookbook-gallery__dialog-counter" data-lookbook-modal-counter></span>
+          <button
+            type="button"
+            class="lookbook-gallery__nav-btn"
+            data-lookbook-next
+            aria-label="{{ 'lookbook_gallery.next_look' | t }}"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="lookbook-gallery__close"
+          data-lookbook-close
+          aria-label="{{ 'accessibility.close' | t }}"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+      <div class="sr-only" role="status" aria-live="polite" data-lookbook-status></div>
+      <div data-lookbook-body></div>
+    </dialog>
+  </lookbook-gallery>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.lookbook_gallery",
+  "tag": "section",
+  "class": "section-lookbook-gallery",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "source",
+      "label": "t:labels.lookbook_source",
+      "options": [
+        { "value": "blocks", "label": "t:options.lookbook_source.blocks" },
+        { "value": "page_content", "label": "t:options.lookbook_source.page_content" }
+      ],
+      "default": "blocks"
+    },
+    { "type": "text", "id": "eyebrow", "label": "t:labels.eyebrow" },
+    { "type": "text", "id": "heading", "label": "t:labels.heading" },
+    { "type": "textarea", "id": "description", "label": "t:labels.description" },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "t:labels.image_ratio",
+      "options": [
+        { "value": "portrait", "label": "t:options.lookbook_aspect_ratio.portrait" },
+        { "value": "editorial", "label": "t:options.lookbook_aspect_ratio.editorial" },
+        { "value": "square", "label": "t:options.lookbook_aspect_ratio.square" }
+      ],
+      "default": "portrait"
+    },
+    { "type": "range", "id": "columns_desktop", "label": "t:labels.desktop_columns", "min": 2, "max": 4, "step": 1, "default": 3 },
+    { "type": "checkbox", "id": "show_filters", "label": "t:labels.show_look_filters", "default": true },
+    { "type": "checkbox", "id": "show_look_index", "label": "t:labels.show_look_index", "default": true },
+    { "type": "checkbox", "id": "show_quick_shop", "label": "t:labels.show_quick_shop", "default": true },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "options": [
+        { "value": "default", "label": "t:options.color_scheme.default" },
+        { "value": "surface", "label": "t:options.color_scheme.surface" }
+      ],
+      "default": "default"
+    },
+    { "type": "range", "id": "padding_top", "label": "t:labels.padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom", "label": "t:labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 88 }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "t:general.look",
+      "limit": 24,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+        { "type": "text", "id": "category", "label": "t:labels.category" },
+        { "type": "text", "id": "title", "label": "t:labels.title" },
+        { "type": "text", "id": "caption", "label": "t:labels.caption" },
+        { "type": "richtext", "id": "description", "label": "t:labels.description" },
+        { "type": "checkbox", "id": "featured", "label": "t:labels.featured_look", "default": false },
+        { "type": "product", "id": "product_1", "label": "t:labels.lookbook_product_first" },
+        { "type": "product", "id": "product_2", "label": "t:labels.lookbook_product_second" },
+        { "type": "product", "id": "product_3", "label": "t:labels.lookbook_product_third" },
+        { "type": "product", "id": "product_4", "label": "t:labels.lookbook_product_fourth" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.lookbook_gallery",
+      "blocks": [
+        { "type": "look" },
+        { "type": "look" },
+        { "type": "look" }
+      ]
+    }
+  ]
+}
+{% endschema %}

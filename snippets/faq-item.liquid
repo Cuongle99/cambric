@@ -1,0 +1,59 @@
+{% doc %}
+  Renders a single FAQ accordion item inside <faq-section>.
+
+  @param {block} block - The faq_item block object.
+  @param {string} item_id - Unique DOM id for anchor deep-linking.
+  @param {string} question - Plain question text (escaped at render).
+  @param {string} answer - Rich text answer HTML or fallback page content.
+  @param {boolean} is_valid - Whether both question and answer have content.
+  @param {string} icon_style - Toggle icon variant ('chevron' or 'plus').
+  @param {boolean} enable_schema - Output FAQ structured data for this question.
+{% enddoc %}
+
+<details
+  class="faq-section__item{% unless is_valid %} faq-section__item--incomplete{% endunless %}"
+  id="{{ item_id | escape }}"
+  data-faq-item
+  data-faq-valid="{{ is_valid }}"
+  data-block-id="{{ block.id | escape }}"
+  {% if block.settings.open_by_default %}open{% endif %}
+  {{ block.shopify_attributes }}
+>
+  <summary class="faq-section__summary">
+    <span class="faq-section__question">
+      {% if question != blank %}
+        {{ question | escape }}
+      {% else %}
+        {{ 'faq.untitled_question' | t }}
+      {% endif %}
+    </span>
+    <span class="faq-section__icon" aria-hidden="true">
+      {% if icon_style == 'plus' %}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path class="faq-section__icon-plus-v" d="M12 5v14"/>
+          <path class="faq-section__icon-plus-h" d="M5 12h14"/>
+        </svg>
+      {% else %}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      {% endif %}
+    </span>
+  </summary>
+  <div class="faq-section__panel">
+    <div class="faq-section__panel-inner">
+      <div class="faq-section__answer rte" data-faq-answer>
+        {% if answer != blank %}
+          {{ answer }}
+        {% else %}
+          <p class="faq-section__item-notice">{{ 'faq.item_setup_notice' | t }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% if is_valid and enable_schema %}
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":{{ question | json }},"acceptedAnswer":{"@type":"Answer","text":{{ answer | json }} }}]}
+    </script>
+  {% endif %}
+</details>

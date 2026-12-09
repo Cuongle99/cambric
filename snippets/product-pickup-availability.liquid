@@ -1,0 +1,17 @@
+{% doc %}
+  Displays actual pickup locations for the selected variant.
+  @param {variant} variant - Selected variant.
+{% enddoc %}
+{% assign pickup_locations = variant.store_availabilities | where: 'pick_up_enabled', true %}
+{% if pickup_locations.size > 0 %}
+  <div class="pdp__pickup">
+    <h2>{{ 'products.pickup_availability.title' | t }}</h2>
+    {% assign first_location = pickup_locations | first %}
+    <p>{% if first_location.available %}{{ 'products.pickup_availability.available_at' | t: location: first_location.location.name }} · {{ first_location.pick_up_time }}{% else %}{{ 'products.pickup_availability.unavailable_at' | t: location: first_location.location.name }}{% endif %}</p>
+    {% if pickup_locations.size > 1 %}
+      <details><summary>{{ 'products.pickup_availability.view_locations' | t }}</summary>
+        <ul>{% for availability in pickup_locations %}<li><strong>{{ availability.location.name | escape }}</strong> — {% if availability.available %}{{ availability.pick_up_time }}{% else %}{{ 'products.sold_out' | t }}{% endif %}<br>{{ availability.location.address | format_address }}</li>{% endfor %}</ul>
+      </details>
+    {% endif %}
+  </div>
+{% endif %}

@@ -1,0 +1,69 @@
+{% doc %}
+  Renders the shared carousel frame for product sections with dynamic product sources.
+  @param {section} section - Section settings and identifier.
+  @param {string} cards - Rendered product carousel items.
+  @param {number} product_count - Number of rendered products.
+  @param {boolean} [recent_track] - Marks the track for recently viewed products.
+{% enddoc %}
+{% liquid
+  assign desktop_cols = section.settings.desktop_columns | default: 4 | plus: 0
+  assign initial_pages = product_count | minus: desktop_cols | plus: 1
+  if initial_pages < 1
+    assign initial_pages = 1
+  endif
+  assign heading_id = 'ProductCarouselHeading-' | append: section.id
+  assign track_id = 'ProductCarouselTrack-' | append: section.id
+%}
+<product-carousel
+  class="product-carousel"
+  role="region"
+  aria-roledescription="carousel"
+  data-section-id="{{ section.id }}"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-autoplay-interval="{{ section.settings.autoplay_interval | times: 1000 }}"
+  style="--pc-desktop-columns: {{ section.settings.desktop_columns | default: 4 }}; --pc-mobile-columns: {{ section.settings.mobile_columns | default: '1.3' }}; --pc-progress-size: {{ 100.0 | divided_by: initial_pages }}%;"
+  {% if section.settings.heading != blank %}aria-labelledby="{{ heading_id }}"{% else %}aria-label="{{ 'products.carousel_label' | t | escape }}"{% endif %}
+>
+  <div class="product-carousel__inner">
+    {% if section.settings.heading != blank or section.settings.eyebrow != blank or section.settings.description != blank %}
+      <div class="product-carousel__header product-carousel__header--{{ section.settings.text_alignment | default: 'left' }}" data-animate="fade-up">
+        <div class="product-carousel__header-content">
+          {% if section.settings.eyebrow != blank %}
+            <span class="product-carousel__eyebrow eyebrow">{{ section.settings.eyebrow | escape }}</span>
+          {% endif %}
+          {% if section.settings.heading != blank %}
+            <h2 class="product-carousel__heading" id="{{ heading_id }}">{{ section.settings.heading | escape }}</h2>
+          {% endif %}
+          {% if section.settings.description != blank %}
+            <p class="product-carousel__description">{{ section.settings.description | escape }}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="product-carousel__viewport">
+      <div class="product-carousel__track" id="{{ track_id }}" data-carousel-track{% if recent_track %} data-recent-track{% endif %} data-animate="stagger-up" data-stagger-delay="0.06" role="list" tabindex="0">
+        {{ cards }}
+      </div>
+    </div>
+
+    <div class="product-carousel__footer">
+      <div class="product-carousel__counter" aria-live="polite">
+        <span class="product-carousel__counter-current" data-carousel-current data-carousel-counter-current>01</span>
+        <span class="product-carousel__counter-divider">/</span>
+        <span class="product-carousel__counter-total" data-carousel-counter-total>{{ initial_pages | prepend: '0' | slice: -2, 2 }}</span>
+      </div>
+      <div class="product-carousel__progress" data-carousel-progress role="progressbar" aria-label="{{ 'products.carousel_progress' | t | escape }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ 100 | divided_by: initial_pages }}">
+        <span class="product-carousel__progress-fill" data-carousel-progress-fill style="width: var(--pc-progress-size);"></span>
+      </div>
+      <div class="product-carousel__controls">
+        <button type="button" class="product-carousel__button product-carousel__button--prev" data-carousel-prev data-magnetic aria-controls="{{ track_id }}" aria-label="{{ 'accessibility.previous_slide' | t | escape }}" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        </button>
+        <button type="button" class="product-carousel__button product-carousel__button--next" data-carousel-next data-magnetic aria-controls="{{ track_id }}" aria-label="{{ 'accessibility.next_slide' | t | escape }}"{% if product_count <= 1 %} disabled{% endif %}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</product-carousel>

@@ -1,0 +1,187 @@
+/* Editorial Split Section — Asymmetric Overlapping Story Feature */
+
+.editorial-split {
+  --esplit-surface: var(--color-surface, #f4f4f4);
+  --esplit-card-border: transparent;
+
+  display: block;
+  width: 100%;
+  background-color: var(--esplit-bg);
+  color: var(--esplit-heading);
+  padding-top: var(--esplit-pt, 48px);
+  padding-bottom: var(--esplit-pb, 48px);
+}
+
+.editorial-split--card-surface {
+  --esplit-card-border: var(--esplit-card-border-color);
+}
+
+.editorial-split__inner {
+  width: min(100% - 48px, 1440px);
+  margin-inline: auto;
+}
+
+.editorial-split__stage {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+}
+
+.editorial-split__media {
+  position: relative;
+  grid-row: 1;
+  align-self: stretch;
+  min-height: clamp(560px, 48vw, 680px);
+  background-color: var(--esplit-surface);
+  overflow: hidden;
+}
+
+.editorial-split--image_left .editorial-split__media {
+  grid-column: 1 / 9;
+}
+
+.editorial-split--image_right .editorial-split__media {
+  grid-column: 5 / 13;
+}
+
+.editorial-split__image,
+.editorial-split__placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--esplit-focal, 50% 50%);
+  display: block;
+}
+
+.editorial-split__card {
+  position: relative;
+  z-index: 2;
+  grid-row: 1;
+  margin-block: clamp(72px, 6.5vw, 108px);
+  background-color: var(--esplit-card-bg);
+  border: 1px solid var(--esplit-card-border);
+  padding: clamp(32px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.editorial-split--image_left .editorial-split__card {
+  grid-column: 7 / 13;
+}
+
+.editorial-split--image_right .editorial-split__card {
+  grid-column: 1 / 7;
+}
+
+.editorial-split__eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--esplit-eyebrow);
+}
+
+.editorial-split__heading {
+  margin: 0;
+  font-size: var(--font-heading-h2-size);
+  line-height: var(--font-heading-h2-line-height, 1.15);
+  letter-spacing: var(--font-heading-h2-letter-spacing, -0.02em);
+  color: var(--esplit-heading);
+}
+
+.editorial-split__body {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: var(--esplit-body);
+  max-width: 48ch;
+}
+
+.editorial-split__cta {
+  margin-top: 4px;
+  --button-secondary-bg: var(--esplit-button-bg);
+  --button-secondary-text: var(--esplit-button-text);
+  --button-secondary-border: var(--esplit-button-border);
+  --button-secondary-hover-bg: var(--esplit-button-bg);
+  --button-secondary-hover-text: var(--esplit-button-text);
+}
+
+.editorial-split__cta-icon {
+  transition: transform var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editorial-split__cta:hover .editorial-split__cta-icon {
+    transform: translate3d(2px, -2px, 0);
+  }
+}
+
+@media (max-width: 1099px) {
+  .editorial-split--image_left .editorial-split__media {
+    grid-column: 1 / 8;
+  }
+
+  .editorial-split--image_left .editorial-split__card {
+    grid-column: 6 / 13;
+  }
+
+  .editorial-split--image_right .editorial-split__media {
+    grid-column: 6 / 13;
+  }
+
+  .editorial-split--image_right .editorial-split__card {
+    grid-column: 1 / 8;
+  }
+}
+
+@media (max-width: 899px) {
+  .editorial-split {
+    padding-top: var(--esplit-pt-mobile, 36px);
+    padding-bottom: var(--esplit-pb-mobile, 36px);
+  }
+
+  .editorial-split__inner {
+    width: min(100% - 32px, 1440px);
+  }
+
+  .editorial-split__stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .editorial-split__media,
+  .editorial-split--image_left .editorial-split__media,
+  .editorial-split--image_right .editorial-split__media {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .editorial-split__card,
+  .editorial-split--image_left .editorial-split__card,
+  .editorial-split--image_right .editorial-split__card {
+    grid-column: 1;
+    grid-row: 2;
+    margin-block: 0;
+    padding: 28px 0 0;
+    border: 0;
+    gap: 18px;
+  }
+
+  .editorial-split--card-surface .editorial-split__card {
+    padding: 24px 20px;
+    border: 1px solid var(--esplit-card-border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-split__cta-icon {
+    transition: none;
+  }
+}

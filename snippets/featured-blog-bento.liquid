@@ -1,0 +1,134 @@
+{% doc %}
+  Renders the Bento Box layout for the blog section.
+
+  @param {blog} blog_obj - The Shopify blog object
+  @param {boolean} has_articles - Whether the blog has articles
+  @param {boolean} show_date - Whether to show publication date
+  @param {boolean} show_tags - Whether to show category tags
+  @param {boolean} show_excerpt - Whether to show excerpt
+{% enddoc %}
+
+<div class="featured-blog__bento">
+  {% if has_articles %}
+    {% for article in blog_obj.articles limit: 3 %}
+      {% liquid
+        assign is_bento_lead = false
+        if forloop.first
+          assign is_bento_lead = true
+        endif
+        assign bento_tag = article.tags.first
+        assign bento_date = article.published_at | time_tag: format: 'date'
+      %}
+      <a
+        href="{{ article.url }}"
+        class="featured-blog__bento-card{% if is_bento_lead %} featured-blog__bento-card--lead{% endif %}"
+      >
+        {% if is_bento_lead %}
+          <div class="featured-blog__bento-bg">
+            {% if article.image != blank %}
+              {{
+                article.image
+                | image_url: width: 1400
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '480, 720, 960, 1200, 1400',
+                  sizes: '(min-width: 990px) 66vw, 100vw',
+                  alt: article.image.alt | default: article.title
+              }}
+            {% else %}
+              {% render 'apparel-placeholder', handle: 'blog-apparel-1', class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-bento-1', index: forloop.index0, block_id: block.id, item_id: nil %}
+            {% endif %}
+            <div class="featured-blog__bento-overlay"></div>
+          </div>
+        {% else %}
+          <div class="featured-blog__bento-media">
+            {% if article.image != blank %}
+              {{
+                article.image
+                | image_url: width: 800
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '320, 480, 640, 800',
+                  sizes: '(min-width: 990px) 33vw, 100vw',
+                  alt: article.image.alt | default: article.title
+              }}
+            {% else %}
+              {% render 'apparel-placeholder', handle: 'blog-apparel-2', class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-bento-2', index: forloop.index0, block_id: block.id, item_id: nil %}
+            {% endif %}
+            {% if show_tags and bento_tag != blank %}
+              <span class="article-card__badge">{{ bento_tag | escape }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="featured-blog__bento-content">
+          <div class="article-card__meta">
+            {% if is_bento_lead and show_tags and bento_tag != blank %}
+              <span class="article-card__badge" style="position: static; margin-right: 6px;">{{ bento_tag | escape }}</span>
+            {% endif %}
+            {% if show_date %}<span>{{ bento_date }}</span>{% endif %}
+          </div>
+          <h3 class="featured-blog__bento-title">{{ article.title | escape }}</h3>
+          {% if show_excerpt %}
+            <p class="featured-blog__bento-excerpt">{{ article.excerpt_or_content | strip_html | truncatewords: 22 }}</p>
+          {% endif %}
+          <div class="featured-blog__bento-footer">
+            <span class="article-card__read-more">{{ 'blog.read_more' | t }} →</span>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  {% else %}
+    <a href="#" class="featured-blog__bento-card featured-blog__bento-card--lead">
+      <div class="featured-blog__bento-bg">
+        {% render 'apparel-placeholder', handle: 'blog-apparel-1', class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-bento-3', block_id: block.id, item_id: nil %}
+        <div class="featured-blog__bento-overlay"></div>
+      </div>
+      <div class="featured-blog__bento-content">
+        <div class="article-card__meta">
+          <span class="article-card__badge" style="position: static; margin-right: 6px;">Innovation</span>
+          <span>{{ 'now' | time_tag: format: 'date' }}</span>
+        </div>
+        <h3 class="featured-blog__bento-title">Getting Started: A Short Introduction to Our Store</h3>
+        <p class="featured-blog__bento-excerpt">A short introduction to what we do and what you can expect from our store.</p>
+        <div class="featured-blog__bento-footer">
+          <span class="article-card__read-more">{{ 'blog.read_more' | t }} →</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="featured-blog__bento-card">
+      <div class="featured-blog__bento-media">
+        {% render 'apparel-placeholder', handle: 'blog-apparel-2', class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-bento-4', block_id: block.id, item_id: nil %}
+        <span class="article-card__badge">Materials</span>
+      </div>
+      <div class="featured-blog__bento-content">
+        <div class="article-card__meta">
+          <span>{{ 'now' | time_tag: format: 'date' }}</span>
+        </div>
+        <h3 class="featured-blog__bento-title">Behind the Scenes: How We Choose Our Products</h3>
+        <p class="featured-blog__bento-excerpt">A look at how we select products and the standards we hold them to.</p>
+        <div class="featured-blog__bento-footer">
+          <span class="article-card__read-more">{{ 'blog.read_more' | t }} →</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="featured-blog__bento-card">
+      <div class="featured-blog__bento-media">
+        {% render 'apparel-placeholder', handle: 'blog-apparel-3', class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-bento-5', block_id: block.id, item_id: nil %}
+        <span class="article-card__badge">Culture</span>
+      </div>
+      <div class="featured-blog__bento-content">
+        <div class="article-card__meta">
+          <span>{{ 'now' | time_tag: format: 'date' }}</span>
+        </div>
+        <h3 class="featured-blog__bento-title">Design Notes: Thoughtful Details for Everyday Use</h3>
+        <p class="featured-blog__bento-excerpt">Why simple, well-considered details make everyday products better.</p>
+        <div class="featured-blog__bento-footer">
+          <span class="article-card__read-more">{{ 'blog.read_more' | t }} →</span>
+        </div>
+      </div>
+    </a>
+  {% endif %}
+</div>

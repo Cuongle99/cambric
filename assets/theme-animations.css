@@ -1,0 +1,95 @@
+/**
+ * Theme GSAP Animations Stylesheet
+ * Shopify Theme Store Compliant
+ * Ensures 100% accessible progressive enhancement and zero layout shift.
+ */
+
+/* Fallback: when animations are disabled or before script initializes */
+[data-animate] {
+  opacity: 1;
+}
+
+/* Progressive enhancement: only apply hiding/transition styles once JS confirms GSAP is ready */
+@media (prefers-reduced-motion: no-preference) {
+  html.animations-enabled [data-animate="fade-up"]:not(.is-animated),
+  html.animations-enabled [data-animate="fade-down"]:not(.is-animated),
+  html.animations-enabled [data-animate="fade-in"]:not(.is-animated),
+  html.animations-enabled [data-animate="scale-up"]:not(.is-animated),
+  html.animations-enabled [data-animate="stagger-up"]:not(.is-animated) > *,
+  html.animations-enabled [data-animate="stagger-fade"]:not(.is-animated) > * {
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* Parallax media containers */
+  [data-animate="parallax"]:not(.campaign-media) {
+    overflow: hidden;
+    position: relative;
+  }
+
+  [data-animate="parallax"]:not(.campaign-media) > img,
+  [data-animate="parallax"]:not(.campaign-media) > picture,
+  [data-animate="parallax"]:not(.campaign-media) > picture > img,
+  [data-animate="parallax"]:not(.campaign-media) > video,
+  [data-animate="parallax"]:not(.campaign-media) .parallax-media {
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* Magnetic button subtle touch */
+  [data-magnetic] {
+    will-change: transform;
+    touch-action: manipulation;
+  }
+
+  :is(a, span)[data-magnetic] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Smooth clip reveal */
+  [data-animate="clip-reveal"] {
+    clip-path: inset(100% 0 0 0);
+    will-change: clip-path;
+  }
+
+  /* Interactive smooth hover on category cards & products */
+  .category-card {
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
+  }
+
+  .category-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .category-card img,
+  .category-card svg {
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .category-card:hover img,
+  .category-card:hover svg {
+    transform: scale(1.08);
+  }
+}
+
+/* Reduced motion accessibility compliance: strictly honor user preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-animate],
+  [data-animate] > *,
+  [data-magnetic] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    will-change: auto !important;
+  }
+}

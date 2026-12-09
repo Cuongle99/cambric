@@ -1,0 +1,64 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "collection-banner",
+      "settings": {
+        "text_alignment": "left",
+        "content_position": "bottom",
+        "height_desktop": 360,
+        "height_mobile": 240,
+        "overlay_opacity": 15,
+        "overlay_style": "gradient",
+        "overlay_color": "#000000",
+        "text_color": "#ffffff",
+        "show_breadcrumbs": true,
+        "show_description": true,
+        "show_product_count": false,
+        "show_subcollections": true,
+        "show_badge": false,
+        "custom_image": "shopify://shop_images/breadcrumb-background.webp",
+        "subcollections_menu": ""
+      }
+    },
+    "main": {
+      "type": "main-list-collections",
+      "settings": {
+        "show_header": false,
+        "subheading": "",
+        "heading": "Collections",
+        "description": "",
+        "text_alignment": "left",
+        "show_breadcrumbs": false,
+        "show_collection_count": true,
+        "display_type": "all",
+        "collections": [],
+        "collections_per_page": 20,
+        "columns_desktop": 5,
+        "columns_mobile": "1",
+        "image_ratio": "square",
+        "image_fit": "contain",
+        "show_product_count": true,
+        "show_description": false,
+        "fallback_to_product_image": true,
+        "color_background": "#ffffff",
+        "color_text": "#1b1b1b",
+        "card_media_background": "#ffffff",
+        "padding_top": 48,
+        "padding_bottom": 80
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "main"
+  ]
+}

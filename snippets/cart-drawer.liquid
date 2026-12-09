@@ -1,0 +1,190 @@
+{% doc %}
+  Renders the cart dialog and its translated JavaScript configuration.
+{% enddoc %}
+
+{% assign look_count = 0 %}
+{% if settings.enable_cart_upsell and cart.item_count > 0 %}
+  {% liquid
+    assign cart_product_ids = '|'
+    for line in cart.items
+      assign cart_product_ids = cart_product_ids | append: line.product_id | append: '|'
+    endfor
+    assign shown_product_ids = '|'
+  %}
+  {% capture look_cards %}
+    {% for line in cart.items %}
+      {% assign look_products = line.product.metafields.custom.complete_the_look.value %}
+      {% for look_product in look_products %}
+        {% if look_count >= 4 %}{% break %}{% endif %}
+        {% if look_product != blank and look_product.available %}
+          {% assign product_token = look_product.id | append: '|' | prepend: '|' %}
+          {% unless cart_product_ids contains product_token %}
+            {% unless shown_product_ids contains product_token %}
+              {% assign shown_product_ids = shown_product_ids | append: look_product.id | append: '|' %}
+              {% assign look_count = look_count | plus: 1 %}
+              <li class="cart-drawer__look-card">
+                <div class="cart-drawer__look-media">
+                  <a class="cart-drawer__look-image" href="{{ look_product.url }}" tabindex="-1" aria-hidden="true">
+                    {% if look_product.featured_image != blank %}
+                      {% assign image_alt = look_product.featured_image.alt | default: look_product.title %}
+                      {{ look_product.featured_image | image_url: width: 320 | image_tag: alt: image_alt, loading: 'lazy', widths: '160, 320', sizes: '76px' }}
+                    {% else %}
+                      <span class="cart-drawer__look-image-placeholder" aria-hidden="true">
+                        {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'placeholder-svg', key: 'cart-drawer-1', index: forloop.index0, block_id: block.id %}
+                      </span>
+                    {% endif %}
+                  </a>
+                  {% if look_product.compare_at_price > look_product.price %}
+                    {% assign look_savings_pct = look_product.compare_at_price | minus: look_product.price | times: 100.0 | divided_by: look_product.compare_at_price | round %}
+                    <span class="cart-drawer__look-badge">
+                      -{{ look_savings_pct }}%
+                    </span>
+                  {% endif %}
+                </div>
+                <div class="cart-drawer__look-card-info">
+                  <h4 class="cart-drawer__look-title">
+                    <a class="cart-drawer__look-name" href="{{ look_product.url }}">{{ look_product.title | escape }}</a>
+                  </h4>
+                  <div class="cart-drawer__look-price-row">
+                    <span class="cart-drawer__look-price{% if look_product.compare_at_price > look_product.price %} cart-drawer__look-price--sale{% endif %}">
+                      {% if look_product.price_varies %}{{ 'cart.complete_the_look_from' | t }} {% endif %}{{ look_product.price | money }}
+                    </span>
+                    {% if look_product.compare_at_price > look_product.price %}
+                      <s class="cart-drawer__look-compare-price">{{ look_product.compare_at_price | money }}</s>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="cart-drawer__look-action">
+                  {% if look_product.requires_selling_plan %}
+                    <a class="cart-drawer__look-choice" href="{{ look_product.url }}" aria-label="{{ 'cart.choose_options' | t }}: {{ look_product.title | escape }}">
+                      <span class="product-carousel-card__add-btn-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="9" cy="21" r="1"/>
+                          <circle cx="20" cy="21" r="1"/>
+                          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                          <path d="M12 9v4m-2-2h4"/>
+                        </svg>
+                      </span>
+                      <span class="sr-only">{{ 'cart.choose_options' | t }}</span>
+                    </a>
+                  {% else %}
+                    {% render 'product-card-quick-add', card_product: look_product, icon_only: true %}
+                  {% endif %}
+                </div>
+              </li>
+            {% endunless %}
+          {% endunless %}
+        {% endif %}
+      {% endfor %}
+      {% if look_count >= 4 %}{% break %}{% endif %}
+    {% endfor %}
+  {% endcapture %}
+{% endif %}
+
+<div class="cart-drawer-shell" id="cartDrawerShell" hidden>
+  <div class="cart-drawer__overlay" data-cart-close></div>
+  <div class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" aria-hidden="true" tabindex="-1">
+    <header class="cart-drawer__header">
+      <h2 id="cartDrawerTitle">{{ 'cart.title' | t }} <span id="cartDrawerCount">({{ cart.item_count }})</span></h2>
+      <button type="button" class="cart-drawer__icon-button" data-cart-close aria-label="{{ 'accessibility.close' | t }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </header>
+    <div class="cart-drawer__shipping" id="cartDrawerShipping" hidden>
+      <p id="cartDrawerShippingText"></p>
+      <div class="cart-drawer__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="cartDrawerShippingText"><span id="cartDrawerProgress"></span></div>
+    </div>
+    <div class="cart-drawer__announcement" id="cartDrawerAnnouncement" hidden></div>
+    <div class="cart-drawer__scroll">
+      <div class="cart-drawer__items" id="cartDrawerItems"></div>
+      <div class="cart-drawer__look-container" id="cartDrawerUpsell" data-cart-product-ids="{% for line in cart.items %}{{ line.product_id }}{% unless forloop.last %},{% endunless %}{% endfor %}"{% if look_count == 0 %} hidden{% endif %}>
+        {% if look_count > 0 %}
+          <section class="cart-drawer__look" aria-labelledby="cartCompleteLookTitle">
+            <div class="cart-drawer__look-header">
+              <div>
+                <h3 id="cartCompleteLookTitle">
+                  {% if settings.cart_upsell_heading != blank %}{{ settings.cart_upsell_heading | escape }}{% else %}{{ 'cart.complete_the_look' | t }}{% endif %}
+                </h3>
+                {% if settings.cart_upsell_text != blank %}<p>{{ settings.cart_upsell_text | escape }}</p>{% endif %}
+              </div>
+              <div class="cart-drawer__look-controls" data-look-controls>
+                <button type="button" data-look-prev aria-label="{{ 'cart.complete_the_look_previous' | t }}" aria-controls="cartCompleteLookTrack">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" data-look-next aria-label="{{ 'cart.complete_the_look_next' | t }}" aria-controls="cartCompleteLookTrack">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+            <ul class="cart-drawer__look-track" id="cartCompleteLookTrack" data-look-track>{{ look_cards }}</ul>
+          </section>
+        {% endif %}
+      </div>
+      <div class="cart-drawer__summary" id="cartDrawerSummary" hidden></div>
+      {% if settings.enable_cart_note %}
+        <details class="cart-drawer__note" id="cartDrawerNoteDetails">
+          <summary>{{ 'cart.order_note' | t }}</summary>
+          <label for="cartDrawerNote" class="sr-only">{{ 'cart.order_note' | t }}</label>
+          <textarea id="cartDrawerNote" name="note" rows="3" placeholder="{{ 'cart.order_note' | t }}"></textarea>
+        </details>
+      {% endif %}
+    </div>
+    <div class="cart-drawer__footer" id="cartDrawerFooter" hidden>
+      <div class="cart-drawer__footer-total" id="cartDrawerFooterTotal"></div>
+      <form action="{{ routes.cart_url }}" method="post" id="cartDrawerForm">
+        <input type="hidden" name="note" id="cartDrawerHiddenNote">
+        <button class="cart-drawer__checkout" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
+      </form>
+      {% if additional_checkout_buttons %}
+        <div class="cart-drawer__accelerated">{{ content_for_additional_checkout_buttons }}</div>
+      {% endif %}
+      <a class="cart-drawer__view" href="{{ routes.cart_url }}">{{ 'cart.view_cart' | t }}</a>
+      {% if settings.cart_guarantee_1 != blank or settings.cart_guarantee_2 != blank or settings.cart_guarantee_3 != blank %}
+        <div class="cart-drawer__trust">
+          {% if settings.cart_guarantee_1 != blank %}<span>{{ settings.cart_guarantee_1 | escape }}</span>{% endif %}
+          {% if settings.cart_guarantee_2 != blank %}<span>{{ settings.cart_guarantee_2 | escape }}</span>{% endif %}
+          {% if settings.cart_guarantee_3 != blank %}<span>{{ settings.cart_guarantee_3 | escape }}</span>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+    <p class="sr-only" id="cartDrawerStatus" role="status" aria-live="polite"></p>
+    <p class="cart-drawer__error" id="cartDrawerError" role="alert" hidden></p>
+  </div>
+</div>
+{%- capture apparel_placeholder_html -%}{%- render 'apparel-placeholder', handle: 'product-apparel-1', class: 'cart-drawer__item-placeholder-svg', key: 'cart-drawer-config' -%}{%- endcapture -%}
+<script type="application/json" id="cartDrawerConfig">
+  {
+    "root": {{ routes.root_url | json }},
+    "cartUrl": {{ routes.cart_url | json }},
+    "moneyFormat": {{ shop.money_format | json }},
+    "shopCurrency": {{ shop.currency | json }},
+    "taxesIncluded": {{ cart.taxes_included | json }},
+    "freeShipping": {{ settings.enable_free_shipping_bar | json }},
+    "threshold": {{ settings.free_shipping_threshold | default: 0 | json }},
+    "announcement": {{ settings.cart_announcement_text | json }},
+    "lookEnabled": {{ settings.enable_cart_upsell | json }},
+    "placeholderHtml": {{ apparel_placeholder_html | json }},
+    "strings": {
+      "empty": {{ 'cart.empty' | t | json }},
+      "continue": {{ 'cart.continue_shopping' | t | json }},
+      "subtotal": {{ 'cart.subtotal' | t | json }},
+      "discount": {{ 'cart.discount' | t | json }},
+      "shipping": {{ 'cart.shipping' | t | json }},
+      "shippingCalculated": {{ 'cart.shipping_calculated' | t | json }},
+      "calculated": {{ 'cart.taxes_calculated' | t | json }},
+      "taxesIncluded": {{ 'cart.taxes_included' | t | json }},
+      "unlocked": {{ 'cart.free_shipping_unlocked' | t | json }},
+      "remaining": {{ 'cart.free_shipping_remaining' | t: amount: '__AMOUNT__' | json }},
+      "summary": {{ 'cart.order_summary' | t | json }},
+      "quantity": {{ 'cart.quantity' | t | json }},
+      "remove": {{ 'cart.remove' | t | json }},
+      "decrease": {{ 'cart.decrease_quantity' | t: title: '__TITLE__' | json }},
+      "increase": {{ 'cart.increase_quantity' | t: title: '__TITLE__' | json }},
+      "unitPrice": {{ 'cart.unit_price' | t | json }},
+      "saving": {{ 'cart.off_badge' | t: percent: '__PERCENT__' | json }},
+      "error": {{ 'cart.update_error' | t | json }},
+      "updated": {{ 'cart.updated' | t | json }},
+      "saved": {{ 'cart.note_saved' | t | json }}
+    }
+  }
+</script>

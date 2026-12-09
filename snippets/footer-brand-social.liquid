@@ -1,0 +1,33 @@
+{% doc %}
+  Renders only social profiles configured in theme settings.
+{% enddoc %}
+{% liquid
+  assign has_social_links = false
+  if settings.social_facebook_link != blank or settings.social_x_link != blank or settings.social_instagram_link != blank or settings.social_youtube_link != blank or settings.social_tiktok_link != blank
+    assign has_social_links = true
+  endif
+%}
+{% if has_social_links %}
+  <nav class="footer-brand__social" aria-label="{{ 'footer.social_media' | t | escape }}">
+    <p class="footer-brand__social-heading">{{ 'footer.follow_us' | t }}</p>
+    <ul class="footer-brand__social-list" role="list">
+      {% if settings.social_facebook_link != blank %}
+        <li><a href="{{ settings.social_facebook_link | escape }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg><span>Facebook</span></a></li>
+      {% endif %}
+      {% if settings.social_x_link != blank %}
+        <li><a href="{{ settings.social_x_link | escape }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>X</span></a></li>
+      {% endif %}
+      {% if settings.social_instagram_link != blank %}
+        <li><a href="{{ settings.social_instagram_link | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a></li>
+      {% endif %}
+      {% if settings.social_youtube_link != blank %}
+        <li><a href="{{ settings.social_youtube_link | escape }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.43zM9.75 15.02V8.5l5.75 3.26-5.75 3.26z"/></svg><span>YouTube</span></a></li>
+      {% endif %}
+      {% if settings.social_tiktok_link != blank %}
+        <li><a href="{{ settings.social_tiktok_link | escape }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.2 2c.3 2.3 1.6 3.7 3.8 3.9v3.4a8.7 8.7 0 0 1-3.8-1v7.1a6.5 6.5 0 1 1-6.5-6.5c.5 0 .9 0 1.4.1v3.5a3.1 3.1 0 1 0 1.7 2.8V2h3.4Z"/></svg><span>TikTok</span></a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% elsif request.design_mode %}
+  <p class="footer-brand__setup">{{ 'footer.social_setup' | t }}</p>
+{% endif %}

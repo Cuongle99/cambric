@@ -1,0 +1,196 @@
+{% doc %}
+  Renders the language and country/currency localization modal dialog.
+  @param {boolean} [has_multiple_languages] - Whether more than one language is available.
+  @param {boolean} [has_multiple_countries] - Whether more than one country is available.
+{% enddoc %}
+
+{% liquid
+  if has_multiple_languages == nil
+    assign has_multiple_languages = false
+    if localization.available_languages.size > 1
+      assign has_multiple_languages = true
+    endif
+  endif
+
+  if has_multiple_countries == nil
+    assign has_multiple_countries = false
+    if localization.available_countries.size > 1
+      assign has_multiple_countries = true
+    endif
+  endif
+
+  assign has_localization_options = false
+  if has_multiple_languages or has_multiple_countries
+    assign has_localization_options = true
+  endif
+%}
+
+<div
+  class="localization-modal"
+  id="localizationModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="localizationModalTitle"
+  aria-describedby="localizationModalDescription"
+  data-saving-text="{{ 'localization.saving' | t | escape }}"
+  data-opened-text="{{ 'localization.opened' | t | escape }}"
+  data-closed-text="{{ 'localization.closed' | t | escape }}"
+  hidden
+>
+  <div class="localization-modal__backdrop" data-localization-close aria-hidden="true"></div>
+
+  <div class="localization-modal__container">
+    <div class="localization-modal__panel" tabindex="-1">
+      <div class="localization-modal__header">
+        <div class="localization-modal__heading-group">
+          <h2 class="localization-modal__title" id="localizationModalTitle">
+            {{ 'localization.modal_title' | t }}
+          </h2>
+          <p class="localization-modal__description" id="localizationModalDescription">
+            {{ 'localization.modal_description' | t }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="localization-modal__close"
+          data-localization-close
+          aria-label="{{ 'accessibility.close' | t }}"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="localization-modal__body">
+        {% if has_localization_options %}
+          {% form 'localization', id: 'HeaderLocalizationForm', class: 'localization-modal__form' %}
+            {% if has_multiple_languages %}
+              <div class="localization-modal__field">
+                <label class="localization-modal__label" for="LocalizationLanguageSelect">
+                  {{ 'localization.language_label' | t }}
+                </label>
+                <div class="localization-modal__select-wrap">
+                  <select
+                    id="LocalizationLanguageSelect"
+                    class="localization-modal__select"
+                    name="language_code"
+                    data-localization-select
+                  >
+                    {% for language in localization.available_languages %}
+                      <option
+                        value="{{ language.iso_code }}"
+                        lang="{{ language.iso_code }}"
+                        {% if language.iso_code == localization.language.iso_code %}selected{% endif %}
+                      >
+                        {{ language.endonym_name | capitalize | escape }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                  <svg
+                    class="localization-modal__chevron"
+                    viewBox="0 0 20 20"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M5 7.5L10 12.5L15 7.5"/>
+                  </svg>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if has_multiple_countries %}
+              <div class="localization-modal__field">
+                <label class="localization-modal__label" for="LocalizationCountrySelect">
+                  {{ 'localization.country_label' | t }}
+                </label>
+                <div class="localization-modal__select-wrap">
+                  <select
+                    id="LocalizationCountrySelect"
+                    class="localization-modal__select"
+                    name="country_code"
+                    data-localization-select
+                  >
+                    {% for country in localization.available_countries %}
+                      <option
+                        value="{{ country.iso_code }}"
+                        {% if country.iso_code == localization.country.iso_code %}selected{% endif %}
+                      >
+                        {{ country.name | escape }} ({{ country.currency.iso_code | escape }}{% if country.currency.symbol != blank %} {{ country.currency.symbol | escape }}{% endif %})
+                      </option>
+                    {% endfor %}
+                  </select>
+                  <svg
+                    class="localization-modal__chevron"
+                    viewBox="0 0 20 20"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M5 7.5L10 12.5L15 7.5"/>
+                  </svg>
+                </div>
+              </div>
+            {% endif %}
+
+            <div class="localization-modal__actions">
+              <button
+                type="submit"
+                class="button button--primary button--full-width localization-modal__submit"
+                data-localization-submit
+              >
+                {{ 'localization.save' | t }}
+              </button>
+            </div>
+          {% endform %}
+        {% else %}
+          <div class="localization-modal__empty">
+            <p class="localization-modal__empty-current">
+              {{ localization.language.endonym_name | capitalize | escape }} &middot; {{ localization.country.name | escape }} ({{ localization.country.currency.iso_code | escape }}{% if localization.country.currency.symbol != blank %} {{ localization.country.currency.symbol | escape }}{% endif %})
+            </p>
+            <p class="localization-modal__empty-note">
+              {{ 'localization.no_options_notice' | t }}
+            </p>
+            <div class="localization-modal__actions">
+              <button
+                type="button"
+                class="button button--secondary button--full-width localization-modal__submit"
+                data-localization-close
+              >
+                {{ 'accessibility.close' | t }}
+              </button>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <p class="sr-only" id="localizationModalStatus" role="status" aria-live="polite"></p>
+</div>

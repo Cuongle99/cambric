@@ -1,0 +1,22 @@
+{% doc %}
+  Renders Shopify gift card recipient line item properties.
+  @param {form} form - Shopify product form.
+  @param {section} section - Product section.
+{% enddoc %}
+<div class="pdp__recipient" data-recipient>
+  <label class="pdp__recipient-toggle" for="RecipientEnable-{{ section.id }}">
+    <input type="checkbox" id="RecipientEnable-{{ section.id }}" name="properties[__shopify_send_gift_card_to_recipient]" value="true" data-recipient-toggle>
+    {{ 'products.recipient.send_as_gift' | t }}
+  </label>
+  <div class="pdp__recipient-fields" data-recipient-fields hidden>
+    <label for="RecipientEmail-{{ section.id }}">{{ 'products.recipient.email' | t }}</label>
+    <input id="RecipientEmail-{{ section.id }}" type="email" name="properties[Recipient email]" value="{{ form.email | escape }}" autocomplete="email" disabled required>
+    <label for="RecipientName-{{ section.id }}">{{ 'products.recipient.name' | t }}</label>
+    <input id="RecipientName-{{ section.id }}" type="text" name="properties[Recipient name]" value="{{ form.name | escape }}" autocomplete="name" disabled>
+    <label for="RecipientMessage-{{ section.id }}">{{ 'products.recipient.message' | t }}</label>
+    <textarea id="RecipientMessage-{{ section.id }}" name="properties[Message]" disabled maxlength="200">{{ form.message | escape }}</textarea>
+    <label for="RecipientDate-{{ section.id }}">{{ 'products.recipient.send_on' | t }}</label>
+    <input id="RecipientDate-{{ section.id }}" type="date" name="properties[Send on]" value="{{ gift_card.send_on }}" disabled>
+    <input type="hidden" name="properties[__shopify_offset]" value="" data-timezone-offset disabled>
+  </div>
+</div>

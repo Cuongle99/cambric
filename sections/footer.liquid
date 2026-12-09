@@ -1,0 +1,257 @@
+{{ 'section-footer.css' | asset_url | stylesheet_tag }}
+{% liquid
+  assign footer_logo_width = section.settings.logo_width | default: 140
+  assign footer_logo_source_width = footer_logo_width | times: 2
+  assign footer_logo_widths = footer_logo_width | append: ', ' | append: footer_logo_source_width
+  assign footer_logo_sizes = footer_logo_width | append: 'px'
+%}
+
+<footer
+  class="footer"
+  role="contentinfo"
+  style="--footer-bg: {{ section.settings.bg_color | default: '#f4f4f4' }}; --footer-text: {{ section.settings.text_color | default: '#1b1b1b' }};"
+  {{ section.shopify_attributes }}
+>
+  <div class="footer-top">
+    <div class="footer-top__inner">
+      <div class="footer-top__identity">
+        <a class="footer-top__brand" href="{{ routes.root_url }}" aria-label="{{ 'header.home' | t: shop_name: shop.name | escape }}">
+          {% if settings.logo != blank %}
+            {% assign footer_logo_height = footer_logo_width | divided_by: settings.logo.aspect_ratio | round | at_least: 1 %}
+            {{
+              settings.logo
+              | image_url: width: footer_logo_source_width
+              | image_tag:
+                class: 'footer-top__logo',
+                alt: '',
+                loading: 'lazy',
+                width: footer_logo_width,
+                height: footer_logo_height,
+                widths: footer_logo_widths,
+                sizes: footer_logo_sizes
+            }}
+          {% else %}
+            <span class="footer-top__name">{{ shop.name | escape }}</span>
+          {% endif %}
+        </a>
+        {% if section.settings.tagline != blank %}
+          <p class="footer-top__tagline">{{ section.settings.tagline | escape }}</p>
+        {% endif %}
+      </div>
+      {% render 'footer-brand-social' %}
+    </div>
+  </div>
+
+  <div class="footer-main{% unless section.settings.enable_newsletter %} footer-main--no-newsletter{% endunless %}">
+    <div class="footer-main__inner">
+      <div class="footer-main__columns">
+        {% content_for 'blocks' %}
+      </div>
+      {% render 'footer-newsletter', section: section %}
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-bottom__inner">
+      <div class="footer-bottom__meta-row">
+        <div class="footer-bottom__copyright">
+          <p>
+            {% if section.settings.copyright_text != blank %}
+              {{ section.settings.copyright_text | escape }}
+            {% else %}
+              {% assign current_year = 'now' | date: '%Y' %}
+              {{ 'footer.copyright_html' | t: year: current_year, shop_name: shop.name }}
+            {% endif %}
+          </p>
+          <p class="footer-bottom__powered-by">{{ powered_by_link }}</p>
+        </div>
+      {% if section.settings.show_legal_links %}
+        {% liquid
+          assign has_policies = false
+          for policy in shop.policies
+            if policy != blank
+              assign has_policies = true
+              break
+            endif
+          endfor
+        %}
+        {% if has_policies or section.settings.show_cookie_settings %}
+          <nav class="footer-bottom__policies" aria-label="{{ 'footer.policies' | t }}">
+            <ul class="footer-bottom__policies-list" role="list">
+              {% for policy in shop.policies %}
+                {% if policy != blank %}
+                  <li>
+                    <a href="{{ policy.url }}">{{ policy.title | escape }}</a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+              {% if section.settings.show_cookie_settings %}
+                <li>
+                  <button
+                    type="button"
+                    class="footer-bottom__cookie-btn"
+                    onclick="document.dispatchEvent(new CustomEvent('theme:open-cookie-settings'))"
+                  >
+                    {{ 'footer.cookie_settings' | t }}
+                  </button>
+                </li>
+              {% endif %}
+            </ul>
+          </nav>
+        {% endif %}
+      {% endif %}
+
+        {% liquid
+          assign show_follow_on_shop = false
+          if shop.features.follow_on_shop? and section.settings.enable_follow_on_shop
+            assign show_follow_on_shop = true
+          endif
+
+          assign show_payment_icons = false
+          if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0
+            assign show_payment_icons = true
+          endif
+        %}
+
+        {% if show_follow_on_shop or show_payment_icons %}
+          <div class="footer-bottom__extras">
+            {% if show_follow_on_shop %}
+              <div class="footer-bottom__follow-on-shop">
+                {{ shop | login_button: action: 'follow' }}
+              </div>
+            {% endif %}
+
+            {% if show_payment_icons %}
+              <div class="footer-bottom__payment">
+                <ul
+                  class="footer-bottom__payment-list"
+                  role="list"
+                  aria-label="{{ 'footer.payment_methods' | t }}"
+                >
+                  {% for type in shop.enabled_payment_types %}
+                    <li class="footer-bottom__payment-item">
+                      {{ type | payment_type_svg_tag: class: 'payment-icon' }}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <p class="footer-bottom__wordmark" aria-hidden="true">{{ shop.name | escape }}</p>
+    </div>
+  </div>
+</footer>
+
+<script type="application/json" id="footerConfigData">
+  {
+    "cookieTitle": {{ 'footer.cookie_settings' | t | json }},
+    "cookieMessage": {{ 'footer.cookie_message' | t | json }},
+    "cookieClose": {{ 'footer.cookie_close' | t | json }}
+  }
+</script>
+
+{% schema %}
+{
+  "name": "t:general.footer",
+  "settings": [
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "t:labels.background",
+      "default": "#f4f4f4"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#1b1b1b"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "t:labels.logo_width",
+      "default": 140
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "t:labels.tagline",
+      "default": "Thoughtfully crafted everyday essentials designed for comfort, versatility, and lasting wear across every season."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_newsletter",
+      "label": "t:labels.enable_newsletter",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "t:labels.newsletter_heading",
+      "default": "Get the latest from our store"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_subtext",
+      "label": "t:labels.newsletter_subheading",
+      "default": "Subscribe to product news and offers."
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button_text",
+      "label": "t:labels.button_label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_legal_links",
+      "label": "t:labels.show_legal_links",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cookie_settings",
+      "label": "t:labels.show_cookie_settings",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "copyright_text",
+      "label": "t:labels.copyright_text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "t:labels.show_payment_icons",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_follow_on_shop",
+      "label": "t:labels.enable_follow_on_shop",
+      "info": "t:info.enable_follow_on_shop",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "footer-brand"
+    },
+    {
+      "type": "footer-link-group"
+    },
+    {
+      "type": "footer-contact"
+    },
+    {
+      "type": "custom-liquid"
+    }
+  ]
+}
+{% endschema %}

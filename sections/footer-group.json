@@ -1,0 +1,69 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "shop": {
+          "type": "footer-link-group",
+          "settings": {
+            "heading": "SHOP",
+            "menu": "main-menu",
+            "show_arrows": false
+          },
+          "blocks": {}
+        },
+        "help": {
+          "type": "footer-link-group",
+          "settings": {
+            "heading": "CUSTOMER CARE",
+            "menu": "footer",
+            "show_arrows": false
+          },
+          "blocks": {}
+        },
+        "about": {
+          "type": "footer-link-group",
+          "settings": {
+            "heading": "ABOUT",
+            "menu": "about",
+            "show_arrows": false
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "shop",
+        "help",
+        "about"
+      ],
+      "settings": {
+        "bg_color": "#f4f4f4",
+        "text_color": "#1b1b1b",
+        "logo_width": 140,
+        "tagline": "Thoughtfully crafted everyday essentials designed for comfort, versatility, and lasting wear across every season.",
+        "enable_newsletter": true,
+        "newsletter_heading": "Fresh ideas for your everyday wardrobe.",
+        "newsletter_subtext": "Sign up for new arrivals, styling notes, and store updates.",
+        "newsletter_button_text": "Subscribe",
+        "show_legal_links": true,
+        "copyright_text": "",
+        "show_payment_icons": true,
+        "enable_follow_on_shop": true
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

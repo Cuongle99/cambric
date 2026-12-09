@@ -1,0 +1,47 @@
+{% doc %}
+  Renders the product breadcrumb and matching BreadcrumbList structured data.
+  @param {product} product - Current product.
+  @param {collection} [breadcrumb_collection] - Collection selected for this path.
+{% enddoc %}
+{% liquid
+  assign breadcrumb_home_url = routes.root_url | prepend: request.origin
+  assign breadcrumb_product_url = canonical_url
+  if breadcrumb_product_url == blank
+    assign breadcrumb_product_url = product.url | prepend: request.origin
+  endif
+  assign back_name = 'products.breadcrumb_home' | t
+  assign back_url = routes.root_url
+  if breadcrumb_collection != blank
+    assign back_name = breadcrumb_collection.title
+    assign back_url = breadcrumb_collection.url
+    assign breadcrumb_collection_url = breadcrumb_collection.url | prepend: request.origin
+  endif
+%}
+<nav class="pdp__breadcrumbs" aria-label="{{ 'products.breadcrumbs' | t | escape }}">
+  <ol class="pdp__breadcrumbs-list">
+    <li><a href="{{ routes.root_url }}">{{ 'products.breadcrumb_home' | t }}</a></li>
+    {% if breadcrumb_collection != blank %}
+      <li><a href="{{ breadcrumb_collection.url | escape }}">{{ breadcrumb_collection.title | escape }}</a></li>
+    {% endif %}
+    <li><span aria-current="page">{{ product.title | escape }}</span></li>
+  </ol>
+  <a class="pdp__breadcrumbs-back" href="{{ back_url | escape }}" aria-label="{{ 'products.breadcrumb_back_to' | t: name: back_name | escape }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>
+    <span>{{ back_name | escape }}</span>
+  </a>
+</nav>
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": {{ 'products.breadcrumb_home' | t | json }}, "item": {{ breadcrumb_home_url | json }} },
+      {% if breadcrumb_collection != blank %}
+        { "@type": "ListItem", "position": 2, "name": {{ breadcrumb_collection.title | json }}, "item": {{ breadcrumb_collection_url | json }} },
+        { "@type": "ListItem", "position": 3, "name": {{ product.title | json }}, "item": {{ breadcrumb_product_url | json }} }
+      {% else %}
+        { "@type": "ListItem", "position": 2, "name": {{ product.title | json }}, "item": {{ breadcrumb_product_url | json }} }
+      {% endif %}
+    ]
+  }
+</script>

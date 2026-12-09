@@ -1,0 +1,152 @@
+{% doc %}
+  Renders up to four product benefits below the purchase buttons.
+  @param {block} block - Trust bar block and its editable copy.
+{% enddoc %}
+{% liquid
+  assign quality_title = block.settings.quality_title | strip
+  assign quality_text = block.settings.quality_text | strip
+  assign quality_icon = block.settings.quality_icon
+  assign quality_icon_image = block.settings.quality_icon_image
+  assign returns_title = block.settings.returns_title | strip
+  assign returns_text = block.settings.returns_text | strip
+  assign returns_icon = block.settings.returns_icon
+  assign returns_icon_image = block.settings.returns_icon_image
+  assign delivery_title = block.settings.delivery_title | strip
+  assign delivery_text = block.settings.delivery_text | strip
+  assign delivery_icon = block.settings.delivery_icon
+  assign delivery_icon_image = block.settings.delivery_icon_image
+  assign support_title = block.settings.support_title | strip
+  assign support_text = block.settings.support_text | strip
+  assign support_icon = block.settings.support_icon
+  assign support_icon_image = block.settings.support_icon_image
+
+  assign show_quality = false
+  assign show_returns = false
+  assign show_delivery = false
+  assign show_support = false
+  assign active_count = 0
+  assign has_text = false
+
+  if quality_icon_image != blank
+    assign show_quality = true
+  elsif quality_icon != blank and quality_icon != 'none'
+    assign show_quality = true
+  endif
+  if quality_title == blank and quality_text == blank
+    assign show_quality = false
+  endif
+  if show_quality
+    assign active_count = active_count | plus: 1
+    if quality_text != blank
+      assign has_text = true
+    endif
+  endif
+  if returns_icon_image != blank
+    assign show_returns = true
+  elsif returns_icon != blank and returns_icon != 'none'
+    assign show_returns = true
+  endif
+  if returns_title == blank and returns_text == blank
+    assign show_returns = false
+  endif
+  if show_returns
+    assign active_count = active_count | plus: 1
+    if returns_text != blank
+      assign has_text = true
+    endif
+  endif
+  if delivery_icon_image != blank
+    assign show_delivery = true
+  elsif delivery_icon != blank and delivery_icon != 'none'
+    assign show_delivery = true
+  endif
+  if delivery_title == blank and delivery_text == blank
+    assign show_delivery = false
+  endif
+  if show_delivery
+    assign active_count = active_count | plus: 1
+    if delivery_text != blank
+      assign has_text = true
+    endif
+  endif
+  if support_icon_image != blank
+    assign show_support = true
+  elsif support_icon != blank and support_icon != 'none'
+    assign show_support = true
+  endif
+  if support_title == blank and support_text == blank
+    assign show_support = false
+  endif
+  if show_support
+    assign active_count = active_count | plus: 1
+    if support_text != blank
+      assign has_text = true
+    endif
+  endif
+%}
+{% if show_quality or show_returns or show_delivery or show_support %}
+<div class="pdp__trust-bar pdp__block pdp__trust-bar--items-{{ active_count }}{% if has_text %} pdp__trust-bar--has-text{% else %} pdp__trust-bar--compact{% endif %}" {{ block.shopify_attributes }}>
+  <ul class="pdp__trust-list">
+    {% if show_quality %}
+    <li class="pdp__trust-item">
+      <span class="pdp__trust-icon" aria-hidden="true">
+        {% if quality_icon_image != blank %}
+          {{ quality_icon_image | image_url: width: 48 | image_tag: alt: '', loading: 'lazy', sizes: '24px' }}
+        {% else %}
+          {% render 'store-benefit-icon', icon: quality_icon %}
+        {% endif %}
+      </span>
+      <div class="pdp__trust-copy">
+        {% if quality_title != blank %}<p class="pdp__trust-title">{{ quality_title | escape }}</p>{% endif %}
+        {% if quality_text != blank %}<p class="pdp__trust-text">{{ quality_text | escape | newline_to_br }}</p>{% endif %}
+      </div>
+    </li>
+    {% endif %}
+    {% if show_returns %}
+    <li class="pdp__trust-item">
+      <span class="pdp__trust-icon" aria-hidden="true">
+        {% if returns_icon_image != blank %}
+          {{ returns_icon_image | image_url: width: 48 | image_tag: alt: '', loading: 'lazy', sizes: '24px' }}
+        {% else %}
+          {% render 'store-benefit-icon', icon: returns_icon %}
+        {% endif %}
+      </span>
+      <div class="pdp__trust-copy">
+        {% if returns_title != blank %}<p class="pdp__trust-title">{{ returns_title | escape }}</p>{% endif %}
+        {% if returns_text != blank %}<p class="pdp__trust-text">{{ returns_text | escape | newline_to_br }}</p>{% endif %}
+      </div>
+    </li>
+    {% endif %}
+    {% if show_delivery %}
+    <li class="pdp__trust-item">
+      <span class="pdp__trust-icon" aria-hidden="true">
+        {% if delivery_icon_image != blank %}
+          {{ delivery_icon_image | image_url: width: 48 | image_tag: alt: '', loading: 'lazy', sizes: '24px' }}
+        {% else %}
+          {% render 'store-benefit-icon', icon: delivery_icon %}
+        {% endif %}
+      </span>
+      <div class="pdp__trust-copy">
+        {% if delivery_title != blank %}<p class="pdp__trust-title">{{ delivery_title | escape }}</p>{% endif %}
+        {% if delivery_text != blank %}<p class="pdp__trust-text">{{ delivery_text | escape | newline_to_br }}</p>{% endif %}
+      </div>
+    </li>
+    {% endif %}
+    {% if show_support %}
+    <li class="pdp__trust-item">
+      <span class="pdp__trust-icon" aria-hidden="true">
+        {% if support_icon_image != blank %}
+          {{ support_icon_image | image_url: width: 48 | image_tag: alt: '', loading: 'lazy', sizes: '24px' }}
+        {% else %}
+          {% render 'store-benefit-icon', icon: support_icon %}
+        {% endif %}
+      </span>
+      <div class="pdp__trust-copy">
+        {% if support_title != blank %}<p class="pdp__trust-title">{{ support_title | escape }}</p>{% endif %}
+        {% if support_text != blank %}<p class="pdp__trust-text">{{ support_text | escape | newline_to_br }}</p>{% endif %}
+      </div>
+    </li>
+    {% endif %}
+  </ul>
+</div>
+{% endif %}

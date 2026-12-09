@@ -1,0 +1,64 @@
+{% doc %}
+  Renders image promotions assigned to a top-level navigation item.
+  @param {string} menu_item_key - Normalized title of the current top-level item.
+  @param {object} promo_blocks - Promotion blocks from the header section.
+  @param {string} presentation - Desktop or drawer.
+{% enddoc %}
+
+<div class="header-menu-promos header-menu-promos--{{ presentation }}">
+  {% assign promo_count = 0 %}
+  {% for block in promo_blocks %}
+    {% if promo_count >= 2 %}
+      {% break %}
+    {% endif %}
+    {% assign promo_menu_key = block.settings.menu_item | strip | downcase %}
+    {% if promo_menu_key != blank and promo_menu_key == menu_item_key %}
+      {% if block.settings.image != blank or block.settings.heading != blank or request.design_mode %}
+        {% assign promo_count = promo_count | plus: 1 %}
+        {% assign promo_alt = block.settings.image.alt | default: block.settings.heading | default: '' %}
+        {% assign promo_sizes = '(max-width: 1023px) 72vw, 300px' %}
+        {% assign placeholder_name = 'lifestyle-1' %}
+        {% if promo_count == 2 %}
+          {% assign placeholder_name = 'lifestyle-2' %}
+        {% endif %}
+        {% capture promo_content %}
+          <span class="header-menu-promo__media">
+            {% if block.settings.image != blank %}
+              {{ block.settings.image | image_url: width: 600 | image_tag: alt: promo_alt, class: 'header-menu-promo__image', loading: 'lazy', widths: '240, 320, 450, 600', sizes: promo_sizes }}
+            {% else %}
+              <span class="header-menu-promo__placeholder-wrap" aria-hidden="true">
+                {{ placeholder_name | placeholder_svg_tag: 'header-menu-promo__image header-menu-promo__placeholder' }}
+              </span>
+            {% endif %}
+          </span>
+          {% if block.settings.heading != blank %}
+            <span class="header-menu-promo__heading">{{ block.settings.heading | escape }}</span>
+          {% endif %}
+          {% if block.settings.button_label != blank and block.settings.link != blank %}
+            <span class="header-menu-promo__cta">{{ block.settings.button_label | escape }}</span>
+          {% endif %}
+        {% endcapture %}
+        {% if block.settings.link != blank %}
+          <a
+            class="header-menu-promo"
+            href="{{ block.settings.link }}"
+            data-promo-block-id="{{ block.id }}"
+            data-promo-menu="{{ promo_menu_key | escape }}"
+            {{ block.shopify_attributes }}
+          >
+            {{ promo_content }}
+          </a>
+        {% else %}
+          <div
+            class="header-menu-promo"
+            data-promo-block-id="{{ block.id }}"
+            data-promo-menu="{{ promo_menu_key | escape }}"
+            {{ block.shopify_attributes }}
+          >
+            {{ promo_content }}
+          </div>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+</div>

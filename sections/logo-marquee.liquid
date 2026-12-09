@@ -1,0 +1,309 @@
+{{ 'section-logo-marquee.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-text-marquee.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign speed = section.settings.speed | default: 45
+  assign color_scheme = section.settings.color_scheme | default: 'default'
+  assign logo_height = section.settings.logo_height | default: 36
+  assign block_count = section.blocks.size
+
+  if block_count <= 2
+    assign repeat_count = 4
+  elsif block_count <= 4
+    assign repeat_count = 3
+  else
+    assign repeat_count = 2
+  endif
+
+  assign valid_blocks = 0
+  for block in section.blocks
+    if block.settings.image != blank or block.settings.label != blank
+      assign valid_blocks = valid_blocks | plus: 1
+    endif
+  endfor
+-%}
+
+{% if valid_blocks > 0 or request.design_mode %}
+  <text-marquee
+    id="LogoMarquee-{{ section.id }}"
+    class="logo-marquee logo-marquee--scheme-{{ color_scheme }}{% if section.settings.pause_on_hover %} logo-marquee--pause-hover{% endif %}{% if section.settings.grayscale %} logo-marquee--grayscale{% endif %}{% if section.settings.border_top %} logo-marquee--border-top{% endif %}{% if section.settings.border_bottom %} logo-marquee--border-bottom{% endif %}"
+    role="region"
+    aria-label="{{ section.settings.accessibility_label | default: 'logo_marquee.label' | t | escape }}"
+    style="
+      --lm-speed: {{ speed }}s;
+      --lm-logo-height: {{ logo_height }}px;
+      --lm-pt: {{ section.settings.padding_top | default: 28 }}px;
+      --lm-pb: {{ section.settings.padding_bottom | default: 28 }}px;
+    "
+    {{ section.shopify_attributes }}
+  >
+    <div class="logo-marquee__inner">
+      {% if section.settings.show_pause_button %}
+        <button
+          type="button"
+          class="marquee__pause-toggle"
+          aria-label="{{ 'logo_marquee.pause' | t | escape }}"
+          data-pause-label="{{ 'logo_marquee.pause' | t | escape }}"
+          data-play-label="{{ 'logo_marquee.play' | t | escape }}"
+          aria-pressed="false"
+        >
+          <svg class="marquee__pause-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+            <rect x="6" y="4" width="4" height="16"/>
+            <rect x="14" y="4" width="4" height="16"/>
+          </svg>
+          <svg class="marquee__play-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </button>
+      {% endif %}
+
+      <div class="logo-marquee__scroller">
+        <div class="marquee__track marquee__track--primary">
+          {% for i in (1..repeat_count) %}
+            {% assign is_first_pass = forloop.first %}
+            {% for block in section.blocks %}
+              {%- liquid
+                assign logo_img = block.settings.image
+                assign logo_label = block.settings.label | strip
+                assign logo_link = block.settings.link
+                assign img_alt = logo_img.alt | default: logo_label | default: shop.name
+              -%}
+              {% if logo_img != blank or logo_label != blank %}
+                {% if logo_link != blank %}
+                  <a
+                    href="{{ logo_link }}"
+                    class="logo-marquee__item"
+                    {% unless is_first_pass %}tabindex="-1" aria-hidden="true" inert{% endunless %}
+                    {% if is_first_pass %}{{ block.shopify_attributes }}{% endif %}
+                  >
+                {% else %}
+                  <div
+                    class="logo-marquee__item"
+                    {% unless is_first_pass %}aria-hidden="true" inert{% endunless %}
+                    {% if is_first_pass %}{{ block.shopify_attributes }}{% endif %}
+                  >
+                {% endif %}
+                  {% if logo_img != blank %}
+                    {{
+                      logo_img
+                      | image_url: width: 360
+                      | image_tag:
+                        class: 'logo-marquee__img',
+                        loading: 'lazy',
+                        widths: '120, 180, 240, 360',
+                        sizes: '180px',
+                        alt: img_alt
+                    }}
+                  {% else %}
+                    <span class="logo-marquee__wordmark">{{ logo_label | escape }}</span>
+                  {% endif %}
+                {% if logo_link != blank %}
+                  </a>
+                {% else %}
+                  </div>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+
+        <div class="marquee__track marquee__track--clone" aria-hidden="true" inert>
+          {% for i in (1..repeat_count) %}
+            {% for block in section.blocks %}
+              {%- liquid
+                assign logo_img = block.settings.image
+                assign logo_label = block.settings.label | strip
+                assign logo_link = block.settings.link
+              -%}
+              {% if logo_img != blank or logo_label != blank %}
+                {% if logo_link != blank %}
+                  <a href="{{ logo_link }}" class="logo-marquee__item" tabindex="-1">
+                {% else %}
+                  <div class="logo-marquee__item">
+                {% endif %}
+                  {% if logo_img != blank %}
+                    {{
+                      logo_img
+                      | image_url: width: 360
+                      | image_tag:
+                        class: 'logo-marquee__img',
+                        loading: 'lazy',
+                        widths: '120, 180, 240, 360',
+                        sizes: '180px',
+                        alt: ''
+                    }}
+                  {% else %}
+                    <span class="logo-marquee__wordmark">{{ logo_label | escape }}</span>
+                  {% endif %}
+                {% if logo_link != blank %}
+                  </a>
+                {% else %}
+                  </div>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </text-marquee>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.logo_marquee",
+  "tag": "section",
+  "class": "section-logo-marquee",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "t:labels.accessibility_label",
+      "default": "Partner brands"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "t:labels.duration_seconds",
+      "info": "t:info.higher_values_result_in_a_slower_gentler_scroll",
+      "min": 15,
+      "max": 90,
+      "step": 5,
+      "unit": "s",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "t:labels.logo_height",
+      "min": 24,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "checkbox",
+      "id": "grayscale",
+      "label": "t:labels.grayscale",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "t:labels.pause_on_hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pause_button",
+      "label": "t:labels.show_pause_button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "border_top",
+      "label": "t:labels.show_top_border",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "border_bottom",
+      "label": "t:labels.show_bottom_border",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.color_scheme.default"
+        },
+        {
+          "value": "surface",
+          "label": "t:options.color_scheme.surface"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    }
+  ],
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "t:general.logo_item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.logo",
+          "info": "t:info.logo_image_size"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:labels.brand_name",
+          "default": "Studio Partner"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.logo_marquee",
+      "blocks": [
+        {
+          "type": "logo",
+          "settings": { "label": "ATELIER" }
+        },
+        {
+          "type": "logo",
+          "settings": { "label": "LOOM STUDIO" }
+        },
+        {
+          "type": "logo",
+          "settings": { "label": "NORTHWOOD" }
+        },
+        {
+          "type": "logo",
+          "settings": { "label": "MERINO CO." }
+        },
+        {
+          "type": "logo",
+          "settings": { "label": "TEXTILE LAB" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

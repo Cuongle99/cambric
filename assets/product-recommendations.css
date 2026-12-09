@@ -1,0 +1,11 @@
+.pdp-recommendations {
+  display: block;
+}
+
+.pdp-recommendations[hidden] {
+  display: none;
+}
+
+.section-product-carousel + .section-product-carousel .product-carousel {
+  padding-top: 0;
+}

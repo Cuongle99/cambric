@@ -1,0 +1,211 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "page-banner",
+      "settings": {
+        "text_alignment": "left",
+        "content_position": "bottom",
+        "height_desktop": 360,
+        "height_mobile": 240,
+        "eyebrow": "",
+        "description": "",
+        "overlay_opacity": 20,
+        "overlay_style": "gradient",
+        "overlay_color": "#000000",
+        "text_color": "#ffffff",
+        "show_breadcrumbs": true,
+        "show_description": true,
+        "show_badge": true,
+        "custom_image": "shopify://shop_images/careers-breadcrumb-bg.webp"
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "show_breadcrumbs": false,
+        "show_title": false,
+        "content_width": "full",
+        "text_alignment": "left",
+        "color_scheme": "default",
+        "show_bottom_divider": false,
+        "padding_top": 64,
+        "padding_bottom": 16
+      }
+    },
+    "contact_form": {
+      "type": "contact-form",
+      "settings": {
+        "heading": "How can we help?",
+        "subheading": "Tell us a little about what you have in mind.",
+        "required_note": "Fields marked with * are required.",
+        "submit_label": "Send message",
+        "optional_label": "Optional",
+        "show_name": true,
+        "name_label": "Name",
+        "name_placeholder": "Enter your name",
+        "email_label": "Email",
+        "email_placeholder": "Enter your email address",
+        "show_topic": true,
+        "topic_required": false,
+        "topic_label": "Topic",
+        "topic_placeholder": "Select a topic",
+        "topic_options": "",
+        "show_order_number": true,
+        "order_number_label": "Order number",
+        "order_number_placeholder": "e.g. #1001",
+        "message_label": "Message",
+        "message_placeholder": "How can we help?",
+        "message_hint": "An order number or product link is always helpful.",
+        "show_message_counter": true,
+        "show_privacy_link": true,
+        "privacy_policy_page": "",
+        "privacy_notice": "By submitting this form, you agree to our [Privacy Policy].",
+        "support_heading": "Let’s talk.",
+        "support_description": "Questions about sizing, an order, or product details? Reach out to our team anytime.",
+        "faq_link_label": "A few helpful answers",
+        "intro_image": "shopify://shop_images/craft-merino-wool.jpg",
+        "intro_image_badge": "",
+        "intro_image_caption": "",
+        "support_email": "",
+        "support_hours": "",
+        "response_time": "",
+        "support_phone": "",
+        "support_address": "",
+        "color_scheme": "default",
+        "padding_top": 64,
+        "padding_bottom": 80
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "category": {
+          "type": "faq-category",
+          "settings": {
+            "title": "",
+            "description": ""
+          },
+          "blocks": {
+            "shipping": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Shipping times and coverage",
+                "answer": "<p>Available shipping methods, estimated delivery windows, and regional rates are shown at checkout once you enter your delivery address. You can also review our store Shipping Policy for full coverage details.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "returns": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Returns and exchanges",
+                "answer": "<p>If you need help with a return or exchange, include your order number and the items involved in your message. Our team will walk you through eligibility and next steps based on our Refund Policy.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "sizing": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Sizing and fit guidance",
+                "answer": "<p>Check the Size Guide on each product page for garment measurements and fit notes. If you are between sizes or looking for a specific proportion, share the product name and we can help.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "order_details": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Finding your order details",
+                "answer": "<p>Your order number and summary are included in your order confirmation email. You can also view your order history anytime by signing in to your customer account.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "order_changes": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Requesting order changes or cancellations",
+                "answer": "<p>If your order has not been fulfilled yet, send us a message as soon as possible with your order number and requested update so our team can check whether changes are still available.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "shipping",
+            "returns",
+            "sizing",
+            "order_details",
+            "order_changes"
+          ]
+        }
+      },
+      "block_order": [
+        "category"
+      ],
+      "settings": {
+        "heading": "Good to know.",
+        "subheading": "A few details before you send a message.",
+        "layout_style": "split",
+        "list_style": "card",
+        "icon_style": "plus",
+        "allow_multiple": false,
+        "show_top_divider": true,
+        "show_search": false,
+        "search_placeholder": "",
+        "show_category_nav": true,
+        "show_expand_all": false,
+        "enable_schema": false,
+        "cta_style": "link",
+        "support_heading": "",
+        "support_text": "",
+        "link_label": "",
+        "link_url": "",
+        "color_scheme": "default",
+        "padding_top": 64,
+        "padding_bottom": 80
+      }
+    },
+    "map_RgWV6C": {
+      "type": "map",
+      "name": "t:general.map",
+      "settings": {
+        "heading": "Visit our flagship",
+        "address": "546 Broadway, SoHo\nNew York, NY 10012\nUnited States",
+        "hours": "Monday - Saturday: 10:00 AM - 8:00 PM\nSunday: 11:00 AM - 6:00 PM",
+        "embed_url": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3023.8576901511817!2d-73.9980915!3d40.7234839!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c2598edbd00a99%3A0xc82193ef6a3de73c!2s546%20Broadway%2C%20New%20York%2C%20NY%2010012!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus",
+        "directions_url": "https://www.google.com/maps/search/?api=1&query=546+Broadway+New+York+NY+10012",
+        "button_label": "Get directions",
+        "layout_style": "split",
+        "height_desktop": 480,
+        "height_mobile": 320,
+        "show_top_divider": true,
+        "color_scheme": "default",
+        "padding_top": 60,
+        "padding_bottom": 0
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "main",
+    "contact_form",
+    "faq",
+    "map_RgWV6C"
+  ]
+}

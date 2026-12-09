@@ -1,0 +1,48 @@
+{% assign dept_handle = block.settings.handle | default: block.settings.title | handleize %}
+
+<button
+  type="button"
+  data-dept="{{ dept_handle }}"
+  data-dept-url="{{ block.settings.url | default: routes.all_products_collection_url }}"
+  class="{% if block.settings.is_default %}active{% endif %}"
+  aria-current="{% if block.settings.is_default %}page{% else %}false{% endif %}"
+  {{ block.shopify_attributes }}
+>
+  {{ block.settings.title | escape }}
+</button>
+
+{% schema %}
+{
+  "name": "t:labels.department",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:labels.title",
+      "default": "Department"
+    },
+    {
+      "type": "text",
+      "id": "handle",
+      "label": "t:labels.department"
+    },
+    {
+      "type": "url",
+      "id": "url",
+      "label": "t:labels.link"
+    },
+    {
+      "type": "checkbox",
+      "id": "is_default",
+      "label": "t:labels.active_by_default",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:labels.department"
+    }
+  ]
+}
+{% endschema %}
+

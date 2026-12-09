@@ -1,0 +1,1642 @@
+/**
+ * Modern Header & Navigation
+ * Minimalist Clean Streetwear Design
+ */
+
+:root {
+  --header-navigation-height: 64px;
+  --header-bg: #ffffff;
+  --header-text: #111111;
+  --header-border: #e5e5e5;
+  --color-accent: #e60012;
+}
+
+/* Site Header Container */
+.site-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: fixed;
+  top: var(--announcement-bar-height, 0px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: var(--header-navigation-height);
+  z-index: 90;
+  background: var(--header-bg);
+  color: var(--header-text);
+  border-top: none;
+  border-bottom: 1px solid var(--header-border);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transition: top 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+body.scrolled .site-header,
+.site-header.scrolled,
+.site-header.open {
+  top: 0;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+}
+
+/* Ensure non-transparent pages start below fixed header */
+body:not(.template-index) main,
+body.template-index:not(:has(.site-header--transparent)) main {
+  padding-top: calc(var(--header-navigation-height, 64px) + var(--announcement-bar-height, 0px));
+}
+
+@media (max-width: 1023px) {
+
+  body:not(.template-index) main,
+  body.template-index:not(:has(.site-header--transparent)) main {
+    padding-top: calc(var(--header-navigation-height, 56px) + var(--announcement-bar-height, 0px));
+  }
+}
+
+/* ==========================================================
+   TRANSPARENT HEADER (HOMEPAGE HERO INTEGRATION)
+   ========================================================== */
+.site-header--transparent {
+  --header-bg: transparent;
+  --header-text: #ffffff;
+  --header-border: transparent;
+  background: transparent;
+  color: #ffffff;
+  border-top: none;
+  border-bottom: none;
+  transition: top 0.25s ease, background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+/* High-contrast top scrim gradient over hero banner when at top */
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) {
+  background: linear-gradient(180deg, rgba(8, 8, 10, 0.44) 0%, rgba(8, 8, 10, 0.18) 65%, transparent 100%);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  box-shadow: none;
+  border: none;
+}
+
+
+
+/* White text with subtle drop shadow for guaranteed readability */
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) .header-menu--desktop .header-menu__link {
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) .header-menu--desktop .header-menu__chevron {
+  color: #ffffff;
+}
+
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) .header-menu--desktop .header-menu__link::after {
+  background-color: #ffffff;
+}
+
+/* Glassmorphic Capsule Search Bar when transparent */
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) .header-search__input {
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) .header-search__input::placeholder {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) .header-search__button {
+  color: #ffffff;
+}
+
+/* White Action Buttons with soft drop shadow */
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) .header-action-btn,
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) .header-actions shopify-account {
+  color: #ffffff;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) .header-action-btn:hover,
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(:focus-within):not(.mega-menu-open):not(.account-active) .header-actions shopify-account:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Search Focus State: immediately turns solid white for high-contrast typing */
+.site-header--transparent .header-search:focus-within .header-search__input {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: inset 0 0 0 1px #111111 !important;
+}
+
+.site-header--transparent .header-search:focus-within .header-search__input::placeholder {
+  color: #666666 !important;
+}
+
+.site-header--transparent .header-search:focus-within .header-search__button {
+  color: #555555 !important;
+}
+
+/* Transition to Solid White on Scroll, Drawer Open, Focus, Mega Menu, OR Desktop Nav Hover */
+.site-header--transparent.scrolled,
+.site-header--transparent.account-active,
+.site-header--transparent.open,
+.site-header--transparent.mega-menu-open,
+.site-header--transparent:focus-within,
+.site-header--transparent:hover {
+  background: #ffffff;
+  color: #111111;
+  border-bottom-color: #e5e5e5;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+}
+
+.site-header--transparent.scrolled .header-menu--desktop .header-menu__link,
+.site-header--transparent.account-active .header-menu--desktop .header-menu__link,
+.site-header--transparent.open .header-menu--desktop .header-menu__link,
+.site-header--transparent.mega-menu-open .header-menu--desktop .header-menu__link,
+.site-header--transparent:focus-within .header-menu--desktop .header-menu__link,
+.site-header--transparent:hover .header-menu--desktop .header-menu__link {
+  color: #111111;
+  text-shadow: none;
+}
+
+.site-header--transparent.scrolled .header-menu--desktop .header-menu__link:hover,
+.site-header--transparent.account-active .header-menu--desktop .header-menu__link:hover,
+.site-header--transparent.open .header-menu--desktop .header-menu__link:hover,
+.site-header--transparent.mega-menu-open .header-menu--desktop .header-menu__link:hover,
+.site-header--transparent:focus-within .header-menu--desktop .header-menu__link:hover,
+.site-header--transparent:hover .header-menu--desktop .header-menu__link:hover {
+  color: var(--color-accent, #e60012);
+}
+
+.site-header--transparent.scrolled .header-menu--desktop .header-menu__chevron,
+.site-header--transparent.account-active .header-menu--desktop .header-menu__chevron,
+.site-header--transparent.open .header-menu--desktop .header-menu__chevron,
+.site-header--transparent.mega-menu-open .header-menu--desktop .header-menu__chevron,
+.site-header--transparent:focus-within .header-menu--desktop .header-menu__chevron,
+.site-header--transparent:hover .header-menu--desktop .header-menu__chevron {
+  color: #111111;
+}
+
+.site-header--transparent.scrolled .header-menu--desktop .header-menu__link::after,
+.site-header--transparent.account-active .header-menu--desktop .header-menu__link::after,
+.site-header--transparent.open .header-menu--desktop .header-menu__link::after,
+.site-header--transparent.mega-menu-open .header-menu--desktop .header-menu__link::after,
+.site-header--transparent:focus-within .header-menu--desktop .header-menu__link::after,
+.site-header--transparent:hover .header-menu--desktop .header-menu__link::after {
+  background-color: var(--color-accent, #e60012);
+}
+
+.site-header--transparent.scrolled .header-search__input,
+.site-header--transparent.account-active .header-search__input,
+.site-header--transparent.open .header-search__input,
+.site-header--transparent.mega-menu-open .header-search__input,
+.site-header--transparent:focus-within .header-search__input,
+.site-header--transparent:hover .header-search__input {
+  background: #f4f4f4;
+  border-color: transparent;
+  color: #111111;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.site-header--transparent.scrolled .header-search__input::placeholder,
+.site-header--transparent.account-active .header-search__input::placeholder,
+.site-header--transparent.open .header-search__input::placeholder,
+.site-header--transparent.mega-menu-open .header-search__input::placeholder,
+.site-header--transparent:focus-within .header-search__input::placeholder,
+.site-header--transparent:hover .header-search__input::placeholder {
+  color: #666666;
+}
+
+.site-header--transparent.scrolled .header-search__button,
+.site-header--transparent.account-active .header-search__button,
+.site-header--transparent.open .header-search__button,
+.site-header--transparent.mega-menu-open .header-search__button,
+.site-header--transparent:focus-within .header-search__button,
+.site-header--transparent:hover .header-search__button {
+  color: #555555;
+}
+
+.site-header--transparent.scrolled .header-action-btn,
+.site-header--transparent.account-active .header-action-btn,
+.site-header--transparent.open .header-action-btn,
+.site-header--transparent.mega-menu-open .header-action-btn,
+.site-header--transparent:focus-within .header-action-btn,
+.site-header--transparent:hover .header-action-btn,
+.site-header--transparent.scrolled .header-actions shopify-account,
+.site-header--transparent.account-active .header-actions shopify-account,
+.site-header--transparent.open .header-actions shopify-account,
+.site-header--transparent.mega-menu-open .header-actions shopify-account,
+.site-header--transparent:focus-within .header-actions shopify-account,
+.site-header--transparent:hover .header-actions shopify-account {
+  color: #111111;
+  filter: none;
+}
+
+.site-header--transparent.scrolled .header-action-btn:hover,
+.site-header--transparent.account-active .header-action-btn:hover,
+.site-header--transparent.open .header-action-btn:hover,
+.site-header--transparent.mega-menu-open .header-action-btn:hover,
+.site-header--transparent:focus-within .header-action-btn:hover,
+.site-header--transparent:hover .header-action-btn:hover,
+.site-header--transparent.scrolled .header-actions shopify-account:hover,
+.site-header--transparent.account-active .header-actions shopify-account:hover,
+.site-header--transparent.open .header-actions shopify-account:hover,
+.site-header--transparent.mega-menu-open .header-actions shopify-account:hover,
+.site-header--transparent:focus-within .header-actions shopify-account:hover,
+.site-header--transparent:hover .header-actions shopify-account:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: var(--color-accent, #e60012);
+}
+
+.header-inner {
+  width: 100%;
+  max-width: 1488px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Left Section: Brand Logo + Desktop Nav */
+.header-left {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: clamp(16px, 2.2vw, 36px);
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Brand Logo / Badge */
+.header-heading {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-decoration: none;
+  flex-shrink: 1;
+  min-width: 0;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.brand-logo {
+  width: var(--brand-logo-width, 160px);
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.brand-logo--transparent {
+  display: none;
+}
+
+/* When header is in transparent state over hero banner */
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(.account-active) .brand-logo--transparent {
+  display: block;
+}
+
+.site-header--transparent:not(.scrolled):not(.open):not(:hover):not(.account-active) .brand:has(.brand-logo--transparent) .brand-logo--default {
+  display: none;
+}
+
+/* Accent Box Logo Badge */
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+  background-color: var(--color-accent, #e60012);
+  color: #ffffff;
+  padding: 6px 14px;
+  font-family: var(--font-heading--family, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  border-radius: 2px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  user-select: none;
+  box-shadow: 0 2px 6px rgba(230, 0, 18, 0.25);
+  margin: 0;
+  vertical-align: middle;
+}
+
+.brand-badge:hover {
+  opacity: 0.94;
+  transform: translateY(-1px);
+}
+
+.brand-badge__text {
+  display: block;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* Desktop Navigation */
+.header-navigation--desktop {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.header-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.header-menu--desktop {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2vw, 32px);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.header-menu--desktop>.header-menu__item {
+  display: flex;
+  align-items: center;
+  position: static;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.header-menu--desktop .header-menu__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 2px;
+  margin: 0;
+  font-family: var(--font-heading--family, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--header-text);
+  text-decoration: none;
+  white-space: nowrap;
+  position: relative;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.header-menu--desktop .header-menu__link span {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.header-menu--desktop .header-menu__link:hover {
+  color: var(--color-accent, #e60012);
+}
+
+/* Underline Indicator */
+.header-menu--desktop .header-menu__link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--color-accent, #e60012);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-menu--desktop .header-menu__link:hover::after,
+.header-menu--desktop .header-menu__link[aria-current='page']::after,
+.header-menu--desktop .header-menu__link.is-active::after,
+.header-menu--desktop .header-menu__item:hover .header-menu__link::after,
+.header-menu--desktop .header-menu__item.is-open .header-menu__link::after {
+  transform: scaleX(1);
+}
+
+.header-menu--desktop .header-menu__link:focus-visible,
+.header-mega-menu__col-title:focus-visible,
+.header-mega-menu__sublink:focus-visible,
+.header-menu-promo:focus-visible,
+.drawer-menu__link:focus-visible,
+.drawer-menu__toggle:focus-visible,
+.drawer-menu__subtoggle:focus-visible,
+.drawer-menu__sublink:focus-visible,
+.drawer-menu__grandlink:focus-visible,
+.drawer-menu__all-link:focus-visible,
+.drawer-menu__group-link:focus-visible {
+  outline: 2px solid var(--color-foreground, #111111);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.header-menu__chevron {
+  display: block;
+  opacity: 0.65;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+.header-menu--desktop .header-menu__item:hover .header-menu__chevron,
+.header-menu--desktop .header-menu__item.is-open .header-menu__chevron {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+/* Mega Menu Panel */
+.header-mega-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-height: calc(100dvh - var(--header-navigation-height, 64px) - var(--announcement-bar-height, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #ffffff;
+  color: #151413;
+  border-top: 1px solid #e9e7e3;
+  border-bottom: 1px solid #e5e5e5;
+  box-shadow: 0 24px 48px -12px rgba(17, 17, 17, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.header-menu--desktop>.header-menu__item.has-mega-menu:not(.is-dismissed):hover .header-mega-menu,
+.header-menu--desktop>.header-menu__item.has-mega-menu:not(.is-dismissed):focus-within .header-mega-menu,
+.header-menu--desktop>.header-menu__item.has-mega-menu.is-open .header-mega-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.header-mega-menu__container {
+  max-width: 1488px;
+  margin: 0 auto;
+  padding: 36px 24px 44px;
+  box-sizing: border-box;
+}
+
+/* Mega menu column layout */
+.header-mega-menu__content--promos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(28px, 3.5vw, 56px);
+  align-items: start;
+}
+
+.header-mega-menu__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 28px 36px;
+}
+
+.header-mega-menu__content--promos .header-mega-menu__grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 28px 24px;
+}
+
+/* Simple flat subcategory layout (e.g. Shop All, New Arrivals, Best Sellers...) */
+.header-mega-menu__grid--simple {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 28px;
+}
+
+.header-mega-menu__grid--simple .header-mega-menu__col-title {
+  display: flex;
+  align-items: center;
+  padding: 13px 0;
+  min-height: 44px;
+  margin-bottom: 0;
+  border-bottom: 1px solid #eceae6;
+  font-family: var(--font-body--family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #151413;
+  text-decoration: none;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.header-mega-menu__grid--simple .header-mega-menu__col-title:hover {
+  color: var(--color-accent, #e60012);
+  border-color: var(--color-accent, #e60012);
+}
+
+/* Hierarchical columns (with grandchildren) */
+.header-mega-menu__col {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-mega-menu__col-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  font-family: var(--font-heading--family, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #151413;
+  text-decoration: none;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e5e5e5;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.header-mega-menu__col-title:hover {
+  color: var(--color-accent, #e60012);
+  border-bottom-color: var(--color-accent, #e60012);
+}
+
+.header-mega-menu__col-title svg {
+  flex: none;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-mega-menu__col-title:hover svg,
+.header-mega-menu__col-title:focus-visible svg {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.header-mega-menu__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.header-mega-menu__subitem {
+  margin: 0;
+}
+
+.header-mega-menu__sublink {
+  font-family: var(--font-body--family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #555555;
+  text-decoration: none;
+  display: block;
+  padding: 6px 0;
+  transition: color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-menu-promos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  min-width: 0;
+}
+
+.header-mega-menu__content--promos .header-menu-promos {
+  border-left: 1px solid #eceae6;
+  padding-left: clamp(24px, 3vw, 48px);
+}
+
+.header-menu-promo {
+  display: block;
+  min-width: 0;
+  color: #151413;
+  text-decoration: none;
+  position: relative;
+}
+
+.header-menu-promo__media {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #f4f4f4;
+}
+
+.header-menu-promo__placeholder-wrap {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.header-menu-promo__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-menu-promo:hover .header-menu-promo__image {
+  transform: scale(1.04);
+}
+
+.header-menu-promo__placeholder {
+  background: #f4f4f4;
+  fill: #c8c8c8;
+}
+
+.header-menu-promo__heading,
+.header-menu-promo__cta {
+  display: block;
+}
+
+.header-menu-promo__heading {
+  margin-top: 12px;
+  font-family: var(--font-heading--family, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: #151413;
+}
+
+.header-menu-promo__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: #555555;
+  transition: color 0.18s ease;
+}
+
+.header-menu-promo__cta::after {
+  content: '\2192';
+  font-size: 12px;
+  line-height: 1;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-menu-promo:hover .header-menu-promo__cta {
+  color: var(--color-accent, #e60012);
+}
+
+.header-menu-promo:hover .header-menu-promo__cta::after {
+  transform: translateX(3px);
+}
+
+.header-mega-menu__sublink:hover {
+  color: var(--color-accent, #e60012);
+  transform: translateX(4px);
+}
+
+/* Center-Right: Search Bar */
+.header-search {
+  position: relative;
+  flex: 1 1 320px;
+  max-width: 420px;
+  min-width: 200px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  margin: 0 clamp(8px, 1.5vw, 24px);
+  padding: 0;
+}
+
+.header-search__form {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.header-search__input {
+  width: 100%;
+  height: 38px;
+  line-height: 38px;
+  border-radius: 9999px;
+  background: #f4f4f4;
+  border: 1px solid transparent;
+  padding: 0 42px 0 18px;
+  font-size: 13px;
+  font-weight: 400;
+  font-family: inherit;
+  color: #111111;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.header-search__input::placeholder {
+  color: #666666;
+  opacity: 1;
+}
+
+.header-search__input:focus,
+.header-search__input:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  background: #ffffff;
+  border-color: #111111;
+  box-shadow: inset 0 0 0 1px #111111;
+}
+
+.header-search__button {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #555555;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.header-search__button:hover {
+  color: var(--color-accent, #e60012);
+  transform: translateY(-50%) scale(1.08);
+}
+
+/* Predictive Search Results Dropdown */
+.header-search__results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+  padding: 16px;
+  max-height: 420px;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.header-search__results h3 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #666666;
+  margin: 14px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.header-search__results h3:first-child {
+  margin-top: 0;
+}
+
+.header-search__results a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  color: #222222;
+  text-decoration: none;
+  font-size: 13px;
+  border-radius: 6px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.header-search__results a:hover {
+  background-color: #f7f7f7;
+  color: var(--color-accent, #e60012);
+}
+
+.header-search__results p {
+  font-size: 13px;
+  color: #666666;
+  margin: 8px 0;
+}
+
+/* Right Actions Group */
+.header-actions {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 8px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+}
+
+shopify-store {
+  display: none !important;
+}
+
+.header-action-btn,
+.header-actions shopify-account,
+shopify-account.header-action-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--header-text);
+  cursor: pointer;
+  border-radius: 50%;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: middle;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
+}
+
+.header-action-btn:hover,
+.header-actions shopify-account:hover,
+shopify-account.header-action-btn:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: var(--color-accent, #e60012);
+}
+
+.header-action-btn:focus-visible {
+  outline: var(--button-focus-ring, 2px solid currentColor);
+  outline-offset: 2px;
+}
+
+.header-action-btn:active,
+shopify-account.header-action-btn:active {
+  transform: scale(0.92);
+}
+
+.header-action-btn svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.header-account-slot svg {
+  width: 24px;
+  height: 24px;
+}
+
+.header-account-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  line-height: 0;
+  color: inherit;
+  box-sizing: border-box;
+}
+
+shopify-account::part(button),
+shopify-account::part(avatar),
+shopify-account::part(signed-out-avatar) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: 50%;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+/* ==========================================================
+   SHOPIFY CUSTOMER ACCOUNT COMPONENT & MODAL STYLING
+   Aligned with Theme Design System (Minimalist Editorial Architecture)
+   ========================================================== */
+shopify-account {
+  /* Dimensions & Sizing */
+  --shopify-account-avatar-size: 38px;
+  --shopify-account-signed-in-avatar-size: 26px;
+  --shopify-account-signed-in-avatar-color-background: var(--color-primary-button-background, #151413);
+  --shopify-account-signed-in-avatar-color-text: var(--color-primary-button-text, #ffffff);
+
+  /* Typography - Synchronized with Theme Settings */
+  --shopify-account-font-heading: var(--font-heading--family, 'Space Grotesk', -apple-system, sans-serif);
+  --shopify-account-font-heading-weight: var(--heading-font-weight, 600);
+  --shopify-account-font-heading-transform: none;
+  --shopify-account-font-body: var(--font-primary--family, 'Work Sans', -apple-system, sans-serif);
+  --shopify-account-font-body-weight: 500;
+  --shopify-account-font-body-transform: none;
+
+  /* Colors - High Contrast Architectural Contrast Palette */
+  --shopify-account-color-background: var(--color-background, #ffffff);
+  --shopify-account-color-text: var(--color-foreground, #151413);
+  --shopify-account-color-text-subdued: #555555;
+  --shopify-account-color-border: var(--color-foreground, #151413);
+  --shopify-account-color-accent: var(--color-accent, #e60012);
+  --shopify-account-color-accent-hover: #b90010;
+  --shopify-account-color-accent-text: #ffffff;
+  --shopify-account-color-background-subdued: var(--color-surface, #f4f4f4);
+  --shopify-account-color-control-background: var(--color-surface, #f4f4f4);
+  --shopify-account-color-control-text: var(--color-foreground, #151413);
+  --shopify-account-color-card-background: var(--color-background, #ffffff);
+  --shopify-account-color-card-text: var(--color-foreground, #151413);
+  --shopify-account-color-shadow: rgba(0, 0, 0, 0.12);
+
+  /* Corner Radii - Sharp Minimalist Editorial Geometry (0px radius) */
+  --shopify-account-radius-base: var(--button-border-radius, 0px);
+  --shopify-account-radius-button: var(--button-border-radius, 0px);
+  --shopify-account-radius-button-small: var(--button-border-radius, 0px);
+  --shopify-account-radius-input: var(--button-border-radius, 0px);
+  --shopify-account-radius-dialog: var(--button-border-radius, 0px);
+
+  /* Dialog Anchoring & Spacing */
+  --shopify-account-dialog-position-top: calc(var(--announcement-bar-height, 0px) + var(--header-navigation-height, 64px) + 8px);
+  --app-page-spacing: max(16px, var(--page-margin, 20px));
+  --color-backdrop: rgba(0, 0, 0, 0.45);
+
+  /* Direct Forwarding to embedded shopify-login-form */
+  --shopify-login-form-color-background: var(--color-background, #ffffff);
+  --shopify-login-form-color-text: var(--color-foreground, #151413);
+  --shopify-login-form-color-text-subdued: #555555;
+  --shopify-login-form-color-border: var(--color-foreground, #151413);
+  --shopify-login-form-color-accent: var(--color-accent, #e60012);
+  --shopify-login-form-color-accent-hover: #b90010;
+  --shopify-login-form-color-accent-text: #ffffff;
+  --shopify-login-form-color-background-subdued: #eaeaea;
+  --shopify-login-form-color-control-background: var(--color-surface, #f4f4f4);
+  --shopify-login-form-color-control-text: var(--color-foreground, #151413);
+  --shopify-login-form-font-body: var(--font-primary--family, 'Work Sans', -apple-system, sans-serif);
+  --shopify-login-form-font-body-weight: 600;
+  --shopify-login-form-font-body-transform: none;
+  --shopify-login-form-radius-base: var(--button-border-radius, 0px);
+  --shopify-login-form-radius-button: var(--button-border-radius, 0px);
+  --shopify-login-form-radius-button-small: var(--button-border-radius, 0px);
+  --shopify-login-form-radius-input: var(--button-border-radius, 0px);
+}
+
+/* Scrolled Header Dialog Adjustment */
+body.scrolled shopify-account,
+.site-header.scrolled shopify-account {
+  --shopify-account-dialog-position-top: calc(var(--header-navigation-height, 64px) + 8px);
+}
+
+/* Dialog Container Styling via CSS Shadow Parts */
+shopify-account::part(dialog) {
+  border: 1.5px solid var(--color-foreground, #151413);
+  border-radius: var(--shopify-account-radius-dialog, 0px);
+  box-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.22), 0 4px 16px rgba(0, 0, 0, 0.08);
+  background-color: var(--color-background, #ffffff);
+  color: var(--color-foreground, #151413);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Accessibility Focus States */
+shopify-account:focus-visible,
+shopify-account::part(signed-out-avatar):focus-visible {
+  outline: 2px solid var(--color-foreground, #111111);
+  outline-offset: 2px;
+}
+
+/* Count Badges (Accent Color) */
+.cart-count-badge,
+.action-count-badge {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-accent, #e60012);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.header-mobile-only {
+  display: none;
+}
+
+/* Overlay & Drawer */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 999;
+  transition: opacity 0.25s ease;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(400px, 100vw);
+  height: 100svh;
+  background: #ffffff;
+  color: #111111;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+}
+
+.drawer[hidden] {
+  display: none;
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.drawer-head h2 {
+  font-size: var(--font-heading-h5-size);
+  font-weight: var(--font-heading--weight, 400);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+  color: #111111;
+}
+
+.close-button {
+  background: transparent;
+  border: 0;
+  color: #111111;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+  opacity: 0.7;
+  transition: opacity 0.15s, transform 0.15s, color 0.15s;
+}
+
+.close-button:hover {
+  opacity: 1;
+  color: var(--color-accent, #e60012);
+  transform: scale(1.1);
+}
+
+#drawerBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+/* Drawer Menu Styles */
+.drawer-menu-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.drawer-search-form {
+  position: relative;
+  width: 100%;
+}
+
+.drawer-search-input {
+  width: 100%;
+  height: 42px;
+  border-radius: 9999px;
+  background: #f4f4f4;
+  border: 1px solid #e5e5e5;
+  color: #111111;
+  padding: 0 42px 0 16px;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.drawer-search-input:focus,
+.drawer-search-input:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  background: #ffffff;
+  border-color: #111111;
+  box-shadow: inset 0 0 0 1px #111111;
+}
+
+.drawer-search-submit {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  color: #666666;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.drawer-nav {
+  padding: 0;
+}
+
+.drawer-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.drawer-menu__item {
+  border-bottom: 1px solid #e9e6e1;
+}
+
+.drawer-menu__link,
+.drawer-menu__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  font-family: var(--font-heading--family, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #151413;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.18s ease;
+}
+
+.drawer-menu__link:hover,
+.drawer-menu__toggle:hover {
+  color: var(--color-accent, #e60012);
+}
+
+.drawer-menu__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.drawer-menu__arrow {
+  transition: transform 0.2s ease;
+}
+
+.drawer-menu__group[open]>.drawer-menu__toggle .drawer-menu__arrow {
+  transform: rotate(180deg);
+}
+
+.drawer-menu__subpanel {
+  padding: 4px 0 20px 18px;
+}
+
+.drawer-menu__all-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-accent, #e60012);
+  text-decoration: none;
+  padding: 6px 0 10px;
+}
+
+.drawer-menu__sublist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawer-menu__subitem {
+  border-bottom: 1px solid #e9e6e1;
+}
+
+.drawer-menu__subtoggle,
+.drawer-menu__sublink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  color: #26231f;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.drawer-menu__subtoggle {
+  list-style: none;
+}
+
+.drawer-menu__subtoggle::-webkit-details-marker {
+  display: none;
+}
+
+.drawer-menu__subgroup[open] > .drawer-menu__subtoggle .drawer-menu__arrow {
+  transform: rotate(180deg);
+}
+
+.drawer-menu__subcontent {
+  padding: 0 0 12px 12px;
+}
+
+.drawer-menu__group-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent, #e60012);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.drawer-menu__sublink {
+  display: block;
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333333;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.drawer-menu__sublink:hover {
+  color: var(--color-accent, #e60012);
+}
+
+.drawer-menu__grandlist {
+  list-style: none;
+  padding: 4px 0 6px 12px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.drawer-menu__grandlink {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  color: #666666;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.header-menu-promos--drawer {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  padding-bottom: 12px;
+}
+
+.header-menu-promos--drawer .header-menu-promo__media {
+  aspect-ratio: 4 / 5;
+}
+
+.header-menu-promos--drawer .header-menu-promo {
+  flex: 0 0 min(70%, 260px);
+  scroll-snap-align: start;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .header-search {
+    flex: 1 1 200px;
+    min-width: 160px;
+    max-width: 280px;
+  }
+
+  .header-mega-menu__content--promos {
+    gap: 20px;
+  }
+
+  .header-mega-menu__content--promos .header-mega-menu__grid {
+    gap: 12px;
+  }
+}
+
+.drawer-menu__grandlink:hover {
+  color: var(--color-accent, #e60012);
+}
+
+.drawer-quick-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.drawer-quick-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #222222;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.drawer-quick-link:hover {
+  color: var(--color-accent, #e60012);
+}
+
+/* Drawer Cart Content Styles */
+.drawer-empty {
+  text-align: center;
+  padding: 40px 16px;
+}
+
+.drawer-empty p {
+  font-size: 14px;
+  color: #666666;
+  margin-bottom: 20px;
+}
+
+.drawer-cta {
+  display: inline-block;
+  padding: 12px 24px;
+  background: var(--color-accent, #e60012);
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: opacity 0.2s;
+}
+
+.drawer-cta:hover {
+  opacity: 0.9;
+}
+
+.drawer-cart-item {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.drawer-cart-item a {
+  color: #111111;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.drawer-cart-item a:hover {
+  color: var(--color-accent, #e60012);
+}
+
+.drawer-cart-footer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.drawer-cart-subtotal {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: #111111;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1023px) {
+  :root {
+    --header-navigation-height: 56px;
+  }
+
+  .header-left .header-navigation--desktop {
+    display: none;
+  }
+
+  .header-mobile-only {
+    display: grid;
+  }
+
+  .header-search {
+    display: none;
+  }
+
+  .brand-logo {
+    width: var(--brand-logo-mobile-width, 160px);
+  }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --header-navigation-height: 52px;
+  }
+
+  .header-inner {
+    padding: 0 16px;
+  }
+
+  .header-top {
+    gap: 8px;
+  }
+
+  .header-left {
+    gap: clamp(8px, 2.5vw, 16px);
+  }
+
+  .brand-badge {
+    padding: 5px 10px;
+    font-size: 14px;
+  }
+
+  .header-action-btn,
+  .header-actions shopify-account,
+  shopify-account.header-action-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header-account-slot {
+    width: 100%;
+    height: 100%;
+  }
+
+  shopify-account {
+    --shopify-account-avatar-size: 36px;
+    --shopify-account-dialog-position-top: calc(var(--announcement-bar-height, 0px) + var(--header-navigation-height, 52px) + 8px);
+  }
+
+  body.scrolled shopify-account,
+  .site-header.scrolled shopify-account {
+    --shopify-account-dialog-position-top: calc(var(--header-navigation-height, 52px) + 8px);
+  }
+}
+
+@media (max-width: 399px) {
+  .header-top {
+    gap: 6px;
+  }
+
+  .header-left {
+    gap: 8px;
+  }
+
+  .brand-badge {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+
+  .brand-badge__text {
+    max-width: 100%;
+  }
+
+  .header-actions {
+    gap: 2px;
+  }
+
+  .header-action-btn,
+  .header-actions shopify-account,
+  shopify-account.header-action-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .header-action-btn svg,
+  .header-account-slot svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  shopify-account {
+    --shopify-account-avatar-size: 34px;
+  }
+}
+
+@media (max-width: 750px) {
+  shopify-account {
+    --shopify-account-radius-dialog: 8px;
+  }
+
+  shopify-account::part(dialog) {
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    border-top: 1.5px solid var(--color-foreground, #151413);
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .header-menu--desktop .header-menu__link::after,
+  .header-menu__chevron,
+  .drawer,
+  .header-mega-menu,
+  .header-mega-menu__col-title svg,
+  .header-mega-menu__sublink,
+  .header-menu-promo__image,
+  .header-menu-promo__cta::after {
+    transition: none;
+    animation: none;
+  }
+}

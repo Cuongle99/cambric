@@ -1,0 +1,131 @@
+<div class="footer-column footer-column--contact" {{ block.shopify_attributes }}>
+  {% if settings.logo != blank %}
+    {% assign logo_sizes = block.settings.logo_width | append: 'px' %}
+    {% assign logo_source_width = block.settings.logo_width | times: 2 %}
+    {% assign logo_height = block.settings.logo_width | divided_by: settings.logo.aspect_ratio | round | at_least: 1 %}
+    {% assign logo_widths = block.settings.logo_width | append: ', ' | append: logo_source_width %}
+    <div class="footer-contact__logo-wrap">
+      {{ settings.logo | image_url: width: logo_source_width | image_tag: loading: 'lazy', class: 'footer-contact__logo', alt: shop.name, width: block.settings.logo_width, height: logo_height, widths: logo_widths, sizes: logo_sizes }}
+    </div>
+  {% elsif block.settings.brand_name != blank %}
+    <div class="footer-contact__brand-badge">
+      <span>{{ block.settings.brand_name | escape }}</span>
+    </div>
+  {% endif %}
+
+  {% if block.settings.brand_description != blank %}
+    <p class="footer-contact__brand-desc">
+      {{ block.settings.brand_description | escape }}
+    </p>
+  {% endif %}
+
+  {% if block.settings.heading != blank %}
+    <h3 class="footer-column__heading">{{ block.settings.heading | escape }}</h3>
+  {% endif %}
+
+  {% if block.settings.address != blank %}
+    <address class="footer-contact__address">
+      {{ block.settings.address | newline_to_br }}
+    </address>
+  {% endif %}
+
+  {% if block.settings.email != blank %}
+    <p class="footer-contact__email-wrap">
+      <a href="mailto:{{ block.settings.email | escape }}" class="footer-contact__email">
+        {{ block.settings.email | escape }}
+      </a>
+    </p>
+  {% endif %}
+
+  {% if block.settings.phone != blank %}
+    <div class="footer-support-box">
+      <div class="footer-support-box__icon" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+        </svg>
+      </div>
+      <div class="footer-support-box__content">
+        {% if block.settings.support_label != blank %}
+          <span class="footer-support-box__label">{{ block.settings.support_label | escape }}</span>
+        {% endif %}
+        <a href="tel:{{ block.settings.phone | escape | replace: ' ', '' }}" class="footer-support-box__phone">
+          {{ block.settings.phone | escape }}
+        </a>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if block.settings.show_social %}
+    <div class="footer-contact__social">
+      {% render 'footer-brand-social' %}
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:general.contact",
+  "settings": [
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 50,
+      "max": 250,
+      "step": 10,
+      "unit": "px",
+      "label": "t:labels.logo_width",
+      "default": 110
+    },
+    {
+      "type": "text",
+      "id": "brand_name",
+      "label": "t:labels.brand_name"
+    },
+    {
+      "type": "textarea",
+      "id": "brand_description",
+      "label": "t:labels.brand_description",
+      "default": "Share a short description of your store and brand."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Contact us"
+    },
+    {
+      "type": "textarea",
+      "id": "address",
+      "label": "t:labels.address"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "t:labels.contact_email"
+    },
+    {
+      "type": "text",
+      "id": "support_label",
+      "label": "t:labels.support_label",
+      "default": "Customer support"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "t:labels.contact_phone"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "t:labels.show_social_icons",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.contact"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,409 @@
+{% doc %}
+  Renders the interactive search modal with category filter, predictive live results,
+  recent searches, voice search, and 'Explore our collections' sidebar.
+{% enddoc %}
+
+<div
+  class="search-modal"
+  id="searchModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="searchModalInputLabel"
+  hidden
+>
+  <div class="search-modal__backdrop" data-search-close aria-hidden="true"></div>
+
+  <div class="search-modal__container" role="document">
+    <div class="search-modal__card">
+      <header class="search-modal__header">
+        <div class="search-modal__mobile-bar">
+          <span class="search-modal__mobile-title" aria-hidden="true">{{ 'search.title' | t }}</span>
+          <button
+            type="button"
+            class="search-modal__close-btn search-modal__close-btn--mobile"
+            data-search-close
+            aria-label="{{ 'accessibility.close_search' | t }}"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <form
+          action="{{ routes.search_url }}"
+          method="get"
+          role="search"
+          class="search-modal__form"
+          id="searchModalForm"
+        >
+          <!-- Category selector dropdown -->
+          <div class="search-modal__category" id="searchModalCategory">
+            <button
+              type="button"
+              class="search-modal__category-btn"
+              id="searchCategoryBtn"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="searchCategoryMenu"
+            >
+              <span class="search-modal__category-current" id="searchCategoryCurrent">
+                {{- 'search.all_categories' | t -}}
+              </span>
+              <svg
+                class="search-modal__category-chevron"
+                viewBox="0 0 20 20"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 7.5L10 12.5L15 7.5"/>
+              </svg>
+            </button>
+            <ul
+              class="search-modal__category-menu"
+              id="searchCategoryMenu"
+              role="listbox"
+              aria-label="{{ 'search.all_categories' | t }}"
+              hidden
+            >
+              <li
+                class="search-modal__category-item is-selected"
+                role="option"
+                aria-selected="true"
+                data-value=""
+                data-title="{{ 'search.all_categories' | t }}"
+                tabindex="-1"
+              >
+                {{ 'search.all_categories' | t }}
+              </li>
+              {% for col in collections %}
+                {% if col.products_count > 0 or forloop.index <= 12 %}
+                  <li
+                    class="search-modal__category-item"
+                    role="option"
+                    aria-selected="false"
+                    data-value="{{ col.handle }}"
+                    data-title="{{ col.title | escape }}"
+                    tabindex="-1"
+                  >
+                    {{ col.title | escape }}
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+            <input type="hidden" name="collection" id="searchCategoryInput" value="">
+          </div>
+
+          <div class="search-modal__divider" aria-hidden="true"></div>
+
+          <!-- Search input wrapper -->
+          <div class="search-modal__input-wrapper">
+            <label for="searchModalInput" class="sr-only" id="searchModalInputLabel">
+              {{- 'search.placeholder' | t -}}
+            </label>
+            <input
+              id="searchModalInput"
+              class="search-modal__input"
+              type="search"
+              name="q"
+              placeholder="{{ 'search.input_placeholder' | t }}"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-controls="searchModalResults"
+            >
+            <button
+              type="button"
+              class="search-modal__clear-btn"
+              id="searchClearBtn"
+              aria-label="{{ 'search.clear_query' | t }}"
+              hidden
+            >
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="15" y1="5" x2="5" y2="15"/>
+                <line x1="5" y1="5" x2="15" y2="15"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Voice Search button -->
+          <button
+            type="button"
+            class="search-modal__mic-btn"
+            id="searchVoiceBtn"
+            aria-label="{{ 'search.voice_search' | t }}"
+            title="{{ 'search.voice_search' | t }}"
+          >
+            <svg
+              class="search-modal__mic-icon"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+            <span class="search-modal__mic-pulse" aria-hidden="true"></span>
+          </button>
+
+          <!-- Submit search button -->
+          <button
+            type="submit"
+            class="search-modal__submit-btn"
+            id="searchModalSubmit"
+            aria-label="{{ 'search.submit' | t }}"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </button>
+        </form>
+
+        <button
+          type="button"
+          class="search-modal__close-btn search-modal__close-btn--desktop"
+          data-search-close
+          aria-label="{{ 'accessibility.close_search' | t }}"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="search-modal__body">
+        <!-- Main Column: Recent Searches & Real-time Live Predictive Results -->
+        <div class="search-modal__main">
+          <!-- Initial State (Before user types) -->
+          <div class="search-modal__initial" id="searchInitialState">
+            <!-- Recent Searches Block -->
+            <div class="search-modal__recent" id="searchRecentWrapper" hidden>
+              <div class="search-modal__section-header">
+                <h3 class="search-modal__section-title">{{ 'search.recent_searches' | t }}</h3>
+                <button type="button" class="search-modal__clear-recent" id="searchClearRecent">
+                  {{ 'search.clear_recent' | t }}
+                </button>
+              </div>
+              <div class="search-modal__pills" id="searchRecentPills"></div>
+            </div>
+
+            <!-- Trending / Popular Categories Block -->
+            <div class="search-modal__trending">
+              <div class="search-modal__section-header">
+                <h3 class="search-modal__section-title">{{ 'search.popular_categories' | t }}</h3>
+              </div>
+              <div class="search-modal__pills">
+                {% for col in collections limit: 6 %}
+                  {% if col.title != blank %}
+                    <a href="{{ col.url }}" class="search-modal__pill">
+                      {{ col.title | escape }}
+                    </a>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Skeleton -->
+          <div class="search-modal__loading" id="searchModalLoading" hidden aria-hidden="true">
+            <div class="search-modal__skeleton-item">
+              <div class="search-modal__skeleton-img"></div>
+              <div class="search-modal__skeleton-text">
+                <div class="search-modal__skeleton-line" style="width: 35%;"></div>
+                <div class="search-modal__skeleton-line" style="width: 75%;"></div>
+                <div class="search-modal__skeleton-line" style="width: 25%;"></div>
+              </div>
+            </div>
+            <div class="search-modal__skeleton-item">
+              <div class="search-modal__skeleton-img"></div>
+              <div class="search-modal__skeleton-text">
+                <div class="search-modal__skeleton-line" style="width: 40%;"></div>
+                <div class="search-modal__skeleton-line" style="width: 80%;"></div>
+                <div class="search-modal__skeleton-line" style="width: 30%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Predictive Results Container -->
+          <div
+            class="search-modal__results"
+            id="searchModalResults"
+            role="listbox"
+            aria-live="polite"
+            hidden
+          ></div>
+
+          <!-- Empty State (No matching results) -->
+          <div class="search-modal__empty" id="searchModalEmpty" hidden>
+            <div class="search-modal__empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                <line x1="8" y1="11" x2="14" y2="11"/>
+              </svg>
+            </div>
+            <p class="search-modal__empty-text" id="searchEmptyText">{{ 'search.no_results' | t }}</p>
+          </div>
+
+          <!-- View all results link footer -->
+          <div class="search-modal__footer" id="searchModalFooter" hidden>
+            <a href="{{ routes.search_url }}" class="search-modal__view-all button button--secondary" id="searchViewAll">
+              <span id="searchViewAllText">{{ 'search.view_all_results' | t }}</span>
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="10" x2="16" y2="10"/>
+                <polyline points="10 4 16 10 10 16"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Sidebar Column: Explore our collections -->
+        <aside class="search-modal__sidebar">
+          <h3 class="search-modal__sidebar-title">{{ 'search.explore_collections' | t }}</h3>
+          <div class="search-modal__collections-list">
+            {% liquid
+              assign custom_explore_cols = section.settings.search_explore_collections
+              assign has_custom_explore = false
+              if custom_explore_cols != blank and custom_explore_cols.count > 0
+                assign has_custom_explore = true
+              endif
+              assign shown_cols = 0
+              assign shown_handles = '|'
+            %}
+            {% if has_custom_explore %}
+              {% for col in custom_explore_cols limit: 4 %}
+                {% if col.title != blank %}
+                  {% assign col_img = col.featured_image %}
+                  {% if col_img == blank and col.products_count > 0 %}
+                    {% assign col_img = col.products.first.featured_image %}
+                  {% endif %}
+                  {% assign col_img_alt = col_img.alt | default: col.title %}
+                  <a href="{{ col.url }}" class="search-modal__col-card{% if col_img == blank %} search-modal__col-card--no-media{% endif %}">
+                    {% if col_img != blank %}
+                      <div class="search-modal__col-media">
+                        {{
+                          col_img
+                          | image_url: width: 160
+                          | image_tag:
+                            class: 'search-modal__col-img',
+                            loading: 'lazy',
+                            alt: col_img_alt,
+                            widths: '80, 120, 160',
+                            sizes: '44px'
+                        }}
+                      </div>
+                    {% endif %}
+                    <span class="search-modal__col-name">{{ col.title | escape }}</span>
+                    <svg class="search-modal__col-arrow" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 3.5L10.5 8L6 12.5"/>
+                    </svg>
+                  </a>
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              {% for col in collections %}
+                {% if shown_cols >= 4 %}{% break %}{% endif %}
+                {% if col.title != blank %}
+                  {% assign col_img = col.featured_image %}
+                  {% if col_img == blank and col.products_count > 0 %}
+                    {% assign col_img = col.products.first.featured_image %}
+                  {% endif %}
+                  {% if col_img != blank %}
+                    {% assign col_img_alt = col_img.alt | default: col.title %}
+                    {% assign shown_handles = shown_handles | append: col.handle | append: '|' %}
+                    {% assign shown_cols = shown_cols | plus: 1 %}
+                    <a href="{{ col.url }}" class="search-modal__col-card">
+                      <div class="search-modal__col-media">
+                        {{
+                          col_img
+                          | image_url: width: 160
+                          | image_tag:
+                            class: 'search-modal__col-img',
+                            loading: 'lazy',
+                            alt: col_img_alt,
+                            widths: '80, 120, 160',
+                            sizes: '44px'
+                        }}
+                      </div>
+                      <span class="search-modal__col-name">{{ col.title | escape }}</span>
+                      <svg class="search-modal__col-arrow" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 3.5L10.5 8L6 12.5"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+
+              {% if shown_cols < 4 %}
+                {% for col in collections %}
+                  {% if shown_cols >= 4 %}{% break %}{% endif %}
+                  {% if col.title != blank %}
+                    {% assign handle_token = '|' | append: col.handle | append: '|' %}
+                    {% unless shown_handles contains handle_token %}
+                      {% assign shown_handles = shown_handles | append: col.handle | append: '|' %}
+                      {% assign shown_cols = shown_cols | plus: 1 %}
+                      <a href="{{ col.url }}" class="search-modal__col-card search-modal__col-card--no-media">
+                        <span class="search-modal__col-name">{{ col.title | escape }}</span>
+                        <svg class="search-modal__col-arrow" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M6 3.5L10.5 8L6 12.5"/>
+                        </svg>
+                      </a>
+                    {% endunless %}
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+            {% endif %}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-modal__status sr-only" id="searchModalStatus" role="status" aria-live="polite"></div>
+
+  {%- capture apparel_placeholder_html -%}{%- render 'apparel-placeholder', handle: 'product-apparel-1', class: 'search-modal__item-placeholder-svg', key: 'search-modal-config' -%}{%- endcapture -%}
+<script type="application/json" id="searchModalConfig">
+    {
+      "rootUrl": {{ routes.root_url | json }},
+      "searchUrl": {{ routes.search_url | json }},
+      "predictiveSearchUrl": {{ routes.predictive_search_url | json }},
+      "moneyFormat": {{ shop.money_format | json }},
+      "currency": {{ shop.currency | json }},
+      "placeholderHtml": {{ apparel_placeholder_html | json }},
+      "strings": {
+        "allCategories": {{ 'search.all_categories' | t | json }},
+        "noResults": {{ 'search.no_results' | t | json }},
+        "viewAllResults": {{ 'search.view_all_results' | t | json }},
+        "voiceSearch": {{ 'search.voice_search' | t | json }},
+        "voiceListening": {{ 'search.voice_listening' | t | json }},
+        "voiceError": {{ 'search.voice_error' | t | json }}
+      }
+    }
+  </script>
+</div>

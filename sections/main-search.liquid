@@ -1,0 +1,677 @@
+{{ 'component-product-carousel.css' | asset_url | stylesheet_tag }}
+{{ 'section-main-collection.css' | asset_url | stylesheet_tag }}
+{{ 'main-search.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-product-carousel.js' | asset_url }}" defer></script>
+<script src="{{ 'main-search.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign cols_desktop = section.settings.columns_desktop | default: 4
+  assign cols_mobile = section.settings.columns_mobile | default: '1'
+  assign article_desktop_slot = 1440 | divided_by: cols_desktop
+  assign article_mobile_slot = 'calc(100vw - 32px)'
+  if cols_mobile == '2'
+    assign article_mobile_slot = 'calc((100vw - 32px) / 2)'
+  endif
+  assign per_page = section.settings.products_per_page | default: 16
+
+  assign active_tab = 'all'
+  assign current_type_param = 'product,article,page'
+  if search.types.size == 1
+    if search.types contains 'product'
+      assign active_tab = 'product'
+      assign current_type_param = 'product'
+    elsif search.types contains 'article'
+      assign active_tab = 'article'
+      assign current_type_param = 'article'
+    elsif search.types contains 'page'
+      assign active_tab = 'page'
+      assign current_type_param = 'page'
+    endif
+  endif
+
+  assign is_product_tab = false
+  if active_tab == 'all' or active_tab == 'product'
+    assign is_product_tab = true
+  endif
+
+  assign sort_by = search.sort_by | default: search.default_sort_by
+  assign active_filter_count = 0
+  if is_product_tab
+    for filter in search.filters
+      assign active_filter_count = active_filter_count | plus: filter.active_values.size
+      if filter.type == 'price_range'
+        if filter.min_value.value != nil or filter.max_value.value != nil
+          assign active_filter_count = active_filter_count | plus: 1
+        endif
+      endif
+    endfor
+  endif
+
+  assign has_filters_ui = false
+  if is_product_tab and section.settings.enable_filtering and search.filters.size > 0
+    assign has_filters_ui = true
+  endif
+
+  assign has_sorting_ui = false
+  if is_product_tab and section.settings.enable_sorting and search.sort_options.size > 0
+    assign has_sorting_ui = true
+  endif
+
+  assign encoded_terms = search.terms | url_encode
+
+  assign tab_all_url = routes.search_url | append: '?type=product,article,page&options%5Bprefix%5D=last'
+  assign tab_product_url = routes.search_url | append: '?type=product&options%5Bprefix%5D=last'
+  assign tab_article_url = routes.search_url | append: '?type=article&options%5Bprefix%5D=last'
+  assign tab_page_url = routes.search_url | append: '?type=page&options%5Bprefix%5D=last'
+  if search.terms != blank
+    assign tab_all_url = routes.search_url | append: '?q=' | append: encoded_terms | append: '&type=product,article,page&options%5Bprefix%5D=last'
+    assign tab_product_url = routes.search_url | append: '?q=' | append: encoded_terms | append: '&type=product&options%5Bprefix%5D=last'
+    assign tab_article_url = routes.search_url | append: '?q=' | append: encoded_terms | append: '&type=article&options%5Bprefix%5D=last'
+    assign tab_page_url = routes.search_url | append: '?q=' | append: encoded_terms | append: '&type=page&options%5Bprefix%5D=last'
+  endif
+
+  assign clear_filters_url = routes.search_url | append: '?type=' | append: current_type_param | append: '&options%5Bprefix%5D=last'
+  if search.terms != blank
+    assign clear_filters_url = routes.search_url | append: '?q=' | append: encoded_terms | append: '&type=' | append: current_type_param | append: '&options%5Bprefix%5D=last'
+  endif
+  if sort_by != blank and sort_by != search.default_sort_by
+    assign clear_filters_url = clear_filters_url | append: '&sort_by=' | append: sort_by | url_encode
+  endif
+-%}
+{%- capture article_image_sizes -%}(min-width: 1488px) {{ article_desktop_slot }}px, (min-width: 1024px) calc((100vw - 48px) / {{ cols_desktop }}), (min-width: 750px) calc((100vw - 48px) / 3), (min-width: 480px) calc((100vw - 32px) / 2), {{ article_mobile_slot }}{%- endcapture -%}
+
+<search-results-page
+  class="main-search"
+  id="SearchSection-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-search-url="{{ routes.search_url }}"
+  data-current-type="{{ current_type_param }}"
+  data-rendered-terms="{{ search.terms | escape }}"
+  data-loading-text="{{ 'search.loading' | t | escape }}"
+  data-searching-text="{{ 'search.searching' | t | escape }}"
+  data-error-text="{{ 'search.update_error' | t: terms: '__TERMS__' | escape }}"
+  data-error-generic-text="{{ 'search.update_error_generic' | t | escape }}"
+  style="
+    --search-cols-desktop: {{ cols_desktop }};
+    --search-cols-mobile: {{ cols_mobile }};
+    --search-pt: {{ section.settings.padding_top | default: 48 }}px;
+    --search-pb: {{ section.settings.padding_bottom | default: 80 }}px;
+  "
+>
+  <p
+    class="sr-only"
+    id="SearchLiveAnnouncement-{{ section.id }}"
+    data-search-live-status
+    aria-live="polite"
+    aria-atomic="true"
+  ></p>
+
+  <div class="main-search__inner">
+    <header class="main-search__header" data-animate="fade-up">
+      <div class="main-search__header-text">
+        <h1 class="main-search__title h1">{{ 'search.results_title' | t }}</h1>
+
+        <div class="main-search__status-region" id="SearchStatus-{{ section.id }}">
+          {% if search.performed and search.terms != blank %}
+            <p class="main-search__summary">
+              {%- assign safe_terms = search.terms | escape -%}
+              {% if search.results_count == 0 %}
+                {{ 'search.no_results_html' | t: terms: safe_terms }}
+              {% elsif search.results_count == 1 %}
+                {{ 'search.results_for_one_html' | t: terms: safe_terms, count: search.results_count }}
+              {% else %}
+                {{ 'search.results_for_html' | t: terms: safe_terms, count: search.results_count }}
+              {% endif %}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <form
+        action="{{ routes.search_url }}"
+        method="get"
+        role="search"
+        class="main-search__form"
+        data-search-form
+      >
+        <input type="hidden" name="type" value="{{ current_type_param }}">
+        <input type="hidden" name="options[prefix]" value="last">
+
+        <div class="main-search__input-wrap">
+          <label for="MainSearchInput-{{ section.id }}" class="sr-only">
+            {{ 'search.placeholder' | t }}
+          </label>
+          <input
+            type="search"
+            id="MainSearchInput-{{ section.id }}"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ 'search.input_placeholder' | t | escape }}"
+            class="main-search__input"
+            autocomplete="off"
+            data-search-input
+          >
+          <button
+            type="button"
+            class="main-search__clear"
+            data-search-clear
+            aria-label="{{ 'search.clear_query' | t | escape }}"
+            {% if search.terms == blank %}hidden{% endif %}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+          <button
+            type="submit"
+            class="button button--primary main-search__submit"
+          >
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="8.5" cy="8.5" r="5.5"/>
+              <line x1="12.5" y1="12.5" x2="17" y2="17"/>
+            </svg>
+            <span>{{ 'search.submit' | t }}</span>
+          </button>
+        </div>
+      </form>
+    </header>
+
+    {% if search.performed and search.terms != blank %}
+      <nav class="main-search__tabs" id="SearchTabs-{{ section.id }}" aria-label="{{ 'search.tabs_label' | t | escape }}">
+        <ul class="main-search__tabs-list" role="list">
+          <li class="main-search__tabs-item">
+            <a
+              href="{{ tab_all_url }}"
+              class="main-search__tab{% if active_tab == 'all' %} is-active{% endif %}"
+              {% if active_tab == 'all' %}aria-current="page"{% endif %}
+              data-search-tab="product,article,page"
+            >
+              {{ 'search.all_results' | t }}
+            </a>
+          </li>
+          <li class="main-search__tabs-item">
+            <a
+              href="{{ tab_product_url }}"
+              class="main-search__tab{% if active_tab == 'product' %} is-active{% endif %}"
+              {% if active_tab == 'product' %}aria-current="page"{% endif %}
+              data-search-tab="product"
+            >
+              {{ 'search.products' | t }}
+            </a>
+          </li>
+          <li class="main-search__tabs-item">
+            <a
+              href="{{ tab_article_url }}"
+              class="main-search__tab{% if active_tab == 'article' %} is-active{% endif %}"
+              {% if active_tab == 'article' %}aria-current="page"{% endif %}
+              data-search-tab="article"
+            >
+              {{ 'search.articles' | t }}
+            </a>
+          </li>
+          <li class="main-search__tabs-item">
+            <a
+              href="{{ tab_page_url }}"
+              class="main-search__tab{% if active_tab == 'page' %} is-active{% endif %}"
+              {% if active_tab == 'page' %}aria-current="page"{% endif %}
+              data-search-tab="page"
+            >
+              {{ 'search.pages' | t }}
+            </a>
+          </li>
+        </ul>
+      </nav>
+    {% else %}
+      <nav id="SearchTabs-{{ section.id }}" hidden></nav>
+    {% endif %}
+
+    {% if search.performed and search.terms != blank %}
+      {% if search.results_count > 0 or active_filter_count > 0 %}
+        {% if has_filters_ui or has_sorting_ui %}
+          <div class="collection-toolbar main-search__toolbar" id="SearchToolbar-{{ section.id }}">
+            <div class="collection-toolbar__left">
+              <button
+                type="button"
+                class="collection-filter-trigger"
+                data-facets-drawer-open
+                aria-controls="FacetsDrawer-{{ section.id }}"
+                aria-expanded="false"
+              >
+                <svg class="collection-filter-trigger__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>
+                <span>
+                  {% if has_filters_ui and has_sorting_ui %}
+                    {{ 'collections.facets.filters_and_sort' | t }}
+                  {% elsif has_filters_ui %}
+                    {{ 'collections.facets.filters' | t }}
+                  {% else %}
+                    {{ 'collections.facets.sort_by' | t }}
+                  {% endif %}
+                </span>
+                {% if active_filter_count > 0 %}
+                  <span class="collection-filter-trigger__badge">
+                    {{ active_filter_count }}
+                  </span>
+                {% endif %}
+              </button>
+            </div>
+
+            <div class="collection-toolbar__right">
+              <p class="collection-toolbar__count" id="SearchResultsCount-{{ section.id }}">
+                {% if search.results_count == 1 %}
+                  {{ 'search.results_count.one' | t: count: search.results_count }}
+                {% else %}
+                  {{ 'search.results_count.other' | t: count: search.results_count }}
+                {% endif %}
+              </p>
+            </div>
+          </div>
+        {% else %}
+          <div id="SearchToolbar-{{ section.id }}" hidden></div>
+        {% endif %}
+
+        {% if has_filters_ui or has_sorting_ui %}
+          <noscript>
+            <details class="main-search__noscript-facets">
+              <summary class="collection-filter-trigger">
+                <span>
+                  {% if has_filters_ui and has_sorting_ui %}
+                    {{ 'collections.facets.filters_and_sort' | t }}
+                  {% elsif has_filters_ui %}
+                    {{ 'collections.facets.filters' | t }}
+                  {% else %}
+                    {{ 'collections.facets.sort_by' | t }}
+                  {% endif %}
+                </span>
+              </summary>
+              <div class="main-search__noscript-panel">
+                {% render 'collection-facets',
+                  results: search,
+                  filter_type: 'vertical',
+                  enable_filtering: has_filters_ui,
+                  enable_sorting: has_sorting_ui,
+                  section_id: section.id,
+                  context: 'noscript',
+                  is_search: true,
+                  form_action: routes.search_url,
+                  clear_url: clear_filters_url,
+                  search_terms: search.terms,
+                  search_type: current_type_param
+                %}
+              </div>
+            </details>
+          </noscript>
+        {% endif %}
+
+        {% if active_filter_count > 0 %}
+          <div class="collection-active-facets" id="SearchActiveFacets-{{ section.id }}">
+            <div class="collection-active-facets__list">
+              {% for filter in search.filters %}
+                {% if filter.type == 'price_range' %}
+                  {% if filter.min_value.value != nil or filter.max_value.value != nil %}
+                    {%- liquid
+                      assign min_formatted = 0 | money
+                      if filter.min_value.value != nil
+                        assign min_formatted = filter.min_value.value | money
+                      endif
+                      assign max_formatted = filter.range_max | money
+                      if filter.max_value.value != nil
+                        assign max_formatted = filter.max_value.value | money
+                      endif
+                    -%}
+                    <a href="{{ filter.url_to_remove }}" class="collection-active-pill" data-facet-remove>
+                      <span>{{ filter.label | escape }}: {{ min_formatted }} &ndash; {{ max_formatted }}</span>
+                      <span class="collection-active-pill__x" aria-hidden="true">&times;</span>
+                      <span class="sr-only">{{ 'collections.facets.clear' | t }} {{ filter.label | escape }}</span>
+                    </a>
+                  {% endif %}
+                {% else %}
+                  {% for val in filter.active_values %}
+                    <a href="{{ val.url_to_remove }}" class="collection-active-pill" data-facet-remove>
+                      <span>{{ filter.label | escape }}: {{ val.label | escape }}</span>
+                      <span class="collection-active-pill__x" aria-hidden="true">&times;</span>
+                      <span class="sr-only">{{ 'collections.facets.clear' | t }} {{ val.label | escape }}</span>
+                    </a>
+                  {% endfor %}
+                {% endif %}
+              {% endfor %}
+            </div>
+            <a href="{{ clear_filters_url }}" class="collection-active-facets__clear" data-facet-clear>
+              {{ 'collections.facets.clear_all' | t }}
+            </a>
+          </div>
+        {% else %}
+          <div class="collection-active-facets" id="SearchActiveFacets-{{ section.id }}" hidden></div>
+        {% endif %}
+      {% else %}
+        <div id="SearchToolbar-{{ section.id }}" hidden></div>
+        <div class="collection-active-facets" id="SearchActiveFacets-{{ section.id }}" hidden></div>
+      {% endif %}
+    {% else %}
+      <div id="SearchToolbar-{{ section.id }}" hidden></div>
+      <div class="collection-active-facets" id="SearchActiveFacets-{{ section.id }}" hidden></div>
+    {% endif %}
+
+    <div
+      class="main-search__error"
+      id="SearchError-{{ section.id }}"
+      role="alert"
+      data-search-error
+      hidden
+    >
+      <p class="main-search__error-text" data-search-error-text></p>
+      <button type="button" class="button button--secondary button--small main-search__retry" data-search-retry>
+        {{ 'search.retry' | t }}
+      </button>
+    </div>
+
+    <div
+      class="main-search__results-container"
+      id="SearchResultsContainer-{{ section.id }}"
+      data-search-results-container
+    >
+      <div class="collection-loading-bar" aria-hidden="true"></div>
+
+      {% if search.performed == false or search.terms == blank %}
+        <div class="main-search__empty" data-animate="fade-up">
+          <p class="main-search__empty-text">{{ 'search.empty_prompt' | t }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="button button--primary">
+            <span>{{ 'search.browse_all_products' | t }}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      {% elsif search.results_count == 0 %}
+        <div class="main-search__empty">
+          {% if active_filter_count > 0 %}
+            <p class="main-search__empty-text">{{ 'search.no_filtered_results' | t }}</p>
+            <a href="{{ clear_filters_url }}" class="button button--secondary" data-facet-clear>
+              <span>{{ 'collections.general.clear_filters' | t }}</span>
+            </a>
+          {% else %}
+            <p class="main-search__empty-text">{{ 'search.empty_suggestion' | t }}</p>
+            <a href="{{ routes.all_products_collection_url }}" class="button button--primary">
+              <span>{{ 'search.browse_all_products' | t }}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          {% endif %}
+        </div>
+      {% else %}
+        {% paginate search.results by per_page %}
+          <ul
+            class="main-search__grid"
+            id="SearchResultsGrid-{{ section.id }}"
+            role="list"
+            data-animate="stagger-up"
+            data-stagger-delay="0.04"
+          >
+            {% for item in search.results %}
+              {%- liquid
+                assign image_loading = 'lazy'
+                assign image_priority = 'auto'
+                if forloop.index <= cols_desktop
+                  assign image_loading = 'eager'
+                  assign image_priority = 'high'
+                endif
+              -%}
+              <li class="main-search__grid-item">
+                {% case item.object_type %}
+                  {% when 'product' %}
+                    {% render 'product-carousel-card',
+                      card_product: item,
+                      image_loading: image_loading,
+                      image_priority: image_priority,
+                      desktop_columns: cols_desktop,
+                      mobile_columns: cols_mobile,
+                      show_image_carousel: true,
+                      enable_quick_add: section.settings.enable_quick_add,
+                      show_vendor: section.settings.show_vendor,
+                      heading_tag: 'h2'
+                    %}
+
+                  {% when 'article' %}
+                    <article class="search-editorial-card search-editorial-card--article">
+                      <a href="{{ item.url }}" class="search-editorial-card__media" aria-label="{{ item.title | escape }}">
+                        {% if item.image %}
+                          {% assign article_image_alt = item.image.alt | default: item.title %}
+                          {{
+                            item.image
+                            | image_url: width: 1440
+                            | image_tag:
+                              class: 'search-editorial-card__image',
+                              loading: image_loading,
+                              fetchpriority: image_priority,
+                              alt: article_image_alt,
+                              widths: '240, 360, 480, 720, 960, 1440',
+                              sizes: article_image_sizes
+                          }}
+                        {% else %}
+                          <div class="search-editorial-card__placeholder" aria-hidden="true">
+                            {% render 'apparel-placeholder', handle: 'blog-apparel-1', class: 'search-editorial-card__placeholder-svg', key: 'main-search-1', index: forloop.index0, item_id: article.id %}
+                          </div>
+                        {% endif %}
+                      </a>
+                      <div class="search-editorial-card__body">
+                        <span class="search-editorial-card__badge">{{ 'search.article_badge' | t }}</span>
+                        <h2 class="search-editorial-card__title">
+                          <a href="{{ item.url }}">{{ item.title | escape | highlight: search.terms }}</a>
+                        </h2>
+                        {%- assign article_summary = item.excerpt_or_content | strip_html | strip | truncate: 140 -%}
+                        {% if article_summary != blank %}
+                          <p class="search-editorial-card__excerpt">{{ article_summary | escape | highlight: search.terms }}</p>
+                        {% endif %}
+                        <a href="{{ item.url }}" class="search-editorial-card__cta">
+                          <span>{{ 'blog.read_more' | t }}</span>
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                          </svg>
+                        </a>
+                      </div>
+                    </article>
+
+                  {% when 'page' %}
+                    <article class="search-editorial-card search-editorial-card--page">
+                      <div class="search-editorial-card__body">
+                        <span class="search-editorial-card__badge">{{ 'search.page_badge' | t }}</span>
+                        <h2 class="search-editorial-card__title">
+                          <a href="{{ item.url }}">{{ item.title | escape | highlight: search.terms }}</a>
+                        </h2>
+                        {%- assign page_summary = item.content | strip_html | strip | truncate: 160 -%}
+                        {% if page_summary != blank %}
+                          <p class="search-editorial-card__excerpt">{{ page_summary | escape | highlight: search.terms }}</p>
+                        {% endif %}
+                        <a href="{{ item.url }}" class="search-editorial-card__cta">
+                          <span>{{ 'search.view_page' | t }}</span>
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                          </svg>
+                        </a>
+                      </div>
+                    </article>
+                {% endcase %}
+              </li>
+            {% endfor %}
+          </ul>
+
+          <div id="SearchPagination-{{ section.id }}">
+            {% render 'collection-pagination', paginate: paginate %}
+          </div>
+        {% endpaginate %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div id="SearchDrawerHost-{{ section.id }}">
+    {% if search.performed and search.terms != blank and has_filters_ui or search.performed and search.terms != blank and has_sorting_ui %}
+      <div class="facets-drawer-backdrop" data-facets-drawer-backdrop hidden></div>
+      <div
+        class="facets-drawer"
+        id="FacetsDrawer-{{ section.id }}"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="FacetsDrawerTitle-{{ section.id }}"
+        hidden
+      >
+        <div class="facets-drawer__header">
+          <div>
+            <h2 class="facets-drawer__title" id="FacetsDrawerTitle-{{ section.id }}">
+              {% if has_filters_ui and has_sorting_ui %}
+                {{ 'collections.facets.filters_and_sort' | t }}
+              {% elsif has_filters_ui %}
+                {{ 'collections.facets.filters' | t }}
+              {% else %}
+                {{ 'collections.facets.sort_by' | t }}
+              {% endif %}
+            </h2>
+            <p class="facets-drawer__subtitle" data-drawer-count>
+              {% if search.results_count == 1 %}
+                {{ 'search.results_count.one' | t: count: search.results_count }}
+              {% else %}
+                {{ 'search.results_count.other' | t: count: search.results_count }}
+              {% endif %}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="facets-drawer__close"
+            data-facets-drawer-close
+            aria-label="{{ 'accessibility.close' | t | escape }}"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="facets-drawer__body" id="SearchDrawerContent-{{ section.id }}">
+          {% render 'collection-facets',
+            results: search,
+            filter_type: 'drawer',
+            enable_filtering: has_filters_ui,
+            enable_sorting: has_sorting_ui,
+            section_id: section.id,
+            context: 'drawer',
+            is_search: true,
+            form_action: routes.search_url,
+            clear_url: clear_filters_url,
+            search_terms: search.terms,
+            search_type: current_type_param
+          %}
+        </div>
+
+        <div class="facets-drawer__footer">
+          <a
+            href="{{ clear_filters_url }}"
+            class="button button--secondary facets-drawer__clear"
+            data-facet-clear
+          >
+            {{ 'collections.facets.clear_all' | t }}
+          </a>
+          <button
+            type="button"
+            class="button button--primary facets-drawer__apply"
+            data-facets-drawer-close
+          >
+            {{ 'collections.facets.view_results' | t: count: search.results_count }}
+          </button>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</search-results-page>
+
+{% schema %}
+{
+  "name": "t:general.search",
+  "tag": "section",
+  "class": "section-main-search",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 16,
+      "label": "t:labels.products_per_page"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "t:labels.columns_desktop"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:labels.columns_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:options.n_1"
+        },
+        {
+          "value": "2",
+          "label": "t:options.n_2"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "default": true,
+      "label": "t:labels.enable_filtering"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "default": true,
+      "label": "t:labels.enable_sorting"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "default": true,
+      "label": "t:labels.enable_quick_add"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": false,
+      "label": "t:labels.show_vendor"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 16,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.padding_top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.padding_bottom",
+      "default": 80
+    }
+  ]
+}
+{% endschema %}

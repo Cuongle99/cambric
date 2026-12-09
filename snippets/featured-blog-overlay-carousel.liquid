@@ -1,0 +1,208 @@
+{% doc %}
+  Renders the Luxury Magazine Overlay Carousel layout for the blog section.
+
+  @param {blog} blog_obj - The Shopify blog object
+  @param {boolean} has_articles - Whether the blog has articles
+  @param {number} post_limit - Number of articles to render
+  @param {boolean} show_date - Whether to show publication date
+  @param {boolean} show_excerpt - Whether to show excerpt
+  @param {boolean} show_read_more - Whether to show read more link
+  @param {boolean} enable_edge_blur - Whether to show edge blur effect
+{% enddoc %}
+
+{% liquid
+  assign total_count = post_limit
+  if has_articles
+    if blog_obj.articles_count < total_count
+      assign total_count = blog_obj.articles_count
+    endif
+  else
+    if total_count > 6
+      assign total_count = 6
+    endif
+  endif
+%}
+
+<div
+  class="featured-blog__overlay-carousel{% if enable_edge_blur %} featured-blog__overlay-carousel--with-blur{% endif %}"
+  data-overlay-carousel
+  role="region"
+  aria-roledescription="carousel"
+  aria-label="{{ 'featured_blog.name' | t | escape }}"
+>
+  <div class="featured-blog__overlay-viewport">
+    {% if enable_edge_blur %}
+      <div class="featured-blog__blur-edge featured-blog__blur-edge--left" aria-hidden="true"></div>
+      <div class="featured-blog__blur-edge featured-blog__blur-edge--right" aria-hidden="true"></div>
+    {% endif %}
+
+    <div
+      class="featured-blog__overlay-track"
+      data-carousel-track
+      role="list"
+      tabindex="0"
+      aria-label="{{ 'accessibility.next_slide' | t | escape }}"
+    >
+      {% if has_articles %}
+        {% for article in blog_obj.articles limit: post_limit %}
+          {% liquid
+            assign overlay_img = article.image
+            assign overlay_date = article.published_at | time_tag: format: 'date'
+          %}
+          <div
+            class="featured-blog__overlay-slide{% if forloop.first %} is-active{% endif %}"
+            data-carousel-slide
+            role="listitem"
+            aria-label="{{ 'announcement_bar.position' | t: index: forloop.index, total: forloop.length }}"
+          >
+            <div class="featured-blog__overlay-media-wrap">
+              {% if overlay_img != blank %}
+                {{
+                  overlay_img
+                  | image_url: width: 1600
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '600, 900, 1200, 1600',
+                    sizes: '(min-width: 990px) 70vw, 88vw',
+                    class: 'featured-blog__overlay-img',
+                    alt: overlay_img.alt | default: article.title
+                }}
+              {% else %}
+                {% render 'apparel-placeholder', handle: 'blog-apparel-1', class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-overlay-carousel-1', index: forloop.index0, block_id: block.id, item_id: nil %}
+              {% endif %}
+              <div class="featured-blog__overlay-scrim"></div>
+            </div>
+
+            <div class="featured-blog__overlay-body">
+              {% if show_date %}
+                <div class="featured-blog__overlay-meta">
+                  <span>{{ overlay_date }}</span>
+                </div>
+              {% endif %}
+
+              <h3 class="featured-blog__overlay-title">
+                <a href="{{ article.url }}">{{ article.title | escape }}</a>
+              </h3>
+
+              {% if show_excerpt %}
+                <p class="featured-blog__overlay-excerpt">
+                  {{ article.excerpt_or_content | strip_html | truncatewords: 30 }}
+                </p>
+              {% endif %}
+
+              {% if show_read_more %}
+                <div class="featured-blog__overlay-actions">
+                  <a href="{{ article.url }}" class="featured-blog__overlay-cta button button--primary">
+                    <span>{{ 'blog.read_more' | t }}</span>
+                    <svg class="button__arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        {% assign carousel_limit = post_limit | at_most: 6 %}
+        {% for i in (1..carousel_limit) %}
+          {% liquid
+            case i
+              when 1
+                assign m_title = 'Getting Started: A Short Introduction to Our Store'
+                assign m_excerpt = 'A short introduction to what we do and what you can expect from our store.'
+                assign m_svg = 'blog-apparel-1'
+              when 2
+                assign m_title = 'Behind the Scenes: How We Choose Our Products'
+                assign m_excerpt = 'A look at how we select products and the standards we hold them to.'
+                assign m_svg = 'blog-apparel-2'
+              when 3
+                assign m_title = 'Design Notes: Thoughtful Details for Everyday Use'
+                assign m_excerpt = 'Why simple, well-considered details make everyday products better.'
+                assign m_svg = 'blog-apparel-3'
+              when 4
+                assign m_title = 'Ideas and Inspiration for Every Season'
+                assign m_excerpt = 'Fresh ideas and inspiration to help you get more from your products.'
+                assign m_svg = 'blog-apparel-1'
+              when 5
+                assign m_title = 'Simple Ideas: Making the Most of What You Buy'
+                assign m_excerpt = 'Practical tips for choosing, using and caring for the things you buy.'
+                assign m_svg = 'blog-apparel-2'
+              else
+                assign m_title = 'Our Approach: Responsible Choices, Step by Step'
+                assign m_excerpt = 'A transparent look at the choices we make and the goals we are working toward.'
+                assign m_svg = 'blog-apparel-1'
+            endcase
+          %}
+          <div
+            class="featured-blog__overlay-slide{% if forloop.first %} is-active{% endif %}"
+            data-carousel-slide
+            role="listitem"
+          >
+            <div class="featured-blog__overlay-media-wrap">
+              {% render 'apparel-placeholder', handle: m_svg, class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-overlay-carousel-2', index: forloop.index0, block_id: block.id, item_id: nil %}
+              <div class="featured-blog__overlay-scrim"></div>
+            </div>
+
+            <div class="featured-blog__overlay-body">
+              {% if show_date %}
+                <div class="featured-blog__overlay-meta">
+                  <span>{{ 'now' | time_tag: format: 'date' }}</span>
+                </div>
+              {% endif %}
+
+              <h3 class="featured-blog__overlay-title">
+                <a href="#">{{ m_title }}</a>
+              </h3>
+
+              {% if show_excerpt %}
+                <p class="featured-blog__overlay-excerpt">{{ m_excerpt }}</p>
+              {% endif %}
+
+              {% if show_read_more %}
+                <div class="featured-blog__overlay-actions">
+                  <a href="#" class="featured-blog__overlay-cta button button--primary">
+                    <span>{{ 'blog.read_more' | t }}</span>
+                    <svg class="button__arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="featured-blog__overlay-controls">
+    <div class="featured-blog__overlay-counter" aria-live="polite">
+      <span class="featured-blog__overlay-counter-current" data-carousel-current>01</span>
+      <span class="featured-blog__overlay-counter-divider">/</span>
+      <span class="featured-blog__overlay-counter-total">{{ total_count | prepend: '0' | slice: -2, 2 }}</span>
+    </div>
+
+    <div class="featured-blog__overlay-progress">
+      <div class="featured-blog__overlay-progress-fill" data-carousel-progress-fill></div>
+    </div>
+
+    <div class="featured-blog__overlay-buttons">
+      <button
+        type="button"
+        class="featured-blog__overlay-btn featured-blog__overlay-btn--prev"
+        data-carousel-prev
+        aria-label="{{ 'accessibility.previous_slide' | t | escape }}"
+        {% if total_count <= 1 %}disabled{% endif %}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+
+      <button
+        type="button"
+        class="featured-blog__overlay-btn featured-blog__overlay-btn--next"
+        data-carousel-next
+        aria-label="{{ 'accessibility.next_slide' | t | escape }}"
+        {% if total_count <= 1 %}disabled{% endif %}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</div>

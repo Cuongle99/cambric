@@ -1,0 +1,414 @@
+/* ==========================================================================
+   Store Benefits - Modern DTC Cards
+   Clean editorial aesthetic with rounded cards, subtle elevation & compact spacing
+   ========================================================================== */
+
+.store-benefits {
+  background-color: var(--store-benefits-bg, var(--color-surface, #f4f4f4));
+  color: var(--store-benefits-title-color, var(--color-foreground, #151413));
+  padding-top: var(--store-benefits-pt, 48px);
+  padding-bottom: var(--store-benefits-pb, 48px);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  position: relative;
+  overflow-x: clip;
+}
+
+.store-benefits__inner {
+  box-sizing: border-box;
+  width: min(100% - 48px, 1440px);
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* Optional Section Header */
+.store-benefits__header {
+  margin-bottom: 28px;
+}
+
+.store-benefits__header--center {
+  text-align: center;
+}
+
+.store-benefits__header--left {
+  text-align: left;
+}
+
+.store-benefits__eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--store-benefits-text-color, #64748b);
+  margin-bottom: 8px;
+}
+
+.store-benefits__main-heading {
+  font-family: var(--font-heading--family, inherit);
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+  color: var(--store-benefits-title-color, #111827);
+}
+
+.store-benefits__main-description {
+  font-size: 15px;
+  color: var(--store-benefits-text-color, #64748b);
+  line-height: 1.5;
+  max-width: 58ch;
+  margin: 0 auto;
+}
+
+.store-benefits__header--left .store-benefits__main-description {
+  margin: 0;
+}
+
+/* Grid Container */
+.store-benefits__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--store-benefits-columns-desktop, 4), minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.store-benefits__grid:focus-visible {
+  outline: 2px solid var(--store-benefits-title-color, #151413);
+  outline-offset: 4px;
+}
+
+/* DTC Card */
+.store-benefits__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--store-benefits-card-bg, #ffffff);
+  border: 1px solid var(--store-benefits-card-border, #e2e2e2);
+  border-radius: var(--store-benefits-card-radius, var(--button-border-radius, 4px));
+  padding: 22px 20px;
+  box-shadow: none;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s ease;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Hover & Interactive States */
+.store-benefits__card--has-link {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .store-benefits__card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.06);
+    border-color: var(--store-benefits-title-color, #151413);
+  }
+}
+
+/* Accessible Overlay Link */
+.store-benefits__card-overlay-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  text-indent: -9999px;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.store-benefits__card-overlay-link:focus-visible {
+  outline: none;
+}
+
+.store-benefits__card:focus-within {
+  outline: 2px solid var(--store-benefits-title-color, #111827);
+  outline-offset: 2px;
+}
+
+/* Card Top / Header */
+.store-benefits__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Icon Container */
+.store-benefits__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--button-border-radius, 4px);
+  background-color: var(--store-benefits-icon-bg, #f4f4f4);
+  color: var(--store-benefits-icon-color, #151413);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.25s ease;
+}
+
+.store-benefits__icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.store-benefits__custom-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .store-benefits__card:hover .store-benefits__icon {
+    transform: scale(1.06);
+    background-color: rgba(0, 0, 0, 0.06);
+  }
+}
+
+/* Badge / Pill */
+.store-benefits__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 9999px;
+  background-color: rgba(0, 0, 0, 0.05);
+  color: var(--store-benefits-title-color, #111827);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* Card Content */
+.store-benefits__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-grow: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.store-benefits__title {
+  font-family: var(--font-heading--family, inherit);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--store-benefits-title-color, #151413);
+  margin: 0;
+}
+
+.store-benefits__text {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--store-benefits-text-color, #555555);
+  margin: 0;
+}
+
+/* Responsive: Tablet */
+@media (max-width: 1099px) {
+  .store-benefits__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Responsive: Mobile */
+@media (max-width: 749px) {
+  .store-benefits {
+    padding-top: min(var(--store-benefits-pt, 48px), max(20px, calc(var(--store-benefits-pt, 48px) * 0.7)));
+    padding-bottom: min(var(--store-benefits-pb, 48px), max(20px, calc(var(--store-benefits-pb, 48px) * 0.7)));
+  }
+
+  .store-benefits__inner {
+    width: min(100% - 32px, 1440px);
+    padding: 0;
+  }
+
+  .store-benefits__header {
+    margin-bottom: 20px;
+  }
+
+  /* Mobile Swipeable Slider (Modern DTC pattern) */
+  .store-benefits--mobile-scroll .store-benefits__inner {
+    width: min(100% - 32px, 1440px);
+    padding: 0;
+  }
+
+  .store-benefits--mobile-scroll .store-benefits__grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    gap: 12px;
+    padding: 4px 0;
+    margin: 0 -16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+
+  .store-benefits--mobile-scroll .store-benefits__grid::before,
+  .store-benefits--mobile-scroll .store-benefits__grid::after {
+    content: '';
+    flex: 0 0 4px;
+  }
+
+  .store-benefits--mobile-scroll .store-benefits__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .store-benefits--mobile-scroll .store-benefits__card {
+    flex: 0 0 min(320px, calc(80vw - 20px));
+    max-width: 320px;
+    min-width: min(240px, calc(100vw - 32px));
+    scroll-snap-align: start;
+    padding: 18px 16px;
+  }
+
+  .store-benefits--mobile-scroll .store-benefits__card:only-child {
+    flex: 0 0 calc(100% - 32px);
+    max-width: none;
+  }
+
+  /* Mobile Stacked Grid */
+  .store-benefits--mobile-grid .store-benefits__grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .store-benefits--mobile-grid .store-benefits__card {
+    padding: 18px 16px;
+  }
+
+  .store-benefits__main-description,
+  .store-benefits__title {
+    font-size: 16px;
+  }
+
+  .store-benefits__text {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-benefits__card,
+  .store-benefits__icon {
+    transition: none;
+  }
+}
+
+/* Divided Strip Layout Style */
+.store-benefits--style-divided {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.store-benefits--style-divided .store-benefits__inner {
+  width: 100%;
+  max-width: none;
+}
+
+.store-benefits--style-divided .store-benefits__header {
+  width: min(100% - 48px, 1440px);
+  margin-inline: auto;
+  padding-top: var(--store-benefits-pt, 48px);
+}
+
+.store-benefits--style-divided .store-benefits__grid {
+  gap: 0;
+}
+
+.store-benefits--style-divided .store-benefits__card {
+  background-color: transparent;
+  border: 0;
+  border-right: 1px solid var(--store-benefits-card-border, #e2e2e2);
+  border-radius: 0;
+  padding: clamp(28px, 3.5vw, 44px) clamp(20px, 2.8vw, 36px);
+}
+
+.store-benefits--style-divided .store-benefits__card:last-child {
+  border-right: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .store-benefits--style-divided .store-benefits__card:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--store-benefits-card-border, #e2e2e2);
+  }
+
+  .store-benefits--style-divided .store-benefits__card:hover .store-benefits__icon {
+    transform: translateX(6px);
+    background-color: transparent;
+  }
+}
+
+.store-benefits--style-divided .store-benefits__icon {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  justify-content: flex-start;
+}
+
+.store-benefits--style-divided .store-benefits__icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.store-benefits--style-divided .store-benefits__title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 1099px) {
+  .store-benefits--style-divided .store-benefits__card:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .store-benefits--style-divided .store-benefits__card:nth-child(n + 3) {
+    border-top: 1px solid var(--store-benefits-card-border, #e2e2e2);
+  }
+}
+
+@media (max-width: 749px) {
+  .store-benefits--style-divided .store-benefits__header {
+    width: min(100% - 32px, 1440px);
+  }
+
+  .store-benefits--style-divided.store-benefits--mobile-grid .store-benefits__grid {
+    gap: 0;
+  }
+
+  .store-benefits--style-divided.store-benefits--mobile-grid .store-benefits__card {
+    border-right: 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--store-benefits-card-border, #e2e2e2);
+    padding: 24px 16px;
+  }
+
+  .store-benefits--style-divided.store-benefits--mobile-grid .store-benefits__card:last-child {
+    border-bottom: 0;
+  }
+}

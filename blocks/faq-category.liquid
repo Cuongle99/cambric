@@ -1,0 +1,73 @@
+{%- liquid
+  assign cat_title = block.settings.title | strip
+  assign cat_nav_title = cat_title
+  if cat_nav_title == blank
+    assign cat_nav_title = 'faq.untitled_category' | t
+  endif
+  assign cat_description = block.settings.description | strip
+  assign cat_dom_id = 'faq-cat-' | append: section.id | append: '-' | append: block.id
+  capture faq_questions
+    content_for 'blocks'
+  endcapture
+  assign valid_parts = faq_questions | split: 'data-faq-valid="true"'
+  assign valid_count = valid_parts.size | minus: 1
+  if valid_count < 0
+    assign valid_count = 0
+  endif
+-%}
+
+{% if valid_count > 0 or request.design_mode %}
+  <div
+    class="faq-section__group"
+    id="{{ cat_dom_id | escape }}"
+    role="region"
+    {% if cat_title != blank %}aria-labelledby="{{ cat_dom_id | escape }}-heading"{% else %}aria-label="{{ cat_nav_title | escape }}"{% endif %}
+    data-faq-group="{{ block.id | escape }}"
+    data-faq-category-title="{{ cat_nav_title | escape }}"
+    {{ block.shopify_attributes }}
+  >
+    {% if cat_title != blank or cat_description != blank %}
+      <div class="faq-section__group-header">
+        {% if cat_title != blank %}
+          <h3 class="faq-section__group-title h4" id="{{ cat_dom_id | escape }}-heading">{{ cat_title | escape }}</h3>
+        {% endif %}
+        {% if cat_description != blank %}
+          <p class="faq-section__group-desc">{{ cat_description | escape }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+    <div class="faq-section__items">
+      {% if valid_count == 0 and request.design_mode %}
+        <p class="faq-section__editor-notice faq-section__editor-notice--inline">{{ 'faq.category_empty_notice' | t }}</p>
+      {% endif %}
+      {{ faq_questions }}
+    </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.faq_category",
+  "tag": null,
+  "blocks": [{ "type": "faq-question" }],
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title", "info": "t:info.faq_category_usage" },
+    { "type": "textarea", "id": "description", "label": "t:labels.description" }
+  ],
+  "presets": [
+    {
+      "name": "t:general.faq_category",
+      "settings": { "title": "General questions" },
+      "blocks": [
+        {
+          "type": "faq-question",
+          "settings": {
+            "heading": "Where can I find product details?",
+            "answer": "<p>Each product page shows a description, available options, and the current price.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

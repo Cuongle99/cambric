@@ -1,0 +1,93 @@
+.policy-overview {
+  display: block;
+  padding-block: var(--policy-pt) var(--policy-pb);
+  background: var(--color-background, #fff);
+  color: var(--color-foreground, #1b1b1b);
+}
+
+.policy-overview--surface {
+  background: var(--color-surface, #f4f4f4);
+  color: var(--color-surface-foreground, #202020);
+}
+
+.policy-overview__inner {
+  width: min(100% - 48px, 1440px);
+  margin-inline: auto;
+}
+
+.policy-overview__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.policy-overview__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(24px, 3.5vw, 52px);
+  border: 1px solid var(--color-border, #e2e2e2);
+}
+
+.policy-overview__number {
+  margin-bottom: clamp(24px, 4vw, 48px);
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+}
+
+.policy-overview__heading {
+  margin: 0 0 18px;
+  font-family: var(--font-heading--family, inherit);
+  font-size: var(--font-heading-h3-size);
+  line-height: var(--font-heading-h3-line-height, 1.2);
+}
+
+.policy-overview__description {
+  max-width: 58ch;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+.policy-overview__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: auto;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.policy-overview__link:hover { color: var(--color-accent, #e60012); }
+.policy-overview__link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.policy-overview__editor-note { margin-top: auto; }
+
+.policy-overview__support {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--color-border, #e2e2e2);
+}
+
+.policy-overview__support p { margin: 0; }
+.policy-overview__support a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.policy-overview__support a:hover { color: var(--color-accent, #e60012); }
+.policy-overview__support a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+@media (max-width: 749px) {
+  .policy-overview__inner { width: min(100% - 32px, 1440px); }
+  .policy-overview__grid { grid-template-columns: 1fr; }
+}

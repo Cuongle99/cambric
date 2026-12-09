@@ -1,0 +1,69 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "collection-banner",
+      "settings": {
+        "text_alignment": "left",
+        "content_position": "bottom",
+        "height_desktop": 360,
+        "height_mobile": 240,
+        "overlay_opacity": 15,
+        "overlay_style": "gradient",
+        "overlay_color": "#000000",
+        "text_color": "#ffffff",
+        "show_breadcrumbs": true,
+        "show_description": true,
+        "show_product_count": false,
+        "show_subcollections": true,
+        "show_badge": true,
+        "custom_image": "shopify://shop_images/breadcrumb-background.webp",
+        "subcollections_menu": ""
+      }
+    },
+    "collection-list-carousel": {
+      "type": "collection-list-carousel",
+      "settings": {
+        "only_on_all_products": true,
+        "collections": [],
+        "collections_to_show": 24,
+        "hide_empty_collections": true,
+        "image_ratio": "square",
+        "color_background": "#ffffff",
+        "color_text": "#1b1b1b",
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "product-grid": {
+      "type": "main-collection-product-grid",
+      "settings": {
+        "products_per_page": 16,
+        "columns_desktop": 4,
+        "columns_mobile": "1",
+        "enable_filtering": true,
+        "filter_type": "drawer",
+        "enable_sorting": true,
+        "enable_view_toggle": true,
+        "show_image_carousel": true,
+        "enable_quick_add": true,
+        "show_vendor": false,
+        "padding_top": 48,
+        "padding_bottom": 80
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "collection-list-carousel",
+    "product-grid"
+  ]
+}

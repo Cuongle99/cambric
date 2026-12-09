@@ -1,0 +1,75 @@
+{% doc %}
+  Renders a single editorial reveal row for paginated list_reveal blog views.
+
+  @param {article} article_item - The Shopify article object
+  @param {number} row_index - Sequential 1-based row index
+  @param {boolean} show_date - Whether to show publication date
+  @param {boolean} show_tags - Whether to show category tag
+  @param {boolean} show_excerpt - Whether to show excerpt
+  @param {boolean} show_image - Whether to show mobile thumbnail & floating preview image
+  @param {string} [heading_tag] - Heading tag ('h2' or 'h3', defaults to 'h2')
+{% enddoc %}
+
+{% liquid
+  assign row_heading_tag = heading_tag | default: 'h2'
+  assign rev_img_url = ''
+  if show_image and article_item.image != blank
+    assign rev_img_url = article_item.image | image_url: width: 1000
+  endif
+  assign rev_tag = article_item.tags.first
+  assign rev_date = article_item.published_at | time_tag: format: 'date'
+  assign rev_excerpt = article_item.excerpt_or_content | strip_html | truncatewords: 24
+%}
+
+<a
+  href="{{ article_item.url }}"
+  class="featured-blog__reveal-row"
+  data-reveal-row
+  data-article-url="{{ article_item.url | escape }}"
+  data-article-date="{{ article_item.published_at | date: '%s' }}"
+  data-article-title="{{ article_item.title | escape | downcase }}"
+  data-article-tags="{{ article_item.tags | join: '||' | escape }}"
+  data-image-src="{{ rev_img_url }}"
+  data-image-alt="{{ article_item.image.alt | default: article_item.title | escape }}"
+  data-tag-text="{% if show_tags %}{{ rev_tag | escape }}{% endif %}"
+>
+  <div class="featured-blog__reveal-num" aria-hidden="true">{{ row_index | prepend: '0' | slice: -2, 2 }}</div>
+
+  <div class="featured-blog__reveal-title-group">
+    {% if show_date or show_tags and rev_tag != blank %}
+      <div class="featured-blog__reveal-meta">
+        {% if show_date %}<span>{{ rev_date }}</span>{% endif %}
+        {% if show_date and show_tags and rev_tag != blank %}<span aria-hidden="true">•</span>{% endif %}
+        {% if show_tags and rev_tag != blank %}<span>{{ rev_tag | escape }}</span>{% endif %}
+      </div>
+    {% endif %}
+    <{{ row_heading_tag }} class="featured-blog__reveal-title">{{ article_item.title | escape }}</{{ row_heading_tag }}>
+  </div>
+
+  {% if show_excerpt and rev_excerpt != blank %}
+    <div class="featured-blog__reveal-excerpt">{{ rev_excerpt }}</div>
+  {% else %}
+    <div></div>
+  {% endif %}
+
+  <div class="featured-blog__reveal-arrow" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="7" y1="17" x2="17" y2="7"></line>
+      <polyline points="7 7 17 7 17 17"></polyline>
+    </svg>
+  </div>
+
+  {% if show_image and article_item.image != blank %}
+    <div class="featured-blog__reveal-thumb-mobile">
+      {{
+        article_item.image
+        | image_url: width: 600
+        | image_tag:
+          loading: 'lazy',
+          widths: '320, 480, 600',
+          sizes: '(max-width: 749px) 100vw, 340px',
+          alt: article_item.image.alt | default: article_item.title
+      }}
+    </div>
+  {% endif %}
+</a>

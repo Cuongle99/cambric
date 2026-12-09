@@ -1,0 +1,105 @@
+{% doc %}
+  Renders the featured editorial lead article on page 1 of the blog listing.
+
+  @param {article} article_item - The Shopify article object
+  @param {boolean} show_image - Whether to display the featured image
+  @param {boolean} show_tags - Whether to display category badge
+  @param {boolean} show_date - Whether to display publish date
+  @param {boolean} show_author - Whether to display author name
+  @param {boolean} show_excerpt - Whether to display excerpt
+  @param {boolean} show_read_more - Whether to display read story CTA
+  @param {string} [heading_tag] - Heading tag ('h2' or 'h3', defaults to 'h2')
+{% enddoc %}
+
+{% liquid
+  assign lead_heading_tag = heading_tag | default: 'h2'
+  assign lead_tag = article_item.tags.first
+  assign lead_date = article_item.published_at | time_tag: format: 'date'
+  assign lead_excerpt = article_item.excerpt_or_content | strip_html | truncatewords: 36
+%}
+
+<article class="main-blog__lead">
+  {% if show_image %}
+    <div class="main-blog__lead-media-wrap">
+      <a
+        href="{{ article_item.url }}"
+        class="main-blog__lead-media"
+        aria-label="{{ article_item.title | escape }}"
+        tabindex="-1"
+      >
+        {% if article_item.image != blank %}
+          {% assign lead_alt = article_item.image.alt | default: article_item.title | escape %}
+          {{
+            article_item.image
+            | image_url: width: 1600
+            | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '480, 720, 960, 1200, 1600',
+              sizes: '(min-width: 990px) 55vw, 100vw',
+              class: 'main-blog__lead-image',
+              alt: lead_alt
+          }}
+        {% else %}
+          <div class="main-blog__lead-placeholder">
+            {% render 'apparel-placeholder', handle: 'detailed-apparel-1', class: 'main-blog__lead-placeholder-svg', key: 'article-lead-card-1', block_id: block.id, item_id: nil %}
+          </div>
+        {% endif %}
+
+        {% if show_tags and lead_tag != blank %}
+          <span class="main-blog__lead-badge">{{ lead_tag | escape }}</span>
+        {% endif %}
+      </a>
+    </div>
+  {% endif %}
+
+  <div class="main-blog__lead-content">
+    <div class="main-blog__lead-eyebrow-row">
+      <span class="main-blog__lead-label eyebrow">{{ 'blog.featured_label' | t }}</span>
+      {% if show_tags and lead_tag != blank and show_image == false %}
+        <span class="main-blog__lead-separator" aria-hidden="true">•</span>
+        <span class="main-blog__lead-tag-text eyebrow">{{ lead_tag | escape }}</span>
+      {% endif %}
+    </div>
+
+    {% if show_date or show_author and article_item.author != blank %}
+      <div class="main-blog__lead-meta">
+        {% if show_date %}
+          <span>{{ lead_date }}</span>
+        {% endif %}
+
+        {% if show_author and article_item.author != blank %}
+          {% if show_date %}
+            <span aria-hidden="true">•</span>
+          {% endif %}
+          <span>{{ 'blog.author_by' | t: author: article_item.author }}</span>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <{{ lead_heading_tag }} class="main-blog__lead-title">
+      <a href="{{ article_item.url }}" class="main-blog__lead-title-link">
+        {{ article_item.title | escape }}
+      </a>
+    </{{ lead_heading_tag }}>
+
+    {% if show_excerpt and lead_excerpt != blank %}
+      <p class="main-blog__lead-excerpt">{{ lead_excerpt }}</p>
+    {% endif %}
+
+    {% if show_read_more %}
+      <div class="main-blog__lead-actions">
+        <a
+          href="{{ article_item.url }}"
+          class="button button--primary main-blog__lead-cta"
+          aria-label="{{ 'blog.read_more' | t | escape }}: {{ article_item.title | escape }}"
+        >
+          <span>{{ 'blog.read_more' | t }}</span>
+          <svg width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M1 7h24M19 1l6 6-6 6"/>
+          </svg>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</article>

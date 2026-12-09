@@ -1,0 +1,82 @@
+{% doc %}
+  Renders an accessible HTML table from pipe-, tab-, or comma-delimited text.
+  @param {string} raw_table - Raw delimited table or HTML table string.
+{% enddoc %}
+{% if raw_table contains '<table' %}
+  <div class="rte sg-rte-content">{{ raw_table }}</div>
+{% else %}
+  {% liquid
+    assign sg_nl = '::SG_NL::'
+    assign sg_tab_char = '%09' | url_decode
+    assign sg_norm = raw_table | newline_to_br | replace: '<br />', sg_nl | replace: '<br/>', sg_nl | replace: '<br>', sg_nl
+    assign sg_lines = sg_norm | split: sg_nl
+    assign thead_row = ''
+    assign tbody_rows = ''
+
+    for line in sg_lines
+      assign raw_line = line | strip
+      if raw_line == blank
+        continue
+      endif
+      assign sep_check = raw_line | remove: '|' | remove: '-' | remove: ':' | remove: '+' | strip
+      if sep_check == blank
+        continue
+      endif
+
+      assign delim = ','
+      if raw_line contains '|'
+        assign delim = '|'
+        assign first_c = raw_line | slice: 0, 1
+        if first_c == '|'
+          assign trim_len = raw_line | size | minus: 1
+          assign raw_line = raw_line | slice: 1, trim_len
+        endif
+        assign last_c = raw_line | slice: -1, 1
+        if last_c == '|'
+          assign trim_len = raw_line | size | minus: 1
+          assign raw_line = raw_line | slice: 0, trim_len
+        endif
+      elsif raw_line contains sg_tab_char
+        assign delim = sg_tab_char
+      endif
+
+      assign cells = raw_line | split: delim
+      if thead_row == blank
+        capture thead_row
+          echo '<tr>'
+          for cell in cells
+            echo '<th scope="col">'
+            echo cell | strip | escape
+            echo '</th>'
+          endfor
+          echo '</tr>'
+        endcapture
+      else
+        capture row_html
+          echo '<tr>'
+          for cell in cells
+            if forloop.first
+              echo '<th scope="row">'
+              echo cell | strip | escape
+              echo '</th>'
+            else
+              echo '<td>'
+              echo cell | strip | escape
+              echo '</td>'
+            endif
+          endfor
+          echo '</tr>'
+        endcapture
+        assign tbody_rows = tbody_rows | append: row_html
+      endif
+    endfor
+  %}
+  {% if thead_row != blank %}
+    <table class="sg-table">
+      <thead>{{ thead_row }}</thead>
+      {% if tbody_rows != blank %}
+        <tbody>{{ tbody_rows }}</tbody>
+      {% endif %}
+    </table>
+  {% endif %}
+{% endif %}

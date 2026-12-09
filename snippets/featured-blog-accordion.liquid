@@ -1,0 +1,148 @@
+{% doc %}
+  Renders the Expanding Kinetic Panels (Spatial Accordion) layout.
+
+  @param {blog} blog_obj - The Shopify blog object
+  @param {boolean} has_articles - Whether the blog has articles
+  @param {number} post_limit - Number of articles to render
+  @param {boolean} show_date - Whether to show publication date
+  @param {boolean} show_tags - Whether to show category tags
+  @param {boolean} show_excerpt - Whether to show excerpt
+  @param {boolean} show_read_more - Whether to show read more link
+{% enddoc %}
+
+<div class="featured-blog__accordion" data-accordion-container>
+  {% if has_articles %}
+    {% for article in blog_obj.articles limit: post_limit %}
+      {% liquid
+        assign panel_img = article.image
+        assign panel_tag = article.tags.first
+        assign panel_date = article.published_at | time_tag: format: 'date'
+        assign panel_excerpt = article.excerpt_or_content | strip_html | truncatewords: 24
+      %}
+      <div
+        class="featured-blog__accordion-panel{% if forloop.first %} is-expanded{% endif %}"
+        data-accordion-panel
+        data-panel-index="{{ forloop.index }}"
+      >
+        <div class="featured-blog__accordion-bg">
+          {% if panel_img != blank %}
+            {{
+              panel_img
+              | image_url: width: 1400
+              | image_tag:
+                loading: 'lazy',
+                widths: '480, 720, 960, 1200, 1400',
+                sizes: '(min-width: 990px) 45vw, 100vw',
+                alt: panel_img.alt | default: article.title
+            }}
+          {% else %}
+            {% render 'apparel-placeholder', handle: 'blog-apparel-1', class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-accordion-1', index: forloop.index0, block_id: block.id, item_id: nil %}
+          {% endif %}
+          <div class="featured-blog__accordion-overlay"></div>
+        </div>
+
+        <div class="featured-blog__accordion-collapsed">
+          <span class="featured-blog__accordion-num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+          <span class="featured-blog__accordion-vert-title">{{ article.title | escape }}</span>
+          <span class="featured-blog__accordion-plus" aria-hidden="true">+</span>
+        </div>
+
+        <div class="featured-blog__accordion-expanded">
+          <div class="featured-blog__accordion-meta">
+            {% if show_tags and panel_tag != blank %}
+              <span class="article-card__badge">{{ panel_tag | escape }}</span>
+            {% endif %}
+            {% if show_date %}<span>{{ panel_date }}</span>{% endif %}
+          </div>
+          <h3 class="featured-blog__accordion-title">
+            <a href="{{ article.url }}">{{ article.title | escape }}</a>
+          </h3>
+          {% if show_excerpt and panel_excerpt != blank %}
+            <p class="featured-blog__accordion-excerpt">{{ panel_excerpt }}</p>
+          {% endif %}
+          {% if show_read_more %}
+            <a href="{{ article.url }}" class="featured-blog__accordion-cta button button--secondary">
+              <span>{{ 'blog.read_more' | t }}</span>
+              <svg class="button__arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    {% assign accord_limit = post_limit | at_most: 6 %}
+    {% for i in (1..accord_limit) %}
+      {% liquid
+        case i
+          when 1
+            assign m_title = 'Getting Started: A Short Introduction to Our Store'
+            assign m_tag = 'Innovation'
+            assign m_excerpt = 'A short introduction to what we do and what you can expect from our store.'
+            assign m_svg = 'blog-apparel-1'
+          when 2
+            assign m_title = 'Behind the Scenes: How We Choose Our Products'
+            assign m_tag = 'Materials'
+            assign m_excerpt = 'A look at how we select products and the standards we hold them to.'
+            assign m_svg = 'blog-apparel-2'
+          when 3
+            assign m_title = 'Design Notes: Thoughtful Details for Everyday Use'
+            assign m_tag = 'Culture'
+            assign m_excerpt = 'Why simple, well-considered details make everyday products better.'
+            assign m_svg = 'blog-apparel-3'
+          when 4
+            assign m_title = 'Ideas and Inspiration for Every Season'
+            assign m_tag = 'Style Guide'
+            assign m_excerpt = 'Fresh ideas and inspiration to help you get more from your products.'
+            assign m_svg = 'blog-apparel-1'
+          when 5
+            assign m_title = 'Simple Ideas: Making the Most of What You Buy'
+            assign m_tag = 'Editorial'
+            assign m_excerpt = 'Practical tips for choosing, using and caring for the things you buy.'
+            assign m_svg = 'blog-apparel-2'
+          else
+            assign m_title = 'Our Approach: Responsible Choices, Step by Step'
+            assign m_tag = 'Sustainability'
+            assign m_excerpt = 'A transparent look at the choices we make and the goals we are working toward.'
+            assign m_svg = 'blog-apparel-1'
+        endcase
+      %}
+      <div
+        class="featured-blog__accordion-panel{% if forloop.first %} is-expanded{% endif %}"
+        data-accordion-panel
+        data-panel-index="{{ i }}"
+      >
+        <div class="featured-blog__accordion-bg">
+          {% render 'apparel-placeholder', handle: m_svg, class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-accordion-2', index: forloop.index0, block_id: block.id, item_id: nil %}
+          <div class="featured-blog__accordion-overlay"></div>
+        </div>
+
+        <div class="featured-blog__accordion-collapsed">
+          <span class="featured-blog__accordion-num">{{ i | prepend: '0' | slice: -2, 2 }}</span>
+          <span class="featured-blog__accordion-vert-title">{{ m_title }}</span>
+          <span class="featured-blog__accordion-plus" aria-hidden="true">+</span>
+        </div>
+
+        <div class="featured-blog__accordion-expanded">
+          <div class="featured-blog__accordion-meta">
+            {% if show_tags %}
+              <span class="article-card__badge">{{ m_tag }}</span>
+            {% endif %}
+            {% if show_date %}<span>{{ 'now' | time_tag: format: 'date' }}</span>{% endif %}
+          </div>
+          <h3 class="featured-blog__accordion-title">
+            <a href="#">{{ m_title }}</a>
+          </h3>
+          {% if show_excerpt %}
+            <p class="featured-blog__accordion-excerpt">{{ m_excerpt }}</p>
+          {% endif %}
+          {% if show_read_more %}
+            <a href="#" class="featured-blog__accordion-cta button button--secondary">
+              <span>{{ 'blog.read_more' | t }}</span>
+              <svg class="button__arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+</div>

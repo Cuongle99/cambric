@@ -1,0 +1,794 @@
+{{ 'section-contact-form.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'section-contact-form.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign color_scheme = section.settings.color_scheme | default: 'default'
+  assign contact_form_id = 'ContactForm-' | append: section.id
+  assign name_id = 'ContactForm-name-' | append: section.id
+  assign email_id = 'ContactForm-email-' | append: section.id
+  assign topic_id = 'ContactForm-topic-' | append: section.id
+  assign order_id = 'ContactForm-order-' | append: section.id
+  assign body_id = 'ContactForm-body-' | append: section.id
+
+  assign support_heading = section.settings.support_heading | strip
+  assign support_description = section.settings.support_description | strip
+  assign faq_link_label = section.settings.faq_link_label | strip
+  assign intro_image = section.settings.intro_image
+  assign intro_image_badge = section.settings.intro_image_badge | strip
+  assign intro_image_caption = section.settings.intro_image_caption | strip
+  assign support_email = section.settings.support_email | strip
+  assign support_hours = section.settings.support_hours | strip
+  assign response_time = section.settings.response_time | strip
+  assign support_phone = section.settings.support_phone | strip
+  assign support_address = section.settings.support_address | strip
+
+  assign has_support_details = false
+  if support_email != blank or support_hours != blank or response_time != blank or support_phone != blank or support_address != blank
+    assign has_support_details = true
+  endif
+
+  assign has_support_column = false
+  if has_support_details or support_description != blank or faq_link_label != blank or intro_image != blank
+    assign has_support_column = true
+  endif
+
+  assign privacy_url = blank
+  if section.settings.show_privacy_link
+    if section.settings.privacy_policy_page != blank
+      assign privacy_url = section.settings.privacy_policy_page.url
+    elsif shop.privacy_policy != blank
+      assign privacy_url = shop.privacy_policy.url
+    endif
+  endif
+
+  assign form_heading = section.settings.heading | strip
+  assign form_subheading = section.settings.subheading | strip
+  assign required_note = section.settings.required_note | strip
+  assign optional_label = section.settings.optional_label | strip
+  if optional_label == blank
+    assign optional_label = 'contact.form.optional' | t
+  endif
+  assign name_label = section.settings.name_label | strip
+  if name_label == blank
+    assign name_label = 'contact.form.name' | t
+  endif
+  assign name_placeholder = section.settings.name_placeholder | strip
+  if name_placeholder == blank
+    assign name_placeholder = 'contact.form.name_placeholder' | t
+  endif
+  assign email_label = section.settings.email_label | strip
+  if email_label == blank
+    assign email_label = 'contact.form.email' | t
+  endif
+  assign email_placeholder = section.settings.email_placeholder | strip
+  if email_placeholder == blank
+    assign email_placeholder = 'contact.form.email_placeholder' | t
+  endif
+  assign topic_label = section.settings.topic_label | strip
+  if topic_label == blank
+    assign topic_label = 'contact.form.topic' | t
+  endif
+  assign topic_placeholder = section.settings.topic_placeholder | strip
+  if topic_placeholder == blank
+    assign topic_placeholder = 'contact.form.topic_placeholder' | t
+  endif
+  assign order_number_label = section.settings.order_number_label | strip
+  if order_number_label == blank
+    assign order_number_label = 'contact.form.order_number' | t
+  endif
+  assign order_number_placeholder = section.settings.order_number_placeholder | strip
+  if order_number_placeholder == blank
+    assign order_number_placeholder = 'contact.form.order_number_placeholder' | t
+  endif
+  assign message_label = section.settings.message_label | strip
+  if message_label == blank
+    assign message_label = 'contact.form.message' | t
+  endif
+  assign message_placeholder = section.settings.message_placeholder | strip
+  if message_placeholder == blank
+    assign message_placeholder = 'contact.form.message_placeholder' | t
+  endif
+  assign submit_label = section.settings.submit_label | strip
+  if submit_label == blank
+    assign submit_label = 'contact.form.send' | t
+  endif
+  assign privacy_notice = section.settings.privacy_notice | strip
+  assign topic_required = section.settings.topic_required
+  assign message_hint = section.settings.message_hint | strip
+  assign show_message_counter = section.settings.show_message_counter
+-%}
+
+<contact-form-section
+  class="contact-form-section contact-form-section--bg-{{ color_scheme }}"
+  id="ContactSection-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-error-heading="{{ 'contact.form.error_heading' | t | escape }}"
+  data-error-email-required="{{ 'contact.form.errors.email_required' | t | escape }}"
+  data-error-email-invalid="{{ 'contact.form.errors.email_invalid' | t | escape }}"
+  data-error-topic-required="{{ 'contact.form.errors.topic_required' | t | escape }}"
+  data-error-message-required="{{ 'contact.form.errors.message_required' | t | escape }}"
+  style="
+    --cf-pt: {{ section.settings.padding_top | default: 24 }}px;
+    --cf-pb: {{ section.settings.padding_bottom | default: 64 }}px;
+  "
+  {{ section.shopify_attributes }}
+>
+  <div class="contact-form__inner">
+    <div class="contact-form__grid{% if has_support_column or request.design_mode %} contact-form__grid--two-col{% else %} contact-form__grid--single{% endif %}">
+      {% if has_support_column or request.design_mode %}
+        <aside class="contact-form__info" aria-labelledby="ContactInfoHeading-{{ section.id }}" data-animate="fade-up">
+          {% if support_heading != blank %}
+            <h2 class="contact-form__info-heading" id="ContactInfoHeading-{{ section.id }}">
+              {{ support_heading | escape }}
+            </h2>
+          {% else %}
+            <h2 class="sr-only" id="ContactInfoHeading-{{ section.id }}">
+              {{ 'contact.info.heading_fallback' | t }}
+            </h2>
+          {% endif %}
+
+          {% if support_description != blank %}
+            <p class="contact-form__info-desc">{{ support_description | escape }}</p>
+          {% endif %}
+
+          {% if faq_link_label != blank %}
+            <a class="contact-form__faq-jump" href="#faq" data-faq-jump>
+              <span>{{ faq_link_label | escape }}</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 5v14"/>
+                <path d="m19 12-7 7-7-7"/>
+              </svg>
+            </a>
+          {% endif %}
+
+          {% if intro_image != blank %}
+            {%- assign intro_focal = intro_image.presentation.focal_point | default: '50% 50%' -%}
+            {%- assign intro_alt = intro_image.alt | default: intro_image_caption | default: support_heading -%}
+            <figure class="contact-form__media">
+              <div class="contact-form__media-frame" style="--cf-media-focal: {{ intro_focal }};">
+                {{
+                  intro_image
+                  | image_url: width: 1200
+                  | image_tag:
+                    class: 'contact-form__media-img',
+                    alt: intro_alt,
+                    loading: 'lazy',
+                    widths: '375, 550, 750, 960, 1200',
+                    sizes: '(max-width: 899px) calc(100vw - 32px), 38vw'
+                }}
+                {% if intro_image_badge != blank %}
+                  <span class="contact-form__media-badge">{{ intro_image_badge | escape }}</span>
+                {% endif %}
+              </div>
+              {% if intro_image_caption != blank %}
+                <figcaption class="contact-form__media-caption">{{ intro_image_caption | escape }}</figcaption>
+              {% endif %}
+            </figure>
+          {% endif %}
+
+          {% if has_support_details %}
+            <dl class="contact-form__details">
+              {% if support_email != blank %}
+                <div class="contact-form__detail-item">
+                  <dt class="contact-form__detail-label">{{ 'contact.info.email' | t }}</dt>
+                  <dd class="contact-form__detail-value">
+                    <a class="contact-form__detail-link" href="mailto:{{ support_email | escape }}">
+                      {{ support_email | escape }}
+                    </a>
+                  </dd>
+                </div>
+              {% endif %}
+
+              {% if support_phone != blank %}
+                {%- assign phone_href = support_phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' -%}
+                <div class="contact-form__detail-item">
+                  <dt class="contact-form__detail-label">{{ 'contact.info.phone' | t }}</dt>
+                  <dd class="contact-form__detail-value">
+                    <a class="contact-form__detail-link" href="tel:{{ phone_href | escape }}">
+                      {{ support_phone | escape }}
+                    </a>
+                  </dd>
+                </div>
+              {% endif %}
+
+              {% if support_hours != blank %}
+                <div class="contact-form__detail-item">
+                  <dt class="contact-form__detail-label">{{ 'contact.info.hours' | t }}</dt>
+                  <dd class="contact-form__detail-value">{{ support_hours | escape | newline_to_br }}</dd>
+                </div>
+              {% endif %}
+
+              {% if response_time != blank %}
+                <div class="contact-form__detail-item">
+                  <dt class="contact-form__detail-label">{{ 'contact.info.response_time' | t }}</dt>
+                  <dd class="contact-form__detail-value">{{ response_time | escape }}</dd>
+                </div>
+              {% endif %}
+
+              {% if support_address != blank %}
+                <div class="contact-form__detail-item">
+                  <dt class="contact-form__detail-label">{{ 'contact.info.address' | t }}</dt>
+                  <dd class="contact-form__detail-value">
+                    <address class="contact-form__address">{{ support_address | escape | newline_to_br }}</address>
+                  </dd>
+                </div>
+              {% endif %}
+            </dl>
+          {% endif %}
+
+          {% if request.design_mode and has_support_column == false %}
+            <p class="contact-form__editor-notice">
+              {{ 'contact.info.editor_empty_notice' | t }}
+            </p>
+          {% endif %}
+        </aside>
+      {% endif %}
+
+      <div class="contact-form__card" data-animate="fade-up">
+        {% if form_heading != blank or form_subheading != blank or required_note != blank %}
+          <div class="contact-form__header">
+            {% if form_heading != blank %}
+              <h2 class="contact-form__heading h3">{{ form_heading | escape }}</h2>
+            {% endif %}
+            {% if form_subheading != blank %}
+              <p class="contact-form__subheading">{{ form_subheading | escape }}</p>
+            {% endif %}
+            {% if required_note != blank %}
+              <p class="contact-form__required-note">{{ required_note | escape }}</p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% form 'contact', id: contact_form_id, class: 'contact-form__form' %}
+          {% if form.posted_successfully? %}
+            <div
+              class="contact-form__status contact-form__status--success"
+              id="{{ contact_form_id }}-status"
+              role="status"
+              aria-live="polite"
+              tabindex="-1"
+              data-contact-status
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+              <span>{{ 'contact.form.post_success' | t }}</span>
+            </div>
+          {% endif %}
+
+          <div
+            class="contact-form__status contact-form__status--error{% unless form.errors %} is-hidden{% endunless %}"
+            id="{{ contact_form_id }}-errors"
+            role="alert"
+            aria-live="assertive"
+            tabindex="-1"
+            data-contact-errors
+            {% unless form.errors %}hidden{% endunless %}
+          >
+            <div class="contact-form__error-head">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <p class="contact-form__error-heading">{{ 'contact.form.error_heading' | t }}</p>
+            </div>
+            <ul class="contact-form__error-list" data-contact-error-list>
+              {% if form.errors %}
+                {% for field in form.errors %}
+                  <li>
+                    {% if field == 'form' %}
+                      {{ form.errors.messages[field] }}
+                    {% else %}
+                      {%- assign error_target_id = 'ContactForm-' | append: field | append: '-' | append: section.id -%}
+                      <a href="#{{ error_target_id }}">
+                        {{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}
+                      </a>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+            <p class="contact-form__error-fallback">
+              <span>{{ 'contact.form.retry_guidance' | t }}</span>
+              {% if support_email != blank %}
+                <span>
+                  {{ 'contact.form.fallback_email_prefix' | t }}
+                  <a href="mailto:{{ support_email | escape }}">{{ support_email | escape }}</a>.
+                </span>
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="contact-form__fields">
+            <div class="contact-form__row{% unless section.settings.show_name %} contact-form__row--single{% endunless %}">
+              {% if section.settings.show_name %}
+                <div class="contact-form__field">
+                  <label class="contact-form__label" for="{{ name_id }}">
+                    <span>{{ name_label | escape }}</span>
+                    <span class="contact-form__hint">({{ optional_label | escape }})</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="{{ name_id }}"
+                    name="contact[name]"
+                    class="contact-form__input"
+                    value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}"
+                    placeholder="{{ name_placeholder | escape }}"
+                    autocomplete="name"
+                  >
+                </div>
+              {% endif %}
+
+              <div class="contact-form__field">
+                <label class="contact-form__label" for="{{ email_id }}">
+                  <span>{{ email_label | escape }}</span>
+                  <span class="contact-form__required" aria-hidden="true">*</span>
+                  <span class="sr-only">{{ 'contact.form.required' | t }}</span>
+                </label>
+                <input
+                  type="email"
+                  id="{{ email_id }}"
+                  name="contact[email]"
+                  class="contact-form__input{% if form.errors contains 'email' %} is-invalid{% endif %}"
+                  value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}"
+                  placeholder="{{ email_placeholder | escape }}"
+                  autocomplete="email"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  required
+                  aria-required="true"
+                  data-validate-field="email"
+                  {% if form.errors contains 'email' %}
+                    aria-invalid="true"
+                    aria-describedby="{{ email_id }}-error"
+                  {% endif %}
+                >
+                <p
+                  class="contact-form__field-error"
+                  id="{{ email_id }}-error"
+                  data-field-error="email"
+                  {% unless form.errors contains 'email' %}hidden{% endunless %}
+                >
+                  {% if form.errors contains 'email' %}
+                    {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+                  {% endif %}
+                </p>
+              </div>
+            </div>
+
+            {% if section.settings.show_topic or section.settings.show_order_number %}
+              <div class="contact-form__row{% unless section.settings.show_topic and section.settings.show_order_number %} contact-form__row--single{% endunless %}">
+                {% if section.settings.show_topic %}
+                  <div class="contact-form__field">
+                    <label class="contact-form__label" for="{{ topic_id }}">
+                      <span>{{ topic_label | escape }}</span>
+                      {% if topic_required %}
+                        <span class="contact-form__required" aria-hidden="true">*</span>
+                        <span class="sr-only">{{ 'contact.form.required' | t }}</span>
+                      {% else %}
+                        <span class="contact-form__hint">({{ optional_label | escape }})</span>
+                      {% endif %}
+                    </label>
+                    <div class="contact-form__select-wrap">
+                      <select
+                        id="{{ topic_id }}"
+                        name="contact[topic]"
+                        class="contact-form__select"
+                        {% if topic_required %}
+                          required
+                          aria-required="true"
+                          data-validate-field="topic"
+                        {% endif %}
+                      >
+                        <option value="">{{ topic_placeholder | escape }}</option>
+                        {%- if section.settings.topic_options != blank -%}
+                          {%- assign custom_topics = section.settings.topic_options | newline_to_br | split: '<br />' -%}
+                          {%- for raw_topic in custom_topics -%}
+                            {%- assign topic_item = raw_topic | strip -%}
+                            {%- if topic_item != blank -%}
+                              <option value="{{ topic_item | escape }}">{{ topic_item | escape }}</option>
+                            {%- endif -%}
+                          {%- endfor -%}
+                        {%- else -%}
+                          <option value="{{ 'contact.form.topics.order_support' | t | escape }}">{{ 'contact.form.topics.order_support' | t }}</option>
+                          <option value="{{ 'contact.form.topics.shipping' | t | escape }}">{{ 'contact.form.topics.shipping' | t }}</option>
+                          <option value="{{ 'contact.form.topics.returns_exchanges' | t | escape }}">{{ 'contact.form.topics.returns_exchanges' | t }}</option>
+                          <option value="{{ 'contact.form.topics.product_sizing' | t | escape }}">{{ 'contact.form.topics.product_sizing' | t }}</option>
+                          <option value="{{ 'contact.form.topics.other' | t | escape }}">{{ 'contact.form.topics.other' | t }}</option>
+                        {%- endif -%}
+                      </select>
+                      <svg class="contact-form__select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <polyline points="6 9 12 15 18 9"/>
+                      </svg>
+                    </div>
+                    <p
+                      class="contact-form__field-error"
+                      id="{{ topic_id }}-error"
+                      data-field-error="topic"
+                      hidden
+                    ></p>
+                  </div>
+                {% endif %}
+
+                {% if section.settings.show_order_number %}
+                  <div class="contact-form__field">
+                    <label class="contact-form__label" for="{{ order_id }}">
+                      <span>{{ order_number_label | escape }}</span>
+                      <span class="contact-form__hint">({{ optional_label | escape }})</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="{{ order_id }}"
+                      name="contact[order_number]"
+                      class="contact-form__input"
+                      placeholder="{{ order_number_placeholder | escape }}"
+                      autocomplete="off"
+                    >
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="contact-form__field">
+              <label class="contact-form__label" for="{{ body_id }}">
+                <span>{{ message_label | escape }}</span>
+                <span class="contact-form__required" aria-hidden="true">*</span>
+                <span class="sr-only">{{ 'contact.form.required' | t }}</span>
+              </label>
+              <textarea
+                id="{{ body_id }}"
+                name="contact[body]"
+                rows="5"
+                class="contact-form__textarea{% if form.errors contains 'body' %} is-invalid{% endif %}"
+                placeholder="{{ message_placeholder | escape }}"
+                required
+                aria-required="true"
+                data-validate-field="body"
+                data-message-input
+                {% if show_message_counter %}maxlength="2000"{% endif %}
+                {% if form.errors contains 'body' %}
+                  aria-invalid="true"
+                  aria-describedby="{{ body_id }}-error"
+                {% endif %}
+              >{% if form.body %}{{ form.body | escape }}{% endif %}</textarea>
+              {% if message_hint != blank or show_message_counter %}
+                <div class="contact-form__field-meta">
+                  {% if message_hint != blank %}
+                    <span class="contact-form__field-hint">{{ message_hint | escape }}</span>
+                  {% else %}
+                    <span></span>
+                  {% endif %}
+                  {% if show_message_counter %}
+                    <span class="contact-form__char-count" data-char-count role="status" aria-label="{{ 'contact.form.char_count_label' | t | escape }}">0 / 2000</span>
+                  {% endif %}
+                </div>
+              {% endif %}
+              <p
+                class="contact-form__field-error"
+                id="{{ body_id }}-error"
+                data-field-error="body"
+                {% unless form.errors contains 'body' %}hidden{% endunless %}
+              >
+                {% if form.errors contains 'body' %}
+                  {{ form.errors.translated_fields.body | capitalize }} {{ form.errors.messages.body }}
+                {% endif %}
+              </p>
+            </div>
+          </div>
+
+          <div class="contact-form__actions">
+            <button type="submit" class="button button--primary contact-form__submit">
+              <span>{{ submit_label | escape }}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+            {% if privacy_url != blank %}
+              <p class="contact-form__privacy">
+                {% if privacy_notice != blank %}
+                  {% if privacy_notice contains '[' and privacy_notice contains ']' %}
+                    {%- assign privacy_parts_open = privacy_notice | split: '[' -%}
+                    {%- assign privacy_prefix = privacy_parts_open[0] -%}
+                    {%- assign privacy_parts_close = privacy_parts_open[1] | split: ']' -%}
+                    {%- assign privacy_link_text = privacy_parts_close[0] | strip -%}
+                    {%- assign privacy_suffix = privacy_parts_close[1] -%}
+                    {% if privacy_link_text != blank %}
+                      {{ privacy_prefix | escape }}<a href="{{ privacy_url }}">{{ privacy_link_text | escape }}</a>{{ privacy_suffix | escape }}
+                    {% else %}
+                      {{ privacy_notice | escape }} <a href="{{ privacy_url }}">{{ shop.privacy_policy.title | default: 'Privacy Policy' | escape }}</a>.
+                    {% endif %}
+                  {% else %}
+                    {{ privacy_notice | escape }} <a href="{{ privacy_url }}">{{ shop.privacy_policy.title | default: 'Privacy Policy' | escape }}</a>.
+                  {% endif %}
+                {% else %}
+                  {{ 'contact.form.privacy_notice_html' | t: link: privacy_url }}
+                {% endif %}
+              </p>
+            {% endif %}
+          </div>
+        {% endform %}
+      </div>
+    </div>
+  </div>
+</contact-form-section>
+
+{% schema %}
+{
+  "name": "t:general.contact_form",
+  "tag": "section",
+  "class": "section-contact-form",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:labels.form_header"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Send us a message"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:labels.subheading",
+      "default": "Need help with an order or a product? Send us a message."
+    },
+    {
+      "type": "text",
+      "id": "required_note",
+      "label": "t:labels.required_note",
+      "default": "Fields marked with * are required."
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "t:labels.button_label",
+      "default": "Send message"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.form_fields_header"
+    },
+    {
+      "type": "text",
+      "id": "optional_label",
+      "label": "t:labels.optional_label",
+      "default": "Optional"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_name",
+      "label": "t:labels.show_name_field",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "t:labels.name_label",
+      "default": "Name"
+    },
+    {
+      "type": "text",
+      "id": "name_placeholder",
+      "label": "t:labels.name_placeholder",
+      "default": "Enter your name"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "t:labels.email_label",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "t:labels.email_placeholder",
+      "default": "Enter your email address"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_topic",
+      "label": "t:labels.show_topic_field",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "topic_required",
+      "label": "t:labels.require_topic_field",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "topic_label",
+      "label": "t:labels.topic_label",
+      "default": "Topic"
+    },
+    {
+      "type": "text",
+      "id": "topic_placeholder",
+      "label": "t:labels.topic_placeholder",
+      "default": "Select a topic"
+    },
+    {
+      "type": "textarea",
+      "id": "topic_options",
+      "label": "t:labels.topic_options",
+      "info": "t:info.contact_topic_options"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_order_number",
+      "label": "t:labels.show_order_number_field",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "order_number_label",
+      "label": "t:labels.order_number_label",
+      "default": "Order number"
+    },
+    {
+      "type": "text",
+      "id": "order_number_placeholder",
+      "label": "t:labels.order_number_placeholder",
+      "default": "e.g. #1001"
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "t:labels.message_label",
+      "default": "Message"
+    },
+    {
+      "type": "text",
+      "id": "message_placeholder",
+      "label": "t:labels.message_placeholder",
+      "default": "How can we help?"
+    },
+    {
+      "type": "text",
+      "id": "message_hint",
+      "label": "t:labels.message_hint"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_message_counter",
+      "label": "t:labels.show_message_counter",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_privacy_link",
+      "label": "t:labels.show_privacy_link",
+      "default": true
+    },
+    {
+      "type": "page",
+      "id": "privacy_policy_page",
+      "label": "t:labels.privacy_policy_page",
+      "info": "t:info.contact_privacy_page"
+    },
+    {
+      "type": "text",
+      "id": "privacy_notice",
+      "label": "t:labels.privacy_notice",
+      "info": "t:info.contact_privacy_notice",
+      "default": "By submitting this form, you agree to our [Privacy Policy]."
+    },
+    {
+      "type": "header",
+      "content": "t:general.contact"
+    },
+    {
+      "type": "text",
+      "id": "support_heading",
+      "label": "t:labels.support_heading",
+      "default": "Customer support"
+    },
+    {
+      "type": "textarea",
+      "id": "support_description",
+      "label": "t:labels.body_text"
+    },
+    {
+      "type": "text",
+      "id": "faq_link_label",
+      "label": "t:labels.faq_link_label",
+      "info": "t:info.contact_faq_link"
+    },
+    {
+      "type": "image_picker",
+      "id": "intro_image",
+      "label": "t:general.image",
+      "info": "t:info.contact_intro_image"
+    },
+    {
+      "type": "text",
+      "id": "intro_image_badge",
+      "label": "t:labels.intro_image_badge"
+    },
+    {
+      "type": "text",
+      "id": "intro_image_caption",
+      "label": "t:labels.intro_image_caption"
+    },
+    {
+      "type": "text",
+      "id": "support_email",
+      "label": "t:labels.contact_email",
+      "info": "t:info.contact_public_email"
+    },
+    {
+      "type": "textarea",
+      "id": "support_hours",
+      "label": "t:labels.support_hours"
+    },
+    {
+      "type": "text",
+      "id": "response_time",
+      "label": "t:labels.response_time",
+      "info": "t:info.contact_response_time"
+    },
+    {
+      "type": "text",
+      "id": "support_phone",
+      "label": "t:labels.contact_phone"
+    },
+    {
+      "type": "textarea",
+      "id": "support_address",
+      "label": "t:labels.address"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "info": "t:info.article_color_scheme",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.color_scheme.default"
+        },
+        {
+          "value": "surface",
+          "label": "t:options.color_scheme.surface"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.contact_form"
+    }
+  ]
+}
+{% endschema %}

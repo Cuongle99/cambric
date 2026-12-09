@@ -1,0 +1,90 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-article",
+      "blocks": {
+        "breadcrumbs": {
+          "type": "breadcrumbs",
+          "settings": {}
+        },
+        "tags": {
+          "type": "tags",
+          "settings": {}
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "meta": {
+          "type": "meta",
+          "settings": {
+            "show_date": true,
+            "show_author": true,
+            "show_comment_count": true
+          }
+        },
+        "featured_image": {
+          "type": "featured_image",
+          "settings": {
+            "image_width": "editorial",
+            "image_aspect_ratio": "adapt"
+          }
+        },
+        "content": {
+          "type": "content",
+          "settings": {}
+        },
+        "share": {
+          "type": "share",
+          "settings": {
+            "show_copy_link": true,
+            "show_social_links": true,
+            "show_back_to_blog": true
+          }
+        },
+        "article_navigation": {
+          "type": "article_navigation",
+          "settings": {
+            "show_thumbnails": true
+          }
+        },
+        "comments": {
+          "type": "comments",
+          "settings": {
+            "comments_per_page": 10
+          }
+        }
+      },
+      "block_order": [
+        "breadcrumbs",
+        "tags",
+        "title",
+        "meta",
+        "featured_image",
+        "content",
+        "share",
+        "article_navigation",
+        "comments"
+      ],
+      "settings": {
+        "color_scheme": "default",
+        "content_width": "editorial",
+        "show_reading_progress": true,
+        "padding_top": 36,
+        "padding_bottom": 80
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

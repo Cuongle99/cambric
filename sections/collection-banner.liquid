@@ -1,0 +1,397 @@
+{{ 'collection-banner.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  # Image priority: custom override -> collection image -> fallback image -> dark CSS gradient
+  assign banner_image = blank
+  if section.settings.custom_image != blank
+    assign banner_image = section.settings.custom_image
+  elsif collection != blank and collection.image != blank
+    assign banner_image = collection.image
+  elsif section.settings.fallback_image != blank
+    assign banner_image = section.settings.fallback_image
+  endif
+
+  assign has_image = false
+  if banner_image != blank
+    assign has_image = true
+  endif
+
+  assign focal_point = banner_image.presentation.focal_point | default: '50% 50%'
+
+  # Overlay color channels allow uniform or directional gradient opacity in CSS
+  assign overlay_color = section.settings.overlay_color | default: '#000000'
+  assign overlay_r = overlay_color | color_extract: 'red'
+  assign overlay_g = overlay_color | color_extract: 'green'
+  assign overlay_b = overlay_color | color_extract: 'blue'
+  assign overlay_opacity = section.settings.overlay_opacity | default: 35 | times: 0.01
+  assign overlay_style = section.settings.overlay_style | default: 'gradient'
+
+  assign text_alignment = section.settings.text_alignment | default: 'left'
+  assign content_position = section.settings.content_position | default: 'bottom'
+  assign text_color = section.settings.text_color | default: '#FFFFFF'
+
+  assign banner_title = collection.title
+  if banner_title == blank
+    assign banner_title = 'collections.title' | t
+  endif
+
+  assign clean_description = ''
+  if collection != blank and collection.description != blank
+    assign clean_description = collection.description | strip_html | strip
+  endif
+
+  assign badge_text = ''
+  if section.settings.show_badge and collection != blank and collection.metafields.custom.banner_badge != blank
+    assign badge_text = collection.metafields.custom.banner_badge.value | default: collection.metafields.custom.banner_badge | strip
+  endif
+
+  assign chip_menu = section.settings.subcollections_menu
+  assign has_chips = false
+  if section.settings.show_subcollections and chip_menu != blank and chip_menu.links.size > 0
+    assign has_chips = true
+  endif
+
+  assign home_url = routes.root_url | prepend: request.origin
+  assign collections_url = routes.collections_url | prepend: request.origin
+  if collection != blank and collection.url != blank
+    assign collection_url = collection.url | prepend: request.origin
+  else
+    assign collection_url = routes.all_products_collection_url | prepend: request.origin
+  endif
+-%}
+
+<section
+  class="collection-banner collection-banner--align-{{ text_alignment }} collection-banner--pos-{{ content_position }} collection-banner--overlay-{{ overlay_style }}{% if has_image %} collection-banner--has-image{% else %} collection-banner--no-image{% endif %}"
+  style="
+    --banner-height-desktop: {{ section.settings.height_desktop | default: 360 }}px;
+    --banner-height-mobile: {{ section.settings.height_mobile | default: 240 }}px;
+    --banner-text-color: {{ text_color }};
+    --banner-overlay-rgb: {{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }};
+    --banner-overlay-opacity: {{ overlay_opacity }};
+    --banner-focal-point: {{ focal_point }};
+  "
+  aria-labelledby="CollectionBannerHeading-{{ section.id }}"
+>
+  {% if has_image %}
+    <div class="collection-banner__media" aria-hidden="true">
+      {{
+        banner_image
+        | image_url: width: 2400
+        | image_tag:
+          class: 'collection-banner__image',
+          alt: '',
+          loading: 'eager',
+          fetchpriority: 'high',
+          widths: '375, 750, 1100, 1500, 1920, 2400',
+          sizes: '100vw'
+      }}
+      <div class="collection-banner__overlay"></div>
+    </div>
+  {% endif %}
+
+  <div class="collection-banner__inner">
+    <div class="collection-banner__content">
+      {% if section.settings.show_breadcrumbs %}
+        <nav class="collection-banner__breadcrumbs" aria-label="{{ 'products.breadcrumbs' | t | escape }}">
+          <ol class="collection-banner__breadcrumbs-list">
+            <li>
+              <a href="{{ routes.root_url }}">{{ 'products.breadcrumb_home' | t }}</a>
+            </li>
+            {% if collection != blank %}
+              <li>
+                <a href="{{ routes.collections_url }}">{{ 'collections.general.all_collections' | t }}</a>
+              </li>
+              <li>
+                <span aria-current="page">{{ banner_title | escape }}</span>
+              </li>
+            {% else %}
+              <li>
+                <span aria-current="page">{{ 'collections.general.all_collections' | t }}</span>
+              </li>
+            {% endif %}
+          </ol>
+        </nav>
+      {% endif %}
+
+      {% if badge_text != blank %}
+        <div class="collection-banner__badge-wrap">
+          <span class="collection-banner__badge">{{ badge_text | escape }}</span>
+        </div>
+      {% endif %}
+
+      <h1 class="collection-banner__title" id="CollectionBannerHeading-{{ section.id }}">
+        {{ banner_title | escape }}
+      </h1>
+
+      {% if section.settings.show_description and clean_description != blank %}
+        <p class="collection-banner__description">
+          {{ clean_description | truncatewords: 45 | escape }}
+        </p>
+      {% endif %}
+
+      {% if section.settings.show_product_count and collection != blank %}
+        {%- assign item_count = collection.products_count | default: 0 -%}
+        <p class="collection-banner__count">
+          {% if item_count == 1 %}
+            {{ 'collections.general.items_count.one' | t: count: item_count }}
+          {% else %}
+            {{ 'collections.general.items_count.other' | t: count: item_count }}
+          {% endif %}
+        </p>
+      {% endif %}
+
+      {% if has_chips %}
+        <nav
+          class="collection-banner__chips-nav"
+          aria-label="{{ 'collections.general.subcollections_nav' | t | escape }}"
+        >
+          <ul class="collection-banner__chips" role="list">
+            {% for link in chip_menu.links %}
+              {%- liquid
+                assign is_chip_active = false
+                if link.active
+                  assign is_chip_active = true
+                elsif collection != blank and link.url == collection.url
+                  assign is_chip_active = true
+                endif
+              -%}
+              <li class="collection-banner__chip-item">
+                <a
+                  href="{{ link.url }}"
+                  class="collection-banner__chip{% if is_chip_active %} is-active{% endif %}"
+                  {% if is_chip_active %}aria-current="page"{% endif %}
+                >
+                  {{ link.title | escape }}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if section.settings.show_breadcrumbs %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": {{ 'products.breadcrumb_home' | t | json }},
+          "item": {{ home_url | json }}
+        },
+        {% if collection != blank %}
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": {{ 'collections.general.all_collections' | t | json }},
+            "item": {{ collections_url | json }}
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": {{ banner_title | json }},
+            "item": {{ collection_url | json }}
+          }
+        {% else %}
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": {{ 'collections.general.all_collections' | t | json }},
+            "item": {{ collections_url | json }}
+          }
+        {% endif %}
+      ]
+    }
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.collection_banner",
+  "tag": "section",
+  "class": "section-collection-banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "t:labels.text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:labels.vertical_position",
+      "options": [
+        {
+          "value": "top",
+          "label": "t:options.vertical_position.top"
+        },
+        {
+          "value": "center",
+          "label": "t:options.vertical_position.center"
+        },
+        {
+          "value": "bottom",
+          "label": "t:options.vertical_position.bottom"
+        }
+      ],
+      "default": "bottom"
+    },
+    {
+      "type": "header",
+      "content": "t:general.height"
+    },
+    {
+      "type": "range",
+      "id": "height_desktop",
+      "min": 240,
+      "max": 560,
+      "step": 20,
+      "unit": "px",
+      "label": "t:labels.height_desktop",
+      "default": 360
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "min": 180,
+      "max": 400,
+      "step": 20,
+      "unit": "px",
+      "label": "t:labels.height_mobile",
+      "default": 240
+    },
+    {
+      "type": "header",
+      "content": "t:general.overlay"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "t:labels.overlay_opacity",
+      "default": 35
+    },
+    {
+      "type": "select",
+      "id": "overlay_style",
+      "label": "t:labels.overlay_style",
+      "options": [
+        {
+          "value": "uniform",
+          "label": "t:options.overlay_style.uniform"
+        },
+        {
+          "value": "gradient",
+          "label": "t:options.overlay_style.gradient"
+        }
+      ],
+      "default": "gradient"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "t:labels.overlay_color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "t:general.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "t:labels.show_breadcrumbs",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "t:labels.show_collection_description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_count",
+      "label": "t:labels.show_product_count",
+      "info": "t:info.show_product_count_banner",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subcollections",
+      "label": "t:labels.show_subcollections",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "t:labels.show_badge",
+      "info": "t:info.show_badge_banner",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:general.image"
+    },
+    {
+      "type": "image_picker",
+      "id": "custom_image",
+      "label": "t:labels.custom_image",
+      "info": "t:info.custom_image_banner"
+    },
+    {
+      "type": "image_picker",
+      "id": "fallback_image",
+      "label": "t:labels.fallback_image",
+      "info": "t:info.fallback_image_banner"
+    },
+    {
+      "type": "header",
+      "content": "t:general.subcollections"
+    },
+    {
+      "type": "link_list",
+      "id": "subcollections_menu",
+      "label": "t:labels.subcollections_menu"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.collection_banner"
+    }
+  ]
+}
+{% endschema %}

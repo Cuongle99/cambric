@@ -1,0 +1,158 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "page-banner",
+      "settings": {
+        "text_alignment": "left",
+        "content_position": "bottom",
+        "height_desktop": 360,
+        "height_mobile": 240,
+        "eyebrow": "",
+        "description": "",
+        "overlay_opacity": 20,
+        "overlay_style": "gradient",
+        "overlay_color": "#000000",
+        "text_color": "#ffffff",
+        "show_breadcrumbs": true,
+        "show_description": true,
+        "show_badge": false,
+        "custom_image": "shopify://shop_images/shipping-return-breadcrumb-bg.webp"
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "show_breadcrumbs": false,
+        "show_title": false,
+        "content_width": "reading",
+        "text_alignment": "left",
+        "color_scheme": "default",
+        "show_bottom_divider": false,
+        "padding_top": 48,
+        "padding_bottom": 16
+      }
+    },
+    "policies": {
+      "type": "policy-overview",
+      "blocks": {
+        "shipping": {
+          "type": "policy",
+          "settings": {
+            "policy_type": "shipping",
+            "heading": "",
+            "description": "",
+            "link_label": ""
+          }
+        },
+        "returns": {
+          "type": "policy",
+          "settings": {
+            "policy_type": "returns",
+            "heading": "",
+            "description": "",
+            "link_label": ""
+          }
+        }
+      },
+      "block_order": [
+        "shipping",
+        "returns"
+      ],
+      "settings": {
+        "contact_page": "",
+        "color_scheme": "default",
+        "padding_top": 48,
+        "padding_bottom": 64
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "category": {
+          "type": "faq-category",
+          "settings": {
+            "title": "",
+            "description": ""
+          },
+          "blocks": {
+            "delivery": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "Where can I see shipping rates and delivery options?",
+                "answer": "<p>Enter your delivery address at checkout to see the available methods and rates for your order. Read our published shipping policy for more details.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "tracking": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "How can I track my order?",
+                "answer": "<p>Check your shipping confirmation email for a tracking link. If you need help, contact the store with your order number.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            },
+            "return": {
+              "type": "faq-question",
+              "settings": {
+                "heading": "How do I request a return?",
+                "answer": "<p>Review the published return and refund policy for eligibility and instructions. Contact the store with your order number if you need help.</p>",
+                "page": "",
+                "open_by_default": false
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "delivery",
+            "tracking",
+            "return"
+          ]
+        }
+      },
+      "block_order": [
+        "category"
+      ],
+      "settings": {
+        "heading": "Questions about shipping and returns",
+        "subheading": "",
+        "layout_style": "split",
+        "list_style": "lines",
+        "icon_style": "plus",
+        "allow_multiple": true,
+        "show_top_divider": false,
+        "show_search": false,
+        "search_placeholder": "",
+        "show_category_nav": false,
+        "show_expand_all": false,
+        "enable_schema": false,
+        "cta_style": "link",
+        "support_heading": "",
+        "support_text": "",
+        "link_label": "",
+        "link_url": "",
+        "color_scheme": "default",
+        "padding_top": 0,
+        "padding_bottom": 80
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "main",
+    "policies",
+    "faq"
+  ]
+}

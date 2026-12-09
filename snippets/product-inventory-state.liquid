@@ -1,0 +1,25 @@
+{% doc %}
+  Computes the normalized inventory state for a product variant:
+  'unavailable' | 'out-of-stock' | 'backorder' | 'low-stock' | 'in-stock'.
+  @param {variant} variant - Selected product variant.
+{% enddoc %}
+{%- liquid
+  assign state = 'in-stock'
+  if variant == blank
+    assign state = 'unavailable'
+  elsif variant.available == false
+    assign state = 'out-of-stock'
+  elsif variant.inventory_management != blank
+    assign qty = variant.inventory_quantity | default: 0
+    if qty <= 0
+      if variant.inventory_policy == 'continue'
+        assign state = 'backorder'
+      else
+        assign state = 'out-of-stock'
+      endif
+    elsif qty <= 5
+      assign state = 'low-stock'
+    endif
+  endif
+  echo state
+-%}

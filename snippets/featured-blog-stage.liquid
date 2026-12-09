@@ -1,0 +1,213 @@
+{% doc %}
+  Renders the Interactive Split Stage layout for the blog section.
+
+  @param {blog} blog_obj - The Shopify blog object
+  @param {boolean} has_articles - Whether the blog has articles
+  @param {number} post_limit - Number of articles to render
+  @param {boolean} show_date - Whether to show publication date
+  @param {boolean} show_tags - Whether to show category tags
+  @param {boolean} show_excerpt - Whether to show excerpt
+  @param {boolean} show_read_more - Whether to show read more link
+{% enddoc %}
+
+<div class="featured-blog__stage-layout">
+  <div class="featured-blog__stage-viewport" data-stage-viewport>
+    {% if has_articles %}
+      {% for article in blog_obj.articles limit: post_limit %}
+        {% liquid
+          assign stage_image = article.image
+          assign stage_title = article.title
+          assign stage_url = article.url
+          assign stage_tag = article.tags.first
+          assign stage_date = article.published_at | time_tag: format: 'date'
+          assign stage_excerpt = article.excerpt_or_content | strip_html | truncatewords: 32
+        %}
+        <div class="featured-blog__stage-slide{% if forloop.first %} is-active{% endif %}" data-stage-index="{{ forloop.index }}">
+          <div class="featured-blog__stage-media-wrap">
+            <a href="{{ stage_url }}" class="featured-blog__stage-media" aria-label="{{ stage_title | escape }}">
+              {% if stage_image != blank %}
+                {{
+                  stage_image
+                  | image_url: width: 1400
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '480, 720, 960, 1200, 1400',
+                    sizes: '(min-width: 990px) 55vw, 100vw',
+                    alt: stage_image.alt | default: stage_title
+                }}
+              {% else %}
+                {% render 'apparel-placeholder', handle: 'blog-apparel-1', class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-stage-1', index: forloop.index0, block_id: block.id, item_id: nil %}
+              {% endif %}
+              {% if show_tags and stage_tag != blank %}
+                <span class="article-card__badge">{{ stage_tag | escape }}</span>
+              {% endif %}
+            </a>
+          </div>
+          <div class="featured-blog__stage-info">
+            <div class="article-card__meta">
+              {% if show_date %}
+                <span class="article-card__date">{{ stage_date }}</span>
+              {% endif %}
+            </div>
+            <h3 class="featured-blog__stage-title">
+              <a href="{{ stage_url }}">{{ stage_title | escape }}</a>
+            </h3>
+            {% if show_excerpt and stage_excerpt != blank %}
+              <p class="featured-blog__stage-excerpt">{{ stage_excerpt }}</p>
+            {% endif %}
+            {% if show_read_more %}
+              <a href="{{ stage_url }}" class="featured-blog__stage-cta button button--primary">
+                <span>{{ 'blog.read_more' | t }}</span>
+                <svg class="button__arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      {% assign stage_limit = post_limit | at_most: 6 %}
+      {% for i in (1..stage_limit) %}
+        {% liquid
+          case i
+            when 1
+              assign mock_title = 'Getting Started: A Short Introduction to Our Store'
+              assign mock_tag = 'Innovation'
+              assign mock_excerpt = 'A short introduction to what we do and what you can expect from our store.'
+              assign mock_svg = 'blog-apparel-1'
+            when 2
+              assign mock_title = 'Behind the Scenes: How We Choose Our Products'
+              assign mock_tag = 'Materials'
+              assign mock_excerpt = 'A look at how we select products and the standards we hold them to.'
+              assign mock_svg = 'blog-apparel-2'
+            when 3
+              assign mock_title = 'Design Notes: Thoughtful Details for Everyday Use'
+              assign mock_tag = 'Culture'
+              assign mock_excerpt = 'Why simple, well-considered details make everyday products better.'
+              assign mock_svg = 'blog-apparel-3'
+            when 4
+              assign mock_title = 'Ideas and Inspiration for Every Season'
+              assign mock_tag = 'Style Guide'
+              assign mock_excerpt = 'Fresh ideas and inspiration to help you get more from your products.'
+              assign mock_svg = 'blog-apparel-1'
+            when 5
+              assign mock_title = 'Simple Ideas: Making the Most of What You Buy'
+              assign mock_tag = 'Editorial'
+              assign mock_excerpt = 'Practical tips for choosing, using and caring for the things you buy.'
+              assign mock_svg = 'blog-apparel-2'
+            else
+              assign mock_title = 'Our Approach: Responsible Choices, Step by Step'
+              assign mock_tag = 'Sustainability'
+              assign mock_excerpt = 'A transparent look at the choices we make and the goals we are working toward.'
+              assign mock_svg = 'blog-apparel-1'
+          endcase
+        %}
+        <div class="featured-blog__stage-slide{% if forloop.first %} is-active{% endif %}" data-stage-index="{{ i }}">
+          <div class="featured-blog__stage-media-wrap">
+            <div class="featured-blog__stage-media">
+              {% render 'apparel-placeholder', handle: mock_svg, class: 'featured-blog__stage-media-placeholder', key: 'featured-blog-stage-2', index: forloop.index0, block_id: block.id, item_id: nil %}
+              {% if show_tags %}
+                <span class="article-card__badge">{{ mock_tag }}</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="featured-blog__stage-info">
+            <div class="article-card__meta">
+              {% if show_date %}
+                <span class="article-card__date">{{ 'now' | time_tag: format: 'date' }}</span>
+              {% endif %}
+            </div>
+            <h3 class="featured-blog__stage-title">
+              <a href="#">{{ mock_title }}</a>
+            </h3>
+            {% if show_excerpt %}
+              <p class="featured-blog__stage-excerpt">{{ mock_excerpt }}</p>
+            {% endif %}
+            {% if show_read_more %}
+              <a href="#" class="featured-blog__stage-cta button button--primary">
+                <span>{{ 'blog.read_more' | t }}</span>
+                <svg class="button__arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <div class="featured-blog__stage-nav" role="tablist">
+    {% if has_articles %}
+      {% for article in blog_obj.articles limit: post_limit %}
+        {% liquid
+          assign tab_date = article.published_at | time_tag: format: 'date'
+          assign tab_tag = article.tags.first
+        %}
+        <button
+          type="button"
+          class="featured-blog__stage-tab{% if forloop.first %} is-active{% endif %}"
+          role="tab"
+          aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+          data-tab-index="{{ forloop.index }}"
+        >
+          <span class="featured-blog__tab-progress" aria-hidden="true"></span>
+          <span class="featured-blog__tab-num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+          <span class="featured-blog__tab-content">
+            <span class="featured-blog__tab-meta">
+              {% if show_date %}<span>{{ tab_date }}</span>{% endif %}
+              {% if show_tags and tab_tag != blank %}<span>•</span><span>{{ tab_tag }}</span>{% endif %}
+            </span>
+            <span class="featured-blog__tab-title">{{ article.title | escape }}</span>
+          </span>
+          <span class="featured-blog__tab-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </span>
+        </button>
+      {% endfor %}
+    {% else %}
+      {% assign stage_limit = post_limit | at_most: 6 %}
+      {% for i in (1..stage_limit) %}
+        {% liquid
+          case i
+            when 1
+              assign mock_title = 'Getting Started: A Short Introduction to Our Store'
+              assign mock_tag = 'Innovation'
+            when 2
+              assign mock_title = 'Behind the Scenes: How We Choose Our Products'
+              assign mock_tag = 'Materials'
+            when 3
+              assign mock_title = 'Design Notes: Thoughtful Details for Everyday Use'
+              assign mock_tag = 'Culture'
+            when 4
+              assign mock_title = 'Ideas and Inspiration for Every Season'
+              assign mock_tag = 'Style Guide'
+            when 5
+              assign mock_title = 'Simple Ideas: Making the Most of What You Buy'
+              assign mock_tag = 'Editorial'
+            else
+              assign mock_title = 'Our Approach: Responsible Choices, Step by Step'
+              assign mock_tag = 'Sustainability'
+          endcase
+        %}
+        <button
+          type="button"
+          class="featured-blog__stage-tab{% if forloop.first %} is-active{% endif %}"
+          role="tab"
+          aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+          data-tab-index="{{ i }}"
+        >
+          <span class="featured-blog__tab-progress" aria-hidden="true"></span>
+          <span class="featured-blog__tab-num">{{ i | prepend: '0' | slice: -2, 2 }}</span>
+          <span class="featured-blog__tab-content">
+            <span class="featured-blog__tab-meta">
+              {% if show_date %}<span>{{ 'now' | time_tag: format: 'date' }}</span>{% endif %}
+              {% if show_tags %}<span>•</span><span>{{ mock_tag }}</span>{% endif %}
+            </span>
+            <span class="featured-blog__tab-title">{{ mock_title }}</span>
+          </span>
+          <span class="featured-blog__tab-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </span>
+        </button>
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>

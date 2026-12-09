@@ -1,0 +1,189 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "collection_name_9Tmqca": {
+          "type": "collection_name",
+          "settings": {}
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "short_description": {
+          "type": "short_description",
+          "settings": {
+            "text": ""
+          }
+        },
+        "variants": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "guide": {
+          "type": "size_guide",
+          "settings": {
+            "enabled": true,
+            "position": "near_size",
+            "button_label": "",
+            "default_unit": "cm",
+            "title": "",
+            "product_types": "",
+            "page": "",
+            "custom_table": "",
+            "note": "",
+            "measure_steps": "",
+            "recommender_rules": ""
+          }
+        },
+        "quantity": {
+          "type": "quantity_selector",
+          "settings": {}
+        },
+        "buy": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true
+          }
+        },
+        "trust": {
+          "type": "trust_bar",
+          "settings": {
+            "quality_icon": "star",
+            "quality_title": "Premium quality",
+            "quality_text": "Experience the luxury of carefully selected, high-quality materials.",
+            "returns_icon": "return",
+            "returns_title": "Easy returns",
+            "returns_text": "Review the store's return policy for eligibility and instructions.",
+            "delivery_icon": "truck",
+            "delivery_title": "Delivery options",
+            "delivery_text": "Available shipping methods and rates are shown at checkout.",
+            "support_icon": "shield",
+            "support_title": "",
+            "support_text": ""
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {
+            "heading": "Description",
+            "preview_characters": 500
+          }
+        },
+        "product_information": {
+          "type": "product_information",
+          "settings": {
+            "heading": "Product information",
+            "open_by_default": false
+          }
+        },
+        "materials": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Material & Care",
+            "page": "",
+            "content": "<p>Follow the care instructions on each garment label to help preserve its fit and finish.</p>",
+            "open_by_default": false
+          }
+        },
+        "shipping": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Shipping & Returns",
+            "page": "",
+            "content": "",
+            "open_by_default": false
+          }
+        }
+      },
+      "block_order": [
+        "collection_name_9Tmqca",
+        "title",
+        "price",
+        "short_description",
+        "variants",
+        "guide",
+        "quantity",
+        "buy",
+        "trust",
+        "description",
+        "product_information",
+        "materials",
+        "shipping"
+      ],
+      "settings": {
+        "show_breadcrumbs": true,
+        "gallery_layout": "stacked_2_col",
+        "show_sticky_bar": true
+      }
+    },
+    "complementary": {
+      "type": "product-recommendations",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Complete the look",
+        "description": "",
+        "text_alignment": "left",
+        "intent": "complementary",
+        "limit": 4,
+        "desktop_columns": 4,
+        "mobile_columns": "1.3",
+        "show_image_carousel": true,
+        "enable_quick_add": true,
+        "autoplay": false,
+        "autoplay_interval": 5
+      }
+    },
+    "related": {
+      "type": "product-recommendations",
+      "settings": {
+        "eyebrow": "",
+        "heading": "You might also like",
+        "description": "",
+        "text_alignment": "left",
+        "intent": "related",
+        "limit": 4,
+        "desktop_columns": 4,
+        "mobile_columns": "1.3",
+        "show_image_carousel": true,
+        "enable_quick_add": true,
+        "autoplay": false,
+        "autoplay_interval": 5
+      }
+    },
+    "recent": {
+      "type": "recently-viewed",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Recently viewed",
+        "description": "",
+        "text_alignment": "left",
+        "limit": 4,
+        "desktop_columns": 4,
+        "mobile_columns": "1.3",
+        "autoplay": false,
+        "autoplay_interval": 5
+      }
+    }
+  },
+  "order": [
+    "main",
+    "complementary",
+    "related",
+    "recent"
+  ]
+}

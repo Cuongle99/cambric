@@ -1,0 +1,344 @@
+{{ 'section-store-benefits.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign section_id = 'store-benefits-' | append: section.id
+  assign card_bg = section.settings.card_background | default: '#ffffff'
+  assign card_border = section.settings.card_border_color | default: '#e2e2e2'
+  assign card_radius = section.settings.card_corner_radius | default: 4
+  assign text_color = section.settings.text_color | default: '#151413'
+  assign subtext_color = section.settings.subtext_color | default: '#555555'
+  assign icon_bg = section.settings.icon_bg_color | default: '#f4f4f4'
+  assign icon_color = section.settings.icon_color | default: '#151413'
+  assign desktop_cols = section.settings.columns_desktop | default: 4
+  assign mobile_layout = section.settings.mobile_layout | default: 'scroll'
+  assign layout_style = section.settings.layout_style | default: 'cards'
+%}
+
+{% if section.blocks.size > 0 or request.design_mode %}
+  <section
+    id="{{ section_id }}"
+    class="store-benefits store-benefits--style-{{ layout_style }} store-benefits--mobile-{{ mobile_layout }}"
+    aria-label="{{ section.settings.heading | default: 'footer.benefits' | t | escape }}"
+    style="
+      --store-benefits-bg: {{ section.settings.background | default: '#f4f4f4' }};
+      --store-benefits-card-bg: {{ card_bg }};
+      --store-benefits-card-border: {{ card_border }};
+      --store-benefits-card-radius: {{ card_radius }}px;
+      --store-benefits-title-color: {{ text_color }};
+      --store-benefits-text-color: {{ subtext_color }};
+      --store-benefits-icon-bg: {{ icon_bg }};
+      --store-benefits-icon-color: {{ icon_color }};
+      --store-benefits-columns-desktop: {{ desktop_cols }};
+      --store-benefits-pt: {{ section.settings.padding_top | default: 48 }}px;
+      --store-benefits-pb: {{ section.settings.padding_bottom | default: 48 }}px;
+    "
+  >
+    <div class="store-benefits__inner">
+      {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank %}
+        <div class="store-benefits__header store-benefits__header--{{ section.settings.header_alignment | default: 'center' }}">
+          {% if section.settings.eyebrow != blank %}
+            <span class="store-benefits__eyebrow eyebrow">{{ section.settings.eyebrow | escape }}</span>
+          {% endif %}
+          {% if section.settings.heading != blank %}
+            <h2 class="store-benefits__main-heading">{{ section.settings.heading | escape }}</h2>
+          {% endif %}
+          {% if section.settings.description != blank %}
+            <p class="store-benefits__main-description">{{ section.settings.description | escape }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="store-benefits__grid" role="list"{% if mobile_layout == 'scroll' %} tabindex="0" aria-label="{{ section.settings.heading | default: 'footer.benefits' | t | escape }}"{% endif %}>
+        {% for block in section.blocks %}
+          {% assign benefit_title = block.settings.title | strip %}
+          {% assign benefit_text = block.settings.text | strip %}
+          {% assign benefit_link = block.settings.link %}
+          {% assign benefit_badge = block.settings.badge_text | strip %}
+
+          {% if benefit_title != blank or benefit_text != blank or request.design_mode %}
+            <div
+              class="store-benefits__item store-benefits__card{% if benefit_link != blank %} store-benefits__card--has-link{% endif %}"
+              role="listitem"
+              {{ block.shopify_attributes }}
+            >
+              {% if benefit_link != blank %}
+                <a
+                  href="{{ benefit_link }}"
+                  class="store-benefits__card-overlay-link"
+                  aria-label="{{ benefit_title | default: 'accessibility.link' | t | escape }}"
+                  {% if block.settings.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+                ></a>
+              {% endif %}
+
+              <div class="store-benefits__card-top">
+                <span class="store-benefits__icon" aria-hidden="true">
+                  {% if block.settings.custom_icon_image != blank %}
+                    {{ block.settings.custom_icon_image | image_url: width: 48 | image_tag: loading: 'lazy', class: 'store-benefits__custom-icon', alt: '', sizes: '24px' }}
+                  {% else %}
+                    {% render 'store-benefit-icon', icon: block.settings.icon %}
+                  {% endif %}
+                </span>
+
+                {% if benefit_badge != blank %}
+                  <span class="store-benefits__badge">{{ benefit_badge | escape }}</span>
+                {% endif %}
+              </div>
+
+              <div class="store-benefits__content">
+                {% if benefit_title != blank %}
+                  <h3 class="store-benefits__title">{{ benefit_title | escape }}</h3>
+                {% endif %}
+                {% if benefit_text != blank %}
+                  <p class="store-benefits__text">{{ benefit_text | escape }}</p>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.benefits",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:labels.heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:labels.description"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "t:labels.alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "t:labels.background",
+      "default": "#f4f4f4"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "t:labels.card_background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "t:labels.card_border_color",
+      "default": "#e2e2e2"
+    },
+    {
+      "type": "range",
+      "id": "card_corner_radius",
+      "label": "t:labels.card_corner_radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.foreground",
+      "default": "#151413"
+    },
+    {
+      "type": "color",
+      "id": "subtext_color",
+      "label": "t:labels.subtext_color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "icon_bg_color",
+      "label": "t:labels.icon_bg_color",
+      "default": "#f4f4f4"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "t:labels.icon_color",
+      "default": "#151413"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "layout_style",
+      "label": "t:labels.layout_style",
+      "options": [
+        { "value": "cards", "label": "t:options.benefits_layout.cards" },
+        { "value": "divided", "label": "t:options.benefits_layout.divided" }
+      ],
+      "default": "cards"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "t:labels.columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "t:labels.mobile_layout",
+      "options": [
+        { "value": "scroll", "label": "t:options.mobile_layout.scroll" },
+        { "value": "grid", "label": "t:options.mobile_layout.grid" }
+      ],
+      "default": "scroll"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "t:general.benefits",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:labels.icon",
+          "options": [
+            { "value": "truck", "label": "t:options.benefit_icon.truck" },
+            { "value": "person", "label": "t:options.benefit_icon.person" },
+            { "value": "payment", "label": "t:options.benefit_icon.payment" },
+            { "value": "support", "label": "t:options.benefit_icon.support" },
+            { "value": "shield", "label": "t:options.benefit_icon.shield" },
+            { "value": "return", "label": "t:options.benefit_icon.return" },
+            { "value": "leaf", "label": "t:options.benefit_icon.leaf" },
+            { "value": "gift", "label": "t:options.benefit_icon.gift" },
+            { "value": "clock", "label": "t:options.benefit_icon.clock" },
+            { "value": "star", "label": "t:options.benefit_icon.star" }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_icon_image",
+          "label": "t:labels.image"
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "t:labels.badge_text"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:labels.title"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:labels.description"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_in_new_tab",
+          "label": "t:labels.open_in_new_tab",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.benefits",
+      "blocks": [
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "truck",
+            "title": "Delivery options",
+            "text": "Review the shipping options for your store"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "person",
+            "title": "Membership",
+            "text": "Describe the benefits available to members"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "payment",
+            "title": "Flexible payment",
+            "text": "Choose the payment method that suits you"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "support",
+            "title": "Customer support",
+            "text": "We're here to help with your order"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,22 @@
+<section class="custom-liquid-section" {{ section.shopify_attributes }}>
+  {{ section.settings.custom_liquid }}
+</section>
+
+{% schema %}
+{
+  "name": "t:general.custom_liquid",
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "custom_liquid",
+      "label": "t:general.custom_liquid"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.custom_liquid"
+    }
+  ]
+}
+{% endschema %}
+

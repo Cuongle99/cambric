@@ -1,0 +1,318 @@
+{% doc %}
+  Online Store 2.0 Size Guide component.
+  Resolves size guide content via:
+  1. Product metafield (custom.size_guide)
+  2. Collection metafield fallback (collection.metafields.custom.size_guide)
+  3. Metaobject fallback matched by product.type (shop.metaobjects.size_guide)
+  4. Theme Editor block fallback (page or custom table matched by product_types)
+  Hides the trigger and modal completely when no matching size guide exists.
+
+  @param {product} product - Product to resolve size guide for.
+  @param {section} [section] - Current product section.
+  @param {block} [block] - Active size guide block.
+  @param {collection} [current_collection] - Optional current collection context.
+  @param {string} [output] - Render mode: 'has_data' | 'trigger' | 'modal'.
+  @param {boolean} [has_size_option] - Whether the product has a Size variant option.
+  @param {boolean} [has_variant_picker] - Whether the section includes a variant_picker block.
+  @param {boolean} [allow_blockless] - Allow rendering trigger without a section block.
+  @param {string} [trigger_class] - Optional CSS classes for the trigger button.
+  @param {boolean} [skip_assets] - Skip inline stylesheet/script tags when assets are loaded dynamically.
+{% enddoc %}
+{% liquid
+  assign sg_output = output | default: 'modal'
+  assign sg_enabled = true
+  if block != blank and block.settings.enabled == false
+    assign sg_enabled = false
+  endif
+
+  assign sg_source = blank
+  assign sg_metaobject = blank
+  assign sg_page = blank
+  assign sg_raw_table = blank
+  assign sg_rich_html = blank
+  assign sg_title = blank
+  assign sg_note = blank
+  assign sg_note_rich = blank
+  assign sg_measure_title = blank
+  assign sg_measure_image = blank
+  assign sg_measure_steps = blank
+  assign sg_measure_steps_rich = blank
+  assign sg_recommender_rules = blank
+  assign sg_product_type_key = product.type | default: '' | strip | downcase
+
+  if sg_enabled and product != blank
+    assign resolved_mf = product.metafields.custom.size_guide
+    if resolved_mf == blank and current_collection != blank
+      assign resolved_mf = current_collection.metafields.custom.size_guide
+    endif
+    if resolved_mf == blank
+      for col in product.collections
+        if col.metafields.custom.size_guide != blank
+          assign resolved_mf = col.metafields.custom.size_guide
+          break
+        endif
+      endfor
+    endif
+
+    if resolved_mf != blank
+      case resolved_mf.type
+        when 'metaobject_reference'
+          assign sg_metaobject = resolved_mf.value
+          if sg_metaobject != blank
+            assign sg_source = 'metaobject'
+          endif
+        when 'page_reference'
+          assign sg_page = resolved_mf.value
+          if sg_page != blank and sg_page.content != blank
+            assign sg_source = 'page'
+          endif
+        when 'rich_text_field'
+          assign sg_rich_html = resolved_mf | metafield_tag
+          if sg_rich_html != blank
+            assign sg_source = 'richtext'
+          endif
+        when 'multi_line_text_field', 'single_line_text_field'
+          assign sg_raw_table = resolved_mf.value | default: '' | strip
+          if sg_raw_table != blank
+            assign sg_source = 'text'
+          endif
+      endcase
+    endif
+
+    if sg_source == blank and sg_product_type_key != blank
+      for candidate_guide in shop.metaobjects.size_guide.values
+        assign type_matched = false
+        if candidate_guide.product_types != blank
+          if candidate_guide.product_types.type == 'list.single_line_text_field'
+            for pt in candidate_guide.product_types.value
+              assign pt_key = pt | default: '' | strip | downcase
+              if pt_key != blank and pt_key == sg_product_type_key
+                assign type_matched = true
+                break
+              endif
+            endfor
+          else
+            assign pt_list = candidate_guide.product_types.value | default: '' | split: ','
+            for pt in pt_list
+              assign pt_key = pt | default: '' | strip | downcase
+              if pt_key != blank and pt_key == sg_product_type_key
+                assign type_matched = true
+                break
+              endif
+            endfor
+          endif
+        endif
+        if type_matched
+          assign sg_metaobject = candidate_guide
+          assign sg_source = 'metaobject_type'
+          break
+        endif
+      endfor
+    endif
+
+    if sg_metaobject != blank
+      assign sg_title = sg_metaobject.title.value | default: '' | strip
+      if sg_metaobject.size_table != blank
+        if sg_metaobject.size_table.type == 'rich_text_field'
+          assign sg_rich_html = sg_metaobject.size_table | metafield_tag
+        else
+          assign sg_raw_table = sg_metaobject.size_table.value | default: '' | strip
+        endif
+      endif
+      if sg_raw_table == blank and sg_rich_html == blank and sg_metaobject.table_page != blank
+        assign sg_page = sg_metaobject.table_page.value
+      endif
+      if sg_metaobject.note != blank
+        if sg_metaobject.note.type == 'rich_text_field'
+          assign sg_note_rich = sg_metaobject.note | metafield_tag
+        else
+          assign sg_note = sg_metaobject.note.value | default: '' | strip
+        endif
+      endif
+      if sg_metaobject.measure_title != blank
+        assign sg_measure_title = sg_metaobject.measure_title.value | default: '' | strip
+      endif
+      if sg_metaobject.measure_image != blank
+        assign sg_measure_image = sg_metaobject.measure_image.value
+      endif
+      if sg_metaobject.measure_steps != blank
+        if sg_metaobject.measure_steps.type == 'rich_text_field'
+          assign sg_measure_steps_rich = sg_metaobject.measure_steps | metafield_tag
+        else
+          assign sg_measure_steps = sg_metaobject.measure_steps.value | default: '' | strip
+        endif
+      endif
+      if sg_metaobject.recommender_rules != blank
+        assign sg_recommender_rules = sg_metaobject.recommender_rules.value | default: '' | strip
+      endif
+    endif
+
+    assign has_chart_content = false
+    if sg_raw_table != blank or sg_rich_html != blank
+      assign has_chart_content = true
+    elsif sg_page != blank and sg_page.content != blank
+      assign has_chart_content = true
+    endif
+
+    if has_chart_content == false and block != blank
+      assign block_matches = false
+      assign block_types_raw = block.settings.product_types | default: '' | strip
+      if block_types_raw == blank
+        assign block_matches = true
+      elsif sg_product_type_key != blank
+        assign block_types = block_types_raw | split: ','
+        for bt in block_types
+          assign bt_key = bt | default: '' | strip | downcase
+          if bt_key != blank and bt_key == sg_product_type_key
+            assign block_matches = true
+            break
+          endif
+        endfor
+      endif
+      if block_matches
+        if block.settings.page != blank and block.settings.page.content != blank
+          assign sg_page = block.settings.page
+          assign sg_source = 'block_page'
+          assign has_chart_content = true
+        elsif block.settings.custom_table != blank
+          assign sg_raw_table = block.settings.custom_table | strip
+          assign sg_source = 'block_text'
+          assign has_chart_content = true
+        endif
+      endif
+    endif
+  else
+    assign has_chart_content = false
+  endif
+
+  assign sg_has_data = false
+  if sg_enabled and sg_source != blank and has_chart_content
+    assign sg_has_data = true
+  endif
+%}
+
+{%- if sg_output == 'has_data' -%}
+  {%- if sg_has_data -%}true{%- else -%}false{%- endif -%}
+{%- elsif sg_output == 'trigger' -%}
+  {%- if sg_has_data -%}
+    {%- if allow_blockless or block != blank and block.settings.position != 'block' -%}
+      {% assign trigger_label = '' %}
+      {% if block != blank %}
+        {% assign trigger_label = block.settings.button_label | default: '' | strip %}
+      {% endif %}
+      {% if trigger_label == blank %}{% assign trigger_label = 'products.size_guide' | t %}{% endif %}
+      {% assign resolved_trigger_class = trigger_class | default: 'button button--tertiary pdp__size-guide-link sg-trigger' %}
+      <button
+        type="button"
+        class="{{ resolved_trigger_class }}"
+        data-size-guide-open="{{ section.id }}"
+        aria-haspopup="dialog"
+        aria-controls="SizeGuideModal-{{ section.id }}"
+        {% if block != blank %}{{ block.shopify_attributes }}{% endif %}
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M21.3 8.7 8.7 21.3c-1 1-2.6 1-3.6 0l-3.4-3.4c-1-1-1-2.6 0-3.6L14.3 1.7c1-1 2.6-1 3.6 0l3.4 3.4c1 1 1 2.6 0 3.6Z"/>
+          <path d="m7.5 10.5 2 2"/>
+          <path d="m10.5 7.5 2 2"/>
+          <path d="m13.5 4.5 2 2"/>
+          <path d="m4.5 13.5 2 2"/>
+        </svg>
+        <span>{{ trigger_label | escape }}</span>
+      </button>
+    {%- endif -%}
+  {%- endif -%}
+{%- else -%}
+  {%- if sg_has_data -%}
+    {% liquid
+      assign trigger_label = ''
+      assign default_unit = 'cm'
+      assign show_standalone_trigger = false
+
+      if block != blank
+        assign trigger_label = block.settings.button_label | default: '' | strip
+        assign default_unit = block.settings.default_unit | default: 'cm'
+        if block.settings.position == 'block' or has_size_option == false or has_variant_picker == false
+          assign show_standalone_trigger = true
+        endif
+      endif
+
+      if trigger_label == blank
+        assign trigger_label = 'products.size_guide' | t
+      endif
+
+      if sg_title == blank and block != blank
+        assign sg_title = block.settings.title | default: '' | strip
+      endif
+      if sg_title == blank and sg_page != blank
+        assign sg_title = sg_page.title | default: '' | strip
+      endif
+      if sg_title == blank
+        assign sg_title = 'products.size_guide_title' | t
+      endif
+
+      if sg_note == blank and sg_note_rich == blank and block != blank and block.settings.note != blank
+        assign sg_note = block.settings.note | strip
+      endif
+
+      if sg_measure_image == blank and block != blank and block.settings.measure_image != blank
+        assign sg_measure_image = block.settings.measure_image
+      endif
+      if sg_measure_steps == blank and sg_measure_steps_rich == blank and block != blank and block.settings.measure_steps != blank
+        assign sg_measure_steps_rich = block.settings.measure_steps
+      endif
+      if sg_recommender_rules == blank and block != blank and block.settings.recommender_rules != blank
+        assign sg_recommender_rules = block.settings.recommender_rules | strip
+      endif
+
+      if sg_measure_title == blank
+        assign sg_measure_title = 'products.size_guide_modal.measure_default_title' | t
+      endif
+    %}
+
+    {% unless skip_assets %}
+      {{ 'size-guide.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'size-guide.js' | asset_url }}" defer></script>
+    {% endunless %}
+
+    {% if show_standalone_trigger %}
+      <div class="pdp__block sg-block-trigger" {% if block != blank %}{{ block.shopify_attributes }}{% endif %}>
+        <button
+          type="button"
+          class="button button--tertiary pdp__size-guide-link sg-trigger"
+          data-size-guide-open="{{ section.id }}"
+          aria-haspopup="dialog"
+          aria-controls="SizeGuideModal-{{ section.id }}"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M21.3 8.7 8.7 21.3c-1 1-2.6 1-3.6 0l-3.4-3.4c-1-1-1-2.6 0-3.6L14.3 1.7c1-1 2.6-1 3.6 0l3.4 3.4c1 1 1 2.6 0 3.6Z"/>
+            <path d="m7.5 10.5 2 2"/>
+            <path d="m10.5 7.5 2 2"/>
+            <path d="m13.5 4.5 2 2"/>
+            <path d="m4.5 13.5 2 2"/>
+          </svg>
+          <span>{{ trigger_label | escape }}</span>
+        </button>
+      </div>
+    {% endif %}
+
+    {% render 'size-guide-dialog',
+      section: section,
+      block: block,
+      show_standalone_trigger: show_standalone_trigger,
+      default_unit: default_unit,
+      sg_title: sg_title,
+      sg_raw_table: sg_raw_table,
+      sg_rich_html: sg_rich_html,
+      sg_page: sg_page,
+      sg_note: sg_note,
+      sg_note_rich: sg_note_rich,
+      sg_measure_title: sg_measure_title,
+      sg_measure_image: sg_measure_image,
+      sg_measure_steps: sg_measure_steps,
+      sg_measure_steps_rich: sg_measure_steps_rich,
+      sg_recommender_rules: sg_recommender_rules
+    %}
+  {%- elsif request.design_mode and block != blank and sg_enabled -%}
+    <p class="pdp__guide-editor-note pdp__block" {{ block.shopify_attributes }}>{{ 'products.size_guide_setup' | t }}</p>
+  {%- endif -%}
+{%- endif -%}

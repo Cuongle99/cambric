@@ -1,0 +1,544 @@
+{{ 'section-main-cart.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'cart-page.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign form_id = 'CartForm-' | append: section.id
+  assign note_id = 'CartNote-' | append: section.id
+  assign status_id = 'CartPageStatus-' | append: section.id
+  assign error_id = 'CartPageError-' | append: section.id
+  assign summary_title_id = 'CartSummaryTitle-' | append: section.id
+  assign shipping_text_id = 'CartShippingText-' | append: section.id
+
+  assign free_shipping_threshold_cents = settings.free_shipping_threshold | default: 0 | times: 100
+  assign show_free_shipping = false
+  if section.settings.show_free_shipping_bar and cart.item_count > 0 and cart.requires_shipping and free_shipping_threshold_cents > 0 and cart.currency.iso_code == shop.currency
+    assign show_free_shipping = true
+    assign free_shipping_remaining = free_shipping_threshold_cents | minus: cart.total_price
+    if free_shipping_remaining < 0
+      assign free_shipping_remaining = 0
+    endif
+    assign free_shipping_progress = cart.total_price | times: 100 | divided_by: free_shipping_threshold_cents
+    if free_shipping_progress > 100
+      assign free_shipping_progress = 100
+    endif
+  endif
+-%}
+
+<cart-page
+  class="cart-page"
+  id="MainCart-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-cart-url="{{ routes.cart_url }}"
+  data-cart-add-url="{{ routes.cart_add_url }}"
+  data-cart-change-url="{{ routes.cart_change_url }}"
+  data-cart-update-url="{{ routes.cart_update_url }}"
+  data-root-url="{{ routes.root_url }}"
+  {{ section.shopify_attributes }}
+>
+  <p class="sr-only" id="{{ status_id }}" role="status" aria-live="polite" data-cart-live-status></p>
+
+  <div class="cart-page__inner" data-cart-page-content data-cart-item-count="{{ cart.item_count }}">
+    <header class="cart-page__header">
+      <div class="cart-page__title-group">
+        <h1 class="cart-page__title">{{ 'cart.title' | t }}</h1>
+      </div>
+    </header>
+
+    <div class="cart-page__error" id="{{ error_id }}" role="alert" data-cart-error hidden></div>
+
+    {% if cart.empty? %}
+      <div class="cart-page__empty" data-cart-empty>
+        <div class="cart-page__empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+        </div>
+        <p class="cart-page__empty-text">{{ 'cart.empty' | t }}</p>
+        <a class="cart-page__empty-cta button button--primary" href="{{ routes.all_products_collection_url }}">
+          <span>{{ 'cart.continue_shopping' | t }}</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+    {% else %}
+      <div class="cart-page__layout" data-cart-layout>
+        <form action="{{ routes.cart_url }}" method="post" id="{{ form_id }}" class="cart-page__main" data-cart-form>
+          <div class="cart-page__items-header" aria-hidden="true">
+            <span class="cart-page__items-col-product">{{ 'cart.column_product' | t }}</span>
+            <span class="cart-page__items-col-center">{{ 'cart.unit_price' | t }}</span>
+            <span class="cart-page__items-col-center">{{ 'cart.quantity' | t }}</span>
+            <span class="cart-page__items-col-end">{{ 'cart.total' | t }}</span>
+          </div>
+
+          <ul class="cart-page__items" aria-label="{{ 'cart.line_items_label' | t | escape }}" data-cart-items>
+            {% for item in cart.items %}
+              {%- liquid
+                assign item_loading = 'lazy'
+                if forloop.index <= 3
+                  assign item_loading = 'eager'
+                endif
+                assign qty_input_id = 'CartQuantity-' | append: section.id | append: '-' | append: forloop.index
+                assign item_image_alt = item.image.alt | default: item.product.title
+              -%}
+              <li
+                class="cart-page__item"
+                data-cart-item
+                data-line-key="{{ item.key | escape }}"
+                data-variant-id="{{ item.variant_id }}"
+                data-line-index="{{ forloop.index }}"
+              >
+                <div class="cart-page__media">
+                  <a class="cart-page__media-link" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                    {% if item.image != blank %}
+                      {{
+                        item.image
+                        | image_url: width: 384
+                        | image_tag:
+                          class: 'cart-page__image',
+                          alt: item_image_alt,
+                          loading: item_loading,
+                          widths: '144, 192, 288, 384',
+                          sizes: '(max-width: 749px) 72px, 96px'
+                      }}
+                    {% else %}
+                      <span class="cart-page__media-placeholder">
+                        {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'cart-page__placeholder-svg', key: 'main-cart-1', index: forloop.index0, item_id: item.key %}
+                      </span>
+                    {% endif %}
+                  </a>
+                </div>
+
+                <div class="cart-page__details">
+                  <h2 class="cart-page__item-title">
+                    <a class="cart-page__item-link" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                  </h2>
+
+                  {% unless item.product.has_only_default_variant %}
+                    <dl class="cart-page__options{% if item.product.variants.size > 1 %} cart-page__options--has-picker{% endif %}">
+                      {% for option in item.options_with_values %}
+                        <div class="cart-page__option">
+                          <dt>{{ option.name | escape }}:</dt>
+                          <dd>{{ option.value | escape }}</dd>
+                        </div>
+                      {% endfor %}
+                    </dl>
+
+                    {% if item.product.variants.size > 1 %}
+                      <div class="cart-page__variant-pickers" data-cart-variant-pickers>
+                        {% for option in item.product.options_with_values %}
+                          {%- liquid
+                            assign option_idx = forloop.index0
+                            assign selected_val = item.variant.options[option_idx]
+                            assign option_name_down = option.name | downcase
+                            assign option_kind = 'chip'
+                            if option_name_down contains 'color' or option_name_down contains 'colour' or option_name_down contains 'màu' or option_name_down contains 'couleur' or option_name_down contains 'farbe' or option_name_down contains 'colore'
+                              assign option_kind = 'color'
+                            endif
+                          -%}
+                          <div class="cart-page__variant-group">
+                            <span class="cart-page__variant-label">{{ option.name | escape }}</span>
+                            <div class="cart-page__variant-list" role="group" aria-label="{{ option.name | escape }}">
+                              {% for value in option.values %}
+                                {%- liquid
+                                  assign val_name = value.name | default: value
+                                  assign is_selected = false
+                                  if val_name == selected_val
+                                    assign is_selected = true
+                                  endif
+                                  assign any_avail = false
+                                  for variant in item.product.variants
+                                    if variant.options[option_idx] == val_name and variant.available
+                                      assign matches_selection = true
+                                      for selected_option in item.variant.options
+                                        if forloop.index0 != option_idx and variant.options[forloop.index0] != selected_option
+                                          assign matches_selection = false
+                                          break
+                                        endif
+                                      endfor
+                                      if matches_selection
+                                        assign any_avail = true
+                                        break
+                                      endif
+                                    endif
+                                  endfor
+                                -%}
+                                {% if option_kind == 'color' %}
+                                  {% assign swatch_css = value.swatch.color %}
+                                  {% if swatch_css == blank %}
+                                    {% capture swatch_css %}{% render 'swatch-color', value: val_name %}{% endcapture %}
+                                    {% assign swatch_css = swatch_css | strip %}
+                                  {% endif %}
+                                  <button
+                                    type="button"
+                                    class="cart-page__variant-swatch{% if is_selected %} is-selected{% endif %}{% unless any_avail %} is-unavailable{% endunless %}"
+                                    data-cart-variant-option
+                                    data-line-key="{{ item.key | escape }}"
+                                    data-option-index="{{ option_idx }}"
+                                    data-option-value="{{ val_name | escape }}"
+                                    aria-pressed="{{ is_selected }}"
+                                    aria-label="{{ option.name | escape }}: {{ val_name | escape }}{% unless any_avail %} ({{ 'products.sold_out' | t | escape }}){% endunless %}"
+                                    title="{{ val_name | escape }}"
+                                    {% unless any_avail %}disabled aria-disabled="true"{% endunless %}
+                                  >
+                                    {% if swatch_css != blank %}
+                                      <span class="cart-page__swatch-fill" style="--swatch-bg: {{ swatch_css | escape }};" aria-hidden="true"></span>
+                                    {% else %}
+                                      <span class="cart-page__swatch-fill cart-page__swatch-fill--placeholder" aria-hidden="true">{% render 'swatch-placeholder' %}</span>
+                                    {% endif %}
+                                  </button>
+                                {% else %}
+                                  <button
+                                    type="button"
+                                    class="cart-page__variant-chip{% if is_selected %} is-selected{% endif %}{% unless any_avail %} is-unavailable{% endunless %}"
+                                    data-cart-variant-option
+                                    data-line-key="{{ item.key | escape }}"
+                                    data-option-index="{{ option_idx }}"
+                                    data-option-value="{{ val_name | escape }}"
+                                    aria-pressed="{{ is_selected }}"
+                                    aria-label="{{ option.name | escape }}: {{ val_name | escape }}{% unless any_avail %} ({{ 'products.sold_out' | t | escape }}){% endunless %}"
+                                    {% unless any_avail %}disabled aria-disabled="true"{% endunless %}
+                                  >
+                                    {{ val_name | escape }}
+                                  </button>
+                                {% endif %}
+                              {% endfor %}
+                            </div>
+                          </div>
+                        {% endfor %}
+                      </div>
+
+                      <script type="application/json" data-cart-line-variants>
+                        {
+                          "currentVariantId": {{ item.variant_id }},
+                          "sellingPlanId": {{ item.selling_plan_allocation.selling_plan.id | default: null | json }},
+                          "properties": {
+                            {%- for p in item.properties -%}
+                              {{ p.first | json }}: {{ p.last | json }}{% unless forloop.last %},{% endunless %}
+                            {%- endfor -%}
+                          },
+                          "selectedOptions": {{ item.variant.options | json }},
+                          "variants": [
+                            {%- for variant in item.product.variants -%}
+                              {"id": {{ variant.id }}, "available": {{ variant.available | json }}, "options": {{ variant.options | json }}}{% unless forloop.last %},{% endunless %}
+                            {%- endfor -%}
+                          ]
+                        }
+                      </script>
+                    {% endif %}
+                  {% endunless %}
+
+                  {% if item.selling_plan_allocation != blank %}
+                    <p class="cart-page__selling-plan">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
+                  {% endif %}
+
+                  {% if item.properties.size > 0 %}
+                    {% capture public_properties %}
+                      {% for property in item.properties %}
+                        {% assign property_first_char = property.first | slice: 0 %}
+                        {% if property.last != blank and property_first_char != '_' %}
+                          <div class="cart-page__property">
+                            <dt>{{ property.first | escape }}:</dt>
+                            <dd>
+                              {% if property.last contains '/uploads/' %}
+                                <a href="{{ property.last }}" target="_blank" rel="noopener noreferrer">{{ property.last | split: '/' | last | escape }}</a>
+                              {% else %}
+                                {{ property.last | escape }}
+                              {% endif %}
+                            </dd>
+                          </div>
+                        {% endif %}
+                      {% endfor %}
+                    {% endcapture %}
+                    {% assign public_properties_trimmed = public_properties | strip %}
+                    {% if public_properties_trimmed != blank %}
+                      <dl class="cart-page__properties">
+                        {{ public_properties }}
+                      </dl>
+                    {% endif %}
+                  {% endif %}
+
+                  {% if item.line_level_discount_allocations.size > 0 %}
+                    <ul class="cart-page__item-discounts" aria-label="{{ 'cart.discounts_label' | t | escape }}">
+                      {% for discount_allocation in item.line_level_discount_allocations %}
+                        <li class="cart-page__discount-tag">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+                            <path d="M8.6 1.8H3.4A1.6 1.6 0 0 0 1.8 3.4v5.2c0 .42.17.83.47 1.13l4.8 4.8a1.6 1.6 0 0 0 2.26 0l4.8-4.8a1.6 1.6 0 0 0 0-2.26l-4.8-4.8a1.6 1.6 0 0 0-1.13-.47Z"/>
+                            <circle cx="5.2" cy="5.2" r="0.8" fill="currentColor" stroke="none"/>
+                          </svg>
+                          <span>{{ discount_allocation.discount_application.title | escape }} (-{{ discount_allocation.amount | money }})</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+
+                <div class="cart-page__unit-prices">
+                  {% if item.original_price != item.final_price %}
+                    <s class="cart-page__price-old">{{ item.original_price | money }}</s>
+                    <span class="cart-page__unit-final cart-page__unit-final--sale">{{ item.final_price | money }}</span>
+                  {% else %}
+                    <span class="cart-page__unit-final">{{ item.final_price | money }}</span>
+                  {% endif %}
+                  {% if item.unit_price_measurement %}
+                    <span class="cart-page__unit-measurement">
+                      <span class="sr-only">{{ 'cart.unit_price' | t }}: </span>
+                      ({{ item.unit_price | money }}/{%- if item.unit_price_measurement.reference_value != 1 -%}{{ item.unit_price_measurement.reference_value }}{%- endif -%}{{ item.unit_price_measurement.reference_unit }})
+                    </span>
+                  {% endif %}
+                </div>
+
+                <div class="cart-page__controls">
+                  <div class="cart-page__stepper">
+                    <label class="sr-only" for="{{ qty_input_id }}">{{ 'cart.quantity_for' | t: title: item.product.title | escape }}</label>
+                    <button
+                      type="button"
+                      class="cart-page__qty-btn"
+                      data-cart-qty-btn
+                      data-delta="-1"
+                      data-line-key="{{ item.key | escape }}"
+                      aria-label="{{ 'cart.decrease_quantity' | t: title: item.product.title | escape }}"
+                    >
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                      </svg>
+                    </button>
+                    <input
+                      id="{{ qty_input_id }}"
+                      class="cart-page__qty-input"
+                      type="number"
+                      name="updates[]"
+                      value="{{ item.quantity }}"
+                      min="0"
+                      step="1"
+                      inputmode="numeric"
+                      data-cart-qty-input
+                      data-line-key="{{ item.key | escape }}"
+                      data-current-qty="{{ item.quantity }}"
+                      aria-label="{{ 'cart.quantity_for' | t: title: item.product.title | escape }}"
+                    >
+                    <button
+                      type="button"
+                      class="cart-page__qty-btn"
+                      data-cart-qty-btn
+                      data-delta="1"
+                      data-line-key="{{ item.key | escape }}"
+                      aria-label="{{ 'cart.increase_quantity' | t: title: item.product.title | escape }}"
+                    >
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <a
+                  href="{{ item.url_to_remove }}"
+                  class="cart-page__remove"
+                  data-cart-remove
+                  data-line-key="{{ item.key | escape }}"
+                  aria-label="{{ 'cart.remove_item' | t: title: item.product.title | escape }}"
+                >
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false">
+                    <path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>
+                  </svg>
+                </a>
+
+                <div class="cart-page__line-total">
+                  {% if item.original_line_price != item.final_line_price %}
+                    <s class="cart-page__price-old">{{ item.original_line_price | money }}</s>
+                    <strong class="cart-page__price-final cart-page__price-final--sale">{{ item.final_line_price | money }}</strong>
+                  {% else %}
+                    <strong class="cart-page__price-final">{{ item.final_line_price | money }}</strong>
+                  {% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+
+          <div class="cart-page__form-actions">
+            <button type="submit" name="update" class="cart-page__update-btn button button--secondary button--small" data-cart-update-btn>
+              {{ 'cart.update' | t }}
+            </button>
+          </div>
+
+          <div class="cart-page__main-actions">
+            <a class="cart-page__continue button button--secondary" href="{{ routes.all_products_collection_url }}">
+              <span>{{ 'cart.continue_shopping' | t }}</span>
+              
+            </a>
+          </div>
+        </form>
+
+        <aside class="cart-page__summary" aria-labelledby="{{ summary_title_id }}" data-cart-summary>
+          {% if show_free_shipping %}
+            <div
+              class="cart-page__shipping-bar{% if free_shipping_remaining == 0 %} is-unlocked{% endif %}"
+              data-cart-shipping-bar
+            >
+              <p class="cart-page__shipping-text" id="{{ shipping_text_id }}">
+                {% if free_shipping_remaining == 0 %}
+                  {{ 'cart.free_shipping_unlocked' | t }}
+                {% else %}
+                  {% capture formatted_remaining %}{{ free_shipping_remaining | money }}{% endcapture %}
+                  {{ 'cart.free_shipping_remaining' | t: amount: formatted_remaining }}
+                {% endif %}
+              </p>
+              <div
+                class="cart-page__shipping-track"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="{{ free_shipping_progress }}"
+                aria-labelledby="{{ shipping_text_id }}"
+              >
+                <span class="cart-page__shipping-fill" style="width: {{ free_shipping_progress }}%;"></span>
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="cart-page__summary-card">
+            <h2 id="{{ summary_title_id }}" class="cart-page__summary-title h4">{{ 'cart.order_summary' | t }}</h2>
+
+            <div class="cart-page__summary-rows">
+              <div class="cart-page__summary-row">
+                <span>{{ 'cart.subtotal' | t }}</span>
+                <span class="cart-page__summary-value">{{ cart.items_subtotal_price | money }}</span>
+              </div>
+
+              {% if cart.cart_level_discount_applications.size > 0 %}
+                {% for discount_application in cart.cart_level_discount_applications %}
+                  <div class="cart-page__summary-row cart-page__summary-row--discount">
+                    <span class="cart-page__summary-discount-label">
+                      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+                        <path d="M8.6 1.8H3.4A1.6 1.6 0 0 0 1.8 3.4v5.2c0 .42.17.83.47 1.13l4.8 4.8a1.6 1.6 0 0 0 2.26 0l4.8-4.8a1.6 1.6 0 0 0 0-2.26l-4.8-4.8a1.6 1.6 0 0 0-1.13-.47Z"/>
+                        <circle cx="5.2" cy="5.2" r="0.8" fill="currentColor" stroke="none"/>
+                      </svg>
+                      <span>{{ discount_application.title | escape }}</span>
+                    </span>
+                    <span class="cart-page__summary-value">-{{ discount_application.total_allocated_amount | money }}</span>
+                  </div>
+                {% endfor %}
+              {% endif %}
+
+              {% if cart.requires_shipping %}
+                <div class="cart-page__summary-row">
+                  <span>{{ 'cart.shipping' | t }}</span>
+                  <span class="cart-page__summary-muted">{{ 'cart.shipping_calculated' | t }}</span>
+                </div>
+              {% endif %}
+            </div>
+
+            {% if settings.enable_cart_note %}
+              <details class="cart-page__note" data-cart-note-disclosure{% if cart.note != blank %} open{% endif %}>
+                <summary class="cart-page__note-summary">
+                  <span>{{ 'cart.order_note' | t }}</span>
+                  <svg class="cart-page__note-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="m4 6 4 4 4-4"/>
+                  </svg>
+                </summary>
+                <div class="cart-page__note-body">
+                  <label class="cart-page__note-label" for="{{ note_id }}">{{ 'cart.order_note' | t }}</label>
+                  <textarea
+                    id="{{ note_id }}"
+                    class="cart-page__note-input"
+                    name="note"
+                    form="{{ form_id }}"
+                    rows="3"
+                    placeholder="{{ 'cart.note_placeholder' | t | escape }}"
+                    data-cart-note-input
+                  >{{ cart.note | escape }}</textarea>
+                </div>
+              </details>
+            {% endif %}
+
+            <div class="cart-page__total-row">
+              <span>{{ 'cart.total' | t }}</span>
+              <strong class="cart-page__total-amount">{{ cart.total_price | money_with_currency }}</strong>
+            </div>
+
+            <p class="cart-page__tax-note">
+              {% if cart.taxes_included %}
+                {{ 'cart.taxes_included' | t }}
+              {% else %}
+                {{ 'cart.taxes_calculated' | t }}
+              {% endif %}
+            </p>
+
+            <div class="cart-page__checkout-actions">
+              <button
+                type="submit"
+                name="checkout"
+                form="{{ form_id }}"
+                class="cart-page__checkout-btn button button--primary button--full-width"
+                data-cart-checkout
+              >
+                <span>{{ 'cart.checkout' | t }}</span>
+              </button>
+
+              {% if section.settings.show_accelerated_checkout and additional_checkout_buttons %}
+                <div class="cart-page__accelerated" data-cart-accelerated>
+                  {{ content_for_additional_checkout_buttons }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </aside>
+      </div>
+    {% endif %}
+  </div>
+
+  <script type="application/json" data-cart-strings>
+    {
+      "updated": {{ 'cart.updated' | t | json }},
+      "noteSaved": {{ 'cart.note_saved' | t | json }},
+      "updateError": {{ 'cart.update_error' | t | json }},
+      "quantityError": {{ 'cart.quantity_error' | t | json }},
+      "checkoutPending": {{ 'cart.checkout_pending' | t | json }},
+      "upsellAdded": {{ 'cart.upsell_added' | t: title: '__TITLE__' | json }}
+    }
+  </script>
+</cart-page>
+
+{% schema %}
+{
+  "name": "t:general.cart",
+  "tag": "section",
+  "class": "section-main-cart",
+  "limit": 1,
+  "enabled_on": {
+    "templates": [
+      "cart"
+    ]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_free_shipping_bar",
+      "label": "t:labels.enable_free_shipping_bar",
+      "info": "t:info.show_free_shipping_bar",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_accelerated_checkout",
+      "label": "t:labels.show_accelerated_checkout",
+      "info": "t:info.show_accelerated_checkout",
+      "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "t:info.cart_note_setting"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.cart"
+    }
+  ]
+}
+{% endschema %}

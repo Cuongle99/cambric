@@ -1,0 +1,395 @@
+{% doc %}
+  Renders a product card inside the product carousel.
+
+  @param {product} card_product - Product to render.
+  @param {string} image_loading - Native image loading strategy.
+  @param {string} image_priority - Browser fetch priority.
+  @param {number} desktop_columns - Number of desktop cards in view.
+  @param {string} mobile_columns - Number of mobile cards in view.
+  @param {boolean} [show_image_carousel] - Whether to show multiple images as a carousel.
+  @param {boolean} [enable_quick_add] - Whether to show quick add to cart.
+  @param {boolean} [show_vendor] - Whether to display product vendor.
+  @param {boolean} [show_description] - Whether to include product description for list layout.
+  @param {string} [heading_tag] - Heading tag for product title (defaults to h3).
+{% enddoc %}
+
+{% liquid
+  assign card_heading_tag = heading_tag | default: 'h3'
+  assign card_image = card_product.featured_image
+  assign card_image_alt = card_image.alt | default: card_product.title
+  assign desktop_image_width = 100.0 | divided_by: desktop_columns
+  assign desktop_max_width = 1176.0 | divided_by: desktop_columns | round
+  assign mobile_image_width = 100
+  if mobile_columns == '2'
+    assign mobile_image_width = 50
+  elsif mobile_columns == '1.3'
+    assign mobile_image_width = 77
+  endif
+  assign card_sizes = '(min-width: 1200px) ' | append: desktop_max_width | append: 'px, (min-width: 750px) ' | append: desktop_image_width | append: 'vw, ' | append: mobile_image_width | append: 'vw'
+  assign card_variant = card_product.selected_or_first_available_variant | default: card_product.variants.first
+  assign compare_price = card_product.compare_at_price_max | default: card_product.compare_at_price
+  if card_variant != blank and card_variant.compare_at_price > card_variant.price
+    assign compare_price = card_variant.compare_at_price
+  endif
+  assign on_sale = false
+  if compare_price > card_product.price_min
+    assign on_sale = true
+  endif
+  assign save_percent = 0
+  if on_sale and compare_price > 0
+    if card_variant != blank and card_variant.compare_at_price > card_variant.price
+      assign save_percent = card_variant.compare_at_price | minus: card_variant.price | times: 100.0 | divided_by: card_variant.compare_at_price | round
+    elsif card_product.compare_at_price > card_product.price
+      assign save_percent = card_product.compare_at_price | minus: card_product.price | times: 100.0 | divided_by: card_product.compare_at_price | round
+    endif
+  endif
+  assign offer_text = card_product.metafields.custom.offer_text.value
+  if show_image_carousel == nil
+    assign show_image_carousel = true
+  endif
+  assign color_index = -1
+  for option in card_product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'color' or option_name == 'colour' or option_name == 'màu' or option_name == 'màu sắc'
+      assign color_index = option.position | minus: 1
+      break
+    endif
+  endfor
+  assign gallery_image_ids = ''
+  assign gallery_image_count = 0
+  if color_index >= 0
+    for variant in card_product.variants
+      assign variant_image = variant.featured_image
+      if variant_image != blank
+        assign image_marker = '|' | append: variant_image.id | append: '|'
+        unless gallery_image_ids contains image_marker
+          assign gallery_image_ids = gallery_image_ids | append: image_marker
+          assign gallery_image_count = gallery_image_count | plus: 1
+          if gallery_image_count == 1
+            assign card_image = variant_image
+            assign card_image_alt = card_image.alt | default: card_product.title
+          endif
+        endunless
+      endif
+      if gallery_image_count >= 8
+        break
+      endif
+    endfor
+  else
+    assign gallery_image_count = card_product.images.size | at_most: 8
+  endif
+  assign has_multiple_images = false
+  if gallery_image_count > 1 and show_image_carousel
+    assign has_multiple_images = true
+  endif
+%}
+
+{% capture card_flags %}
+  {% unless card_product.available %}
+    <span class="product-carousel-card__flag product-carousel-card__flag--sold-out">
+      {{ 'products.sold_out' | t }}
+    </span>
+  {% else %}
+    {% if on_sale %}
+      <span class="product-carousel-card__flag product-carousel-card__flag--sale">
+        {{ 'products.sale' | t }}{% if save_percent > 0 %} <span class="product-carousel-card__flag-percent">-{{ save_percent }}%</span>{% endif %}
+      </span>
+    {% endif %}
+    {% if card_product.tags contains 'limited-offer' %}
+      <span class="product-carousel-card__flag product-carousel-card__flag--limited">
+        {{ 'products.limited_offer' | t }}
+      </span>
+    {% elsif card_product.tags contains 'new' %}
+      <span class="product-carousel-card__flag product-carousel-card__flag--new">
+        {{ 'products.new' | t }}
+      </span>
+    {% elsif offer_text != blank %}
+      <span class="product-carousel-card__flag product-carousel-card__flag--custom">
+        {{ offer_text | escape }}
+      </span>
+    {% endif %}
+  {% endunless %}
+{% endcapture %}
+{% assign card_flags_trimmed = card_flags | strip %}
+
+<product-carousel-card class="product-carousel-card">
+  {% if has_multiple_images %}
+    <card-media-carousel
+      class="product-carousel-card__media"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="{{ card_product.title | escape }}"
+    >
+      {% if card_flags_trimmed != blank %}
+        <div class="product-carousel-card__flags">
+          {{ card_flags }}
+        </div>
+      {% endif %}
+      <div class="product-carousel-card__gallery" id="CardGallery-{{ card_product.id }}">
+        <div class="product-carousel-card__gallery-track" data-gallery-track>
+          {% assign gallery_index = 0 %}
+          {% assign rendered_image_ids = '' %}
+          {% if color_index >= 0 %}
+            {% for variant in card_product.variants %}
+              {% assign card_img = variant.featured_image %}
+              {% if card_img == blank %}{% continue %}{% endif %}
+              {% assign image_marker = '|' | append: card_img.id | append: '|' %}
+              {% if rendered_image_ids contains image_marker %}{% continue %}{% endif %}
+              {% assign rendered_image_ids = rendered_image_ids | append: image_marker %}
+              {% liquid
+                assign is_first = false
+                if gallery_index == 0
+                  assign is_first = true
+                endif
+                assign slide_loading = 'lazy'
+                assign slide_priority = 'low'
+                if is_first
+                  assign slide_loading = image_loading
+                  assign slide_priority = image_priority
+                endif
+                assign img_alt = card_img.alt | default: card_product.title
+                assign slide_number = gallery_index | plus: 1
+              %}
+              <a
+                class="product-carousel-card__gallery-slide{% if is_first %} is-active{% endif %}"
+                href="{{ card_product.url }}"
+                data-gallery-slide
+                data-index="{{ gallery_index }}"
+                tabindex="{% if is_first %}0{% else %}-1{% endif %}"
+                aria-hidden="{% if is_first %}false{% else %}true{% endif %}"
+                aria-label="{{ card_product.title | escape }} - {{ 'accessibility.slide_index' | t: index: slide_number, total: gallery_image_count }}"
+              >
+                {{ card_img | image_url: width: 1200 | image_tag: class: 'product-carousel-card__image', alt: img_alt, loading: slide_loading, fetchpriority: slide_priority, widths: '240, 360, 480, 600, 720, 900, 1200', sizes: card_sizes }}
+              </a>
+              {% assign gallery_index = gallery_index | plus: 1 %}
+              {% if gallery_index >= 8 %}{% break %}{% endif %}
+            {% endfor %}
+          {% else %}
+            {% for card_img in card_product.images limit: 8 %}
+              {% assign img_alt = card_img.alt | default: card_product.title %}
+              {% assign slide_loading = 'lazy' %}
+              {% assign slide_priority = 'low' %}
+              {% if forloop.first %}
+                {% assign slide_loading = image_loading %}
+                {% assign slide_priority = image_priority %}
+              {% endif %}
+              <a class="product-carousel-card__gallery-slide{% if forloop.first %} is-active{% endif %}" href="{{ card_product.url }}" data-gallery-slide data-index="{{ forloop.index0 }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}" aria-label="{{ card_product.title | escape }} - {{ 'accessibility.slide_index' | t: index: forloop.index, total: gallery_image_count }}">
+                {{ card_img | image_url: width: 1200 | image_tag: class: 'product-carousel-card__image', alt: img_alt, loading: slide_loading, fetchpriority: slide_priority, widths: '240, 360, 480, 600, 720, 900, 1200', sizes: card_sizes }}
+              </a>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      <button
+        class="product-carousel-card__nav-btn product-carousel-card__nav-btn--prev is-disabled"
+        type="button"
+        data-gallery-prev
+        aria-label="{{ 'accessibility.previous_image' | t | escape }}"
+        aria-controls="CardGallery-{{ card_product.id }}"
+        disabled
+      >
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 19l-7-7 7-7"/></svg>
+      </button>
+
+      <button
+        class="product-carousel-card__nav-btn product-carousel-card__nav-btn--next"
+        type="button"
+        data-gallery-next
+        aria-label="{{ 'accessibility.next_image' | t | escape }}"
+        aria-controls="CardGallery-{{ card_product.id }}"
+      >
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+      {% render 'product-card-quick-add', card_product: card_product, enable_quick_add: enable_quick_add %}
+    </card-media-carousel>
+  {% else %}
+    <div class="product-carousel-card__media">
+      {% if card_flags_trimmed != blank %}
+        <div class="product-carousel-card__flags">
+          {{ card_flags }}
+        </div>
+      {% endif %}
+      <a class="product-carousel-card__media-link" href="{{ card_product.url }}" aria-label="{{ card_product.title | escape }}">
+        {% if card_image != blank %}
+          {{ card_image | image_url: width: 1200 | image_tag: class: 'product-carousel-card__image', alt: card_image_alt, loading: image_loading, fetchpriority: image_priority, widths: '240, 360, 480, 600, 720, 900, 1200', sizes: card_sizes }}
+        {% else %}
+          {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'product-carousel-card__placeholder', key: 'product-carousel-card-1', block_id: block.id, item_id: card_product.id %}
+        {% endif %}
+      </a>
+      {% render 'product-card-quick-add', card_product: card_product, enable_quick_add: enable_quick_add %}
+    </div>
+  {% endif %}
+  <div class="product-carousel-card__details">
+    {% assign has_color_swatches = false %}
+    {% for option in card_product.options_with_values %}
+      {% assign option_name = option.name | downcase %}
+      {% if forloop.index0 == color_index %}
+        {% assign has_color_swatches = true %}
+        {% assign color_index = option.position | minus: 1 %}
+        {% liquid
+          assign selected_swatch_index = 0
+          assign found_initial_match = false
+          for val in option.values limit: 8
+            assign val_name = val.name | default: val
+            assign val_key = val_name | downcase | strip
+            for variant in card_product.variants
+              assign v_color = variant.options[color_index] | default: '' | downcase | strip
+              if v_color == val_key or variant.options[color_index] == val_name
+                assign v_img = variant.featured_image
+                if v_img != blank and v_img.id == card_image.id
+                  assign selected_swatch_index = forloop.parentloop.index0
+                  assign found_initial_match = true
+                  break
+                endif
+              endif
+            endfor
+            if found_initial_match
+              break
+            endif
+          endfor
+
+        %}
+        <div class="product-carousel-card__swatches" role="group" aria-label="{{ option.name | escape }}">
+          {% for value in option.values limit: 8 %}
+            {% liquid
+              assign color_name = value.name | default: value
+              assign color_key = color_name | downcase | strip
+
+              assign swatch_variant = null
+              for variant in card_product.variants
+                assign v_color = variant.options[color_index] | default: '' | downcase | strip
+                if v_color == color_key or variant.options[color_index] == color_name
+                  if swatch_variant == null
+                    assign swatch_variant = variant
+                  endif
+                  if variant.available
+                    assign swatch_variant = variant
+                    break
+                  endif
+                endif
+              endfor
+              assign target_image_index = ''
+              assign variant_preview_image = null
+              for variant in card_product.variants
+                assign v_color = variant.options[color_index] | default: '' | downcase | strip
+                if v_color == color_key or variant.options[color_index] == color_name
+                  if variant.featured_image != blank
+                    assign variant_preview_image = variant.featured_image
+                    break
+                  endif
+                endif
+              endfor
+
+              assign swatch_val_color = ''
+
+              if value.swatch.color != blank
+                assign swatch_val_color = value.swatch.color
+              else
+                capture resolved_color
+                  render 'swatch-color', value: color_name
+                endcapture
+                assign resolved_color = resolved_color | strip
+                if resolved_color != blank
+                  assign swatch_val_color = resolved_color
+                endif
+              endif
+              if variant_preview_image != blank
+                assign seen_image_ids = ''
+                assign image_index = 0
+                for variant in card_product.variants
+                  assign v_img = variant.featured_image
+                  if v_img == blank
+                    continue
+                  endif
+                  assign image_marker = '|' | append: v_img.id | append: '|'
+                  if seen_image_ids contains image_marker
+                    continue
+                  endif
+                  assign seen_image_ids = seen_image_ids | append: image_marker
+                  if v_img.id == variant_preview_image.id
+                    assign target_image_index = image_index
+                    break
+                  endif
+                  assign image_index = image_index | plus: 1
+                  if image_index >= 8
+                    break
+                  endif
+                endfor
+              endif
+
+              assign is_selected = false
+              if forloop.index0 == selected_swatch_index
+                assign is_selected = true
+              endif
+            %}
+            <button
+              type="button"
+              class="product-carousel-card__swatch-link{% if is_selected %} is-selected{% endif %}"
+              aria-pressed="{% if is_selected %}true{% else %}false{% endif %}"
+              aria-label="{{ card_product.title | escape }} — {{ color_name | escape }}"
+              title="{{ color_name | escape }}"
+              data-color-name="{{ color_name | escape }}"
+              {% if target_image_index != '' %}data-target-index="{{ target_image_index }}"{% endif %}
+              {% if variant_preview_image != blank %}data-image-url="{{ variant_preview_image | image_url: width: 1200 }}" data-image-alt="{{ variant_preview_image.alt | default: card_product.title | escape }}"{% endif %}
+              data-variant-url="{% if swatch_variant != null %}{{ card_product.url }}?variant={{ swatch_variant.id }}{% else %}{{ card_product.url }}{% endif %}"
+              data-variant-price="{% if swatch_variant != null %}{{ swatch_variant.price | money }}{% else %}{{ card_product.price | money }}{% endif %}"
+              {% if swatch_variant != null %}
+                data-variant-id="{{ swatch_variant.id }}"
+                data-variant-compare-price="{% if swatch_variant.compare_at_price > swatch_variant.price %}{{ swatch_variant.compare_at_price | money }}{% endif %}"
+                data-variant-unit-price="{% if swatch_variant.unit_price_measurement != blank %}{{ swatch_variant.unit_price | money }} / {% if swatch_variant.unit_price_measurement.reference_value != 1 %}{{ swatch_variant.unit_price_measurement.reference_value }}{% endif %}{{ swatch_variant.unit_price_measurement.reference_unit }}{% endif %}"
+              {% endif %}
+            >
+              {% if swatch_val_color != blank %}
+                <span class="product-carousel-card__swatch" style="background-color: {{ swatch_val_color | escape }};"></span>
+              {% else %}
+                <span class="product-carousel-card__swatch product-carousel-card__swatch--placeholder" aria-hidden="true">{% render 'swatch-placeholder' %}</span>
+              {% endif %}
+            </button>
+          {% endfor %}
+        </div>
+        {% break %}
+      {% endif %}
+    {% endfor %}
+    {% unless has_color_swatches %}
+      <div class="product-carousel-card__swatches product-carousel-card__swatches--empty" aria-hidden="true"></div>
+    {% endunless %}
+    {% if show_vendor and card_product.vendor != blank %}
+      <p class="product-carousel-card__vendor">{{ card_product.vendor | escape }}</p>
+    {% endif %}
+    <a class="product-carousel-card__title-link" href="{{ card_product.url }}">
+      <{{ card_heading_tag }} class="product-carousel-card__title">{{ card_product.title | escape }}</{{ card_heading_tag }}>
+    </a>
+    {% if show_description and card_product.description != blank %}
+      {% assign card_description = card_product.description | strip_html | strip | truncatewords: 36 %}
+      {% if card_description != blank %}
+        <p class="product-carousel-card__description">{{ card_description | escape }}</p>
+      {% endif %}
+    {% endif %}
+    <div class="product-carousel-card__price{% if on_sale or offer_text != blank %} product-carousel-card__price--offer{% endif %}">
+      <span class="product-carousel-card__current-price" data-price-varies="{{ card_product.price_varies }}">
+        {% if card_product.price_varies %}
+          {{ card_product.price_min | money }} &ndash; {{ card_product.price_max | money }}
+        {% else %}
+          {{ card_product.price | money }}
+        {% endif %}
+      </span>
+      {% if on_sale %}
+        <s class="product-carousel-card__compare-price">{{ compare_price | money }}</s>
+      {% else %}
+        <s class="product-carousel-card__compare-price" hidden></s>
+      {% endif %}
+    </div>
+    {% if card_variant != blank and card_variant.unit_price_measurement != blank %}
+      <p class="product-carousel-card__unit-price" data-unit-price>
+        {{ card_variant.unit_price | money }} / {% if card_variant.unit_price_measurement.reference_value != 1 %}{{ card_variant.unit_price_measurement.reference_value }}{% endif %}{{ card_variant.unit_price_measurement.reference_unit }}
+      </p>
+    {% else %}
+      <p class="product-carousel-card__unit-price" data-unit-price hidden></p>
+    {% endif %}
+    {% if offer_text != blank %}
+      <p class="product-carousel-card__offer">{{ offer_text | escape }}</p>
+    {% endif %}
+  </div>
+</product-carousel-card>

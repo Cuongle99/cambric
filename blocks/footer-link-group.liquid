@@ -1,0 +1,78 @@
+{% liquid
+  assign group_menu = block.settings.menu
+  assign has_links = false
+  if group_menu != blank and group_menu.links.size > 0
+    assign has_links = true
+  endif
+  assign column_heading = block.settings.heading | strip
+  if column_heading == blank and group_menu != blank
+    assign column_heading = group_menu.title
+  endif
+%}
+
+{% if has_links or request.design_mode %}
+  <div class="footer-column footer-column--links" {{ block.shopify_attributes }}>
+    <details class="footer-column__details" open>
+      <summary class="footer-column__summary">
+        {% if column_heading != blank %}
+          <h3 class="footer-column__heading">{{ column_heading | escape }}</h3>
+        {% endif %}
+        <span class="footer-column__toggle" aria-hidden="true">
+          <svg class="footer-column__icon-plus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M6 1v10M1 6h10"/>
+          </svg>
+          <svg class="footer-column__icon-minus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M1 6h10"/>
+          </svg>
+        </span>
+      </summary>
+      {% if has_links %}
+        <ul class="footer-column__list" role="list">
+          {% for link in group_menu.links %}
+            <li class="footer-column__item">
+              <a href="{{ link.url }}" class="footer-column__link">
+                {% if block.settings.show_arrows %}
+                  <span class="footer-column__chevron" aria-hidden="true">&gt;</span>
+                {% endif %}
+                <span class="footer-column__text">{{ link.title | escape }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% elsif request.design_mode %}
+        <p class="footer-column__setup">{{ 'footer.link_group_setup' | t }}</p>
+      {% endif %}
+    </details>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.link_group",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "HELP"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "footer",
+      "label": "t:labels.menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:labels.show_arrows",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.link_group"
+    }
+  ]
+}
+{% endschema %}

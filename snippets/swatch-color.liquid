@@ -1,0 +1,86 @@
+{%- comment -%}
+  Renders a CSS color for a given option value.
+  Accepts:
+  - value: {Object|String} The variant option value or name
+
+  Usage:
+  {% render 'swatch-color', value: value %}
+{%- endcomment -%}
+{%- liquid
+  assign raw_name = value.name | default: value | default: ''
+  assign val_clean = raw_name | downcase | strip
+  assign swatch_css = ''
+
+  if value.swatch.color != blank
+    assign swatch_css = value.swatch.color
+  else
+    if val_clean contains 'washed charcoal' or val_clean == 'charcoal' or val_clean contains 'than chì'
+      assign swatch_css = '#383b3e'
+    elsif val_clean contains 'heather grey' or val_clean contains 'heather gray'
+      assign swatch_css = '#d2d6d5'
+    elsif val_clean contains 'vintage black' or val_clean == 'black' or val_clean contains 'black' or val_clean contains 'noir' or val_clean contains 'đen'
+      assign swatch_css = '#1c1c1c'
+    elsif val_clean contains 'white' or val_clean contains 'optic white' or val_clean contains 'trắng' or val_clean contains 'snow'
+      assign swatch_css = '#ffffff'
+    elsif val_clean contains 'off white' or val_clean contains 'off-white'
+      assign swatch_css = '#faf9f6'
+    elsif val_clean contains 'grey' or val_clean contains 'gray' or val_clean contains 'xám' or val_clean contains 'silver' or val_clean contains 'bạc'
+      assign swatch_css = '#cfd2d4'
+    elsif val_clean contains 'navy' or val_clean contains 'dark navy' or val_clean contains 'midnight' or val_clean contains 'xanh đen'
+      assign swatch_css = '#1b2a47'
+    elsif val_clean contains 'sage' or val_clean contains 'oxide sage'
+      assign swatch_css = '#8a9a86'
+    elsif val_clean contains 'moss' or val_clean contains 'olive' or val_clean contains 'army' or val_clean contains 'rêu' or val_clean contains 'xanh rêu'
+      assign swatch_css = '#556b2f'
+    elsif val_clean contains 'espresso'
+      assign swatch_css = '#3b2b25'
+    elsif val_clean contains 'tobacco' or val_clean contains 'chocolate'
+      assign swatch_css = '#6a4732'
+    elsif val_clean contains 'denim'
+      assign swatch_css = '#4b698b'
+    elsif val_clean contains 'sky blue' or val_clean contains 'light blue'
+      assign swatch_css = '#87ceeb'
+    elsif val_clean contains 'blue' or val_clean contains 'xanh dương' or val_clean contains 'cobalt'
+      assign swatch_css = '#3b5878'
+    elsif val_clean contains 'brown' or val_clean contains 'nâu'
+      assign swatch_css = '#5a3d28'
+    elsif val_clean contains 'beige' or val_clean contains 'cream' or val_clean contains 'ivory' or val_clean contains 'kem' or val_clean contains 'nâu be'
+      assign swatch_css = '#ece6d8'
+    elsif val_clean contains 'khaki'
+      assign swatch_css = '#b8aa93'
+    elsif val_clean contains 'taupe'
+      assign swatch_css = '#8b8589'
+    elsif val_clean contains 'tan' or val_clean contains 'camel'
+      assign swatch_css = '#c19d6d'
+    elsif val_clean contains 'burgundy' or val_clean contains 'maroon' or val_clean contains 'wine' or val_clean contains 'đỏ đô' or val_clean contains 'mận'
+      assign swatch_css = '#5b1d2a'
+    elsif val_clean contains 'crimson' or val_clean contains 'ruby' or val_clean contains 'đỏ' or val_clean contains 'red' or val_clean contains 'scarlet'
+      assign swatch_css = '#b91c1c'
+    elsif val_clean contains 'mint'
+      assign swatch_css = '#98ff98'
+    elsif val_clean contains 'forest' or val_clean contains 'emerald' or val_clean contains 'pine' or val_clean contains 'green' or val_clean contains 'xanh lá' or val_clean contains 'xanh lục'
+      assign swatch_css = '#2d5a27'
+    elsif val_clean contains 'mustard'
+      assign swatch_css = '#e1ad01'
+    elsif val_clean contains 'gold' or val_clean contains 'yellow' or val_clean contains 'vàng'
+      assign swatch_css = '#eab308'
+    elsif val_clean contains 'terracotta' or val_clean contains 'rust' or val_clean contains 'cam đất'
+      assign swatch_css = '#c85a32'
+    elsif val_clean contains 'orange' or val_clean contains 'cam'
+      assign swatch_css = '#ea580c'
+    elsif val_clean contains 'coral'
+      assign swatch_css = '#ff7f50'
+    elsif val_clean contains 'blush' or val_clean contains 'rose' or val_clean contains 'pink' or val_clean contains 'hồng'
+      assign swatch_css = '#ec4899'
+    elsif val_clean contains 'lavender' or val_clean contains 'lilac'
+      assign swatch_css = '#b57edc'
+    elsif val_clean contains 'purple' or val_clean contains 'tím' or val_clean contains 'violet' or val_clean contains 'plum' or val_clean contains 'mauve'
+      assign swatch_css = '#7e22ce'
+    elsif val_clean contains 'teal' or val_clean contains 'xanh ngọc' or val_clean contains 'turquoise'
+      assign swatch_css = '#008080'
+    else
+      assign swatch_css = ''
+    endif
+  endif
+-%}
+{{- swatch_css -}}

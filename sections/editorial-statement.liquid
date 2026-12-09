@@ -1,0 +1,218 @@
+{{ 'section-editorial-statement.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign color_scheme = section.settings.color_scheme | default: 'default'
+  assign width_setting = section.settings.content_width | default: 'reading'
+
+  case width_setting
+    when 'editorial'
+      assign max_width_px = '960px'
+    when 'wide'
+      assign max_width_px = '1200px'
+    else
+      assign max_width_px = '880px'
+  endcase
+
+  assign eyebrow_text = section.settings.eyebrow | strip
+  assign heading_text = section.settings.heading | strip
+  assign highlight_text = section.settings.highlight_text | strip
+  assign lead_html = section.settings.lead_text
+
+  assign has_lead = false
+  if lead_html != blank
+    assign lead_plain = lead_html | strip_html | replace: '&nbsp;', ' ' | strip
+    if lead_plain != blank
+      assign has_lead = true
+    endif
+  endif
+
+  capture text_blocks
+    content_for 'blocks'
+  endcapture
+  assign valid_columns = text_blocks | split: 'data-editorial-text-block="true"' | size | minus: 1
+
+  assign grid_cols = valid_columns
+  if grid_cols < 1
+    assign grid_cols = 1
+  elsif grid_cols > 3
+    assign grid_cols = 3
+  endif
+
+  assign has_content = false
+  if eyebrow_text != blank or heading_text != blank or has_lead or valid_columns > 0
+    assign has_content = true
+  endif
+-%}
+
+{% if has_content or request.design_mode %}
+  <section
+    class="editorial-statement editorial-statement--bg-{{ color_scheme }}{% if section.settings.show_bottom_divider %} editorial-statement--divider{% endif %}"
+    id="EditorialStatement-{{ section.id }}"
+    style="
+      --es-pt: {{ section.settings.padding_top | default: 80 }}px;
+      --es-pb: {{ section.settings.padding_bottom | default: 80 }}px;
+      --es-max-width: {{ max_width_px }};
+      --es-cols: {{ grid_cols }};
+    "
+    {{ section.shopify_attributes }}
+  >
+    <div class="editorial-statement__inner" data-animate="fade-up">
+      {% if has_content %}
+        {% if eyebrow_text != blank or heading_text != blank %}
+          <header class="editorial-statement__intro">
+            {% if eyebrow_text != blank %}
+              <p class="editorial-statement__eyebrow eyebrow">{{ eyebrow_text | escape }}</p>
+            {% endif %}
+
+            {% if heading_text != blank %}
+              {%- liquid
+                assign escaped_heading = heading_text | escape
+                assign escaped_highlight = highlight_text | escape
+                assign rendered_heading = escaped_heading
+                if escaped_highlight != blank and escaped_heading contains escaped_highlight
+                  assign underline_markup = '<span class="editorial-statement__underline">' | append: escaped_highlight | append: '</span>'
+                  assign rendered_heading = escaped_heading | replace_first: escaped_highlight, underline_markup
+                endif
+              -%}
+              <h2 class="editorial-statement__heading">{{ rendered_heading }}</h2>
+            {% endif %}
+          </header>
+        {% endif %}
+
+        {% if has_lead %}
+          <div class="editorial-statement__lead rte">
+            {{ lead_html }}
+          </div>
+        {% endif %}
+
+        {% if valid_columns > 0 %}
+          <div class="editorial-statement__columns">
+            {{ text_blocks }}
+          </div>
+        {% endif %}
+      {% elsif request.design_mode %}
+        <p class="editorial-statement__editor-notice">
+          {{ 'pages.general.empty_content_notice' | t }}
+        </p>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.editorial_statement",
+  "tag": "section",
+  "class": "section-editorial-statement",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Crafted with intention and built to endure."
+    },
+    {
+      "type": "text",
+      "id": "highlight_text",
+      "label": "t:labels.highlight_text",
+      "info": "t:info.highlight_phrase"
+    },
+    {
+      "type": "richtext",
+      "id": "lead_text",
+      "label": "t:labels.lead_text"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "t:labels.content_width",
+      "options": [
+        {
+          "value": "reading",
+          "label": "t:options.page_content_width.reading"
+        },
+        {
+          "value": "editorial",
+          "label": "t:options.page_content_width.editorial"
+        },
+        {
+          "value": "wide",
+          "label": "t:options.page_content_width.wide"
+        }
+      ],
+      "default": "reading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_bottom_divider",
+      "label": "t:labels.show_bottom_divider",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.color_scheme.default"
+        },
+        {
+          "value": "surface",
+          "label": "t:options.color_scheme.surface"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "max_blocks": 3,
+  "blocks": [
+    { "type": "text-block" }
+  ],
+  "presets": [
+    {
+      "name": "t:general.editorial_statement",
+      "blocks": [
+        {
+          "type": "text-block"
+        },
+        {
+          "type": "text-block"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

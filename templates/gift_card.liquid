@@ -3,6 +3,7 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
+    <meta charset="utf-8">
     {% # Inlined CSS Variables %}
     {% render 'css-variables' %}
 
@@ -14,6 +15,7 @@
     {% render 'meta-tags' %}
 
     {{ content_for_header }}
+    <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
   </head>
 
   <body class="template-gift-card">
@@ -34,7 +36,7 @@
 
         <p>
           {% if settings.logo %}
-            {{ settings.logo | image_url: width: 300 | image_tag: alt: shop.name }}
+            {{ settings.logo | image_url: width: 300 | image_tag: alt: shop.name, sizes: '300px' }}
           {% else %}
             <img
               src="{{ 'gift-card/card.svg' | shopify_asset_url }}"
@@ -49,6 +51,12 @@
         <p>{{ 'gift_card.use_at_checkout' | t }}</p>
         <p>{{ gift_card.code | format_code }}</p>
 
+        <div
+          class="gift-card__qr-code"
+          data-identifier="{{ gift_card.qr_identifier }}"
+          aria-label="{{ 'gift_card.qr_image_alt' | t | escape }}"
+        ></div>
+
         {% if gift_card.pass_url %}
           <a href="{{ gift_card.pass_url }}">
             <img
@@ -61,5 +69,18 @@
         {% endif %}
       </div>
     </main>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        var qrContainer = document.querySelector('.gift-card__qr-code');
+        if (!qrContainer || typeof QRCode === 'undefined') return;
+        new QRCode(qrContainer, {
+          text: qrContainer.dataset.identifier || '',
+          width: 120,
+          height: 120,
+          imageAltText: {{ 'gift_card.qr_image_alt' | t | json }}
+        });
+      });
+    </script>
   </body>
 </html>

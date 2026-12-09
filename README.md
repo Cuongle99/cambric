@@ -1,9 +1,14 @@
 <h1 align="center" style="position: relative;">
   <br>
-    <img src="./assets/shoppy-x-ray.svg" alt="logo" width="200">
+    <img src="https://cdn.shopify.com/s/files/1/1098/3279/8577/files/shoppy-x-ray.svg" alt="logo" width="200">
   <br>
   Shopify Skeleton Theme
 </h1>
+
+> **Theme Store fork:** This README describes the upstream Skeleton baseline.
+> Development in this repository follows [AGENTS.md](AGENTS.md) and
+> [THEME_STORE_RULES.md](THEME_STORE_RULES.md). The section-free, Liquid-template
+> architecture below is the starting state, not the target architecture.
 
 A minimal Shopify theme built on block-first composition. Templates compose each
 page directly from blocks, snippets, and inline markup — no sections, no JSON

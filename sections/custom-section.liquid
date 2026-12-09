@@ -1,0 +1,26 @@
+<section class="reusable-section" {{ section.shopify_attributes }}>
+  <div class="section-inner">
+    {% content_for 'blocks' %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Reusable block section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Reusable block section"
+    }
+  ]
+}
+{% endschema %}
+

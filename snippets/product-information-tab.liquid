@@ -1,0 +1,95 @@
+{% doc %}
+  Renders product identifiers and Shopify category attributes in an accordion.
+  @param {product} product - Product to display.
+  @param {variant} variant - Currently selected variant.
+  @param {block} block - Product information block.
+{% enddoc %}
+{% capture category_rows %}
+  {% for category_field in product.metafields.shopify %}
+    {% assign attribute = category_field.last %}
+    {% if attribute.value != blank %}
+      {% capture attribute_content %}
+        {% case attribute.type %}
+          {% when 'list.metaobject_reference' %}
+            <ul class="pdp__information-values">
+              {% for entry in attribute.value %}
+                {% assign entry_label = entry.label.value | default: entry.name.value | default: entry.title.value %}
+                {% if entry_label != blank %}<li>{{ entry_label | escape }}</li>{% endif %}
+              {% endfor %}
+            </ul>
+          {% when 'metaobject_reference' %}
+            {% assign entry_label = attribute.value.label.value | default: attribute.value.name.value | default: attribute.value.title.value %}
+            {% if entry_label != blank %}{{ entry_label | escape }}{% endif %}
+          {% when 'json' %}
+          {% else %}
+            {{ attribute | metafield_tag }}
+        {% endcase %}
+      {% endcapture %}
+      {% assign attribute_text = attribute_content | strip_html | strip %}
+      {% if attribute_text != blank %}
+        {% assign attribute_name = category_field.first | replace: '-', ' ' | replace: '_', ' ' | capitalize %}
+        <div class="pdp__information-row">
+          <dt>{{ attribute_name | escape }}</dt>
+          <dd>{{ attribute_content }}</dd>
+        </div>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign category_rows = category_rows | strip %}
+{% assign current_sku = variant.sku | strip %}
+{% assign has_information = false %}
+{% if current_sku != blank or product.variants_count > 1 or product.category.name != blank or product.type != blank or product.tags.size > 0 or category_rows != blank %}
+  {% assign has_information = true %}
+{% endif %}
+{% assign has_static_information = false %}
+{% if product.category.name != blank or product.type != blank or product.tags.size > 0 or category_rows != blank %}
+  {% assign has_static_information = true %}
+{% endif %}
+{% if has_information or request.design_mode %}
+  {% liquid
+    assign info_heading = block.settings.heading | strip
+    if info_heading == blank
+      assign info_heading = 'products.product_information' | t
+    endif
+  %}
+  <details class="pdp__accordion pdp__block" data-accordion-block="{{ block.id }}" data-product-information {% if current_sku == blank and has_static_information == false and request.design_mode == false %}hidden{% endif %} {% if block.settings.open_by_default %}open data-open-by-default{% endif %} {{ block.shopify_attributes }}>
+    <summary>
+      <span class="pdp__accordion-title">{{ info_heading | escape }}</span>
+      <svg class="pdp__accordion-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </summary>
+    <div class="pdp__accordion-panel" data-accordion-panel>
+      <div class="pdp__accordion-panel-inner">
+        {% if has_information %}
+          <dl class="pdp__information-list">
+            <div class="pdp__information-row" data-product-sku-row {% if current_sku == blank %}hidden{% endif %}>
+              <dt>{{ 'products.sku' | t }}</dt>
+              <dd data-product-sku>{{ current_sku | escape }}</dd>
+            </div>
+            {% if product.category.name != blank %}
+              <div class="pdp__information-row">
+                <dt>{{ 'products.category' | t }}</dt>
+                <dd>{{ product.category.name | escape }}</dd>
+              </div>
+            {% endif %}
+            {{ category_rows }}
+            {% if product.type != blank %}
+              <div class="pdp__information-row">
+                <dt>{{ 'products.product_type' | t }}</dt>
+                <dd>{{ product.type | escape }}</dd>
+              </div>
+            {% endif %}
+            {% if product.tags.size > 0 %}
+              <div class="pdp__information-row">
+                <dt>{{ 'products.tags' | t }}</dt>
+                <dd>{{ product.tags | join: ', ' | escape }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+        {% else %}
+          <p class="pdp__accordion-empty">{{ 'products.product_information_setup' | t }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </details>
+{% endif %}

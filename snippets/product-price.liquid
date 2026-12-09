@@ -1,0 +1,75 @@
+{% doc %}
+  Displays selected variant pricing, unit price, sale badge, and inventory status.
+  @param {variant} variant - Selected variant.
+  @param {string} [inventory_state] - Optional precomputed inventory state.
+  @param {string} [class_prefix] - Optional CSS class prefix (defaults to 'pdp').
+  @param {selling_plan_allocation} [selling_plan_allocation] - Optional selected selling plan allocation.
+{% enddoc %}
+{% liquid
+  assign prefix = class_prefix | default: 'pdp'
+  assign display_price = variant.price
+  assign display_compare_at_price = variant.compare_at_price
+  assign display_unit_price = variant.unit_price
+  assign display_unit_measurement = variant.unit_price_measurement
+  if selling_plan_allocation != blank
+    assign display_price = selling_plan_allocation.price
+    if selling_plan_allocation.compare_at_price > display_price
+      assign display_compare_at_price = selling_plan_allocation.compare_at_price
+    elsif variant.compare_at_price > display_price
+      assign display_compare_at_price = variant.compare_at_price
+    else
+      assign display_compare_at_price = 0
+    endif
+    if selling_plan_allocation.unit_price != blank and selling_plan_allocation.unit_price_measurement != blank
+      assign display_unit_price = selling_plan_allocation.unit_price
+      assign display_unit_measurement = selling_plan_allocation.unit_price_measurement
+    endif
+  endif
+  assign status_state = inventory_state | strip
+  if status_state == blank
+    capture status_state
+      render 'product-inventory-state', variant: variant
+    endcapture
+    assign status_state = status_state | strip
+  endif
+  case status_state
+    when 'backorder'
+      assign status_text = 'products.backorder' | t
+    when 'low-stock'
+      assign status_text = 'products.low_stock' | t: count: variant.inventory_quantity
+    when 'out-of-stock'
+      assign status_text = 'products.sold_out' | t
+    else
+      assign status_text = 'products.in_stock' | t
+  endcase
+%}
+<div class="{{ prefix }}__price" data-product-price>
+  {% if variant != blank %}
+    <div class="{{ prefix }}__price-row">
+      <span class="{{ prefix }}__current-price">{{ display_price | money }}</span>
+      {% if display_compare_at_price > display_price %}
+        <s class="{{ prefix }}__compare-price">{{ display_compare_at_price | money }}</s>
+        {% assign save_percent = display_compare_at_price | minus: display_price | times: 100.0 | divided_by: display_compare_at_price | round %}
+        <span class="{{ prefix }}__sale-badge">
+          <span class="{{ prefix }}__sale-badge-text">{{ 'products.sale' | t }}</span>
+          {% if save_percent > 0 %}
+            <span class="{{ prefix }}__sale-badge-percent">-{{ save_percent }}%</span>
+          {% endif %}
+        </span>
+      {% endif %}
+    </div>
+    {% if display_unit_measurement != blank %}
+      <p class="{{ prefix }}__unit-price">{{ display_unit_price | money }} / {% if display_unit_measurement.reference_value != 1 %}{{ display_unit_measurement.reference_value }}{% endif %}{{ display_unit_measurement.reference_unit }}</p>
+    {% endif %}
+    <div class="{{ prefix }}__inventory-status {{ prefix }}__inventory-status--{{ status_state }}" data-inventory-status>
+      <span class="{{ prefix }}__inventory-dot" aria-hidden="true"></span>
+      <span class="{{ prefix }}__inventory-text">{{ status_text }}</span>
+    </div>
+  {% else %}
+    <div class="{{ prefix }}__price-row">
+      <span class="{{ prefix }}__unavailable-text">{{ 'products.unavailable' | t }}</span>
+    </div>
+  {% endif %}
+  {% if cart.taxes_included %}<p class="{{ prefix }}__tax-note">{{ 'products.taxes_included' | t }}</p>{% endif %}
+  {% if shop.shipping_policy != blank %}<p class="{{ prefix }}__shipping-note">{{ 'products.shipping_policy_html' | t: link: shop.shipping_policy.url }}</p>{% endif %}
+</div>

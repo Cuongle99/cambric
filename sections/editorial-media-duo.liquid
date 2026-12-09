@@ -1,0 +1,347 @@
+{{ 'section-editorial-media-duo.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'section-editorial-media-duo.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign color_scheme = section.settings.color_scheme | default: 'default'
+  assign overlay_color = section.settings.overlay_color | default: '#000000'
+  assign overlay_r = overlay_color | color_extract: 'red'
+  assign overlay_g = overlay_color | color_extract: 'green'
+  assign overlay_b = overlay_color | color_extract: 'blue'
+  assign overlay_opacity = section.settings.overlay_opacity | default: 40 | times: 0.01
+-%}
+
+{% if section.blocks.size > 0 or request.design_mode %}
+  <section
+    class="media-duo media-duo--bg-{{ color_scheme }}"
+    id="MediaDuo-{{ section.id }}"
+    style="
+      --mduo-pt: {{ section.settings.padding_top | default: 32 }}px;
+      --mduo-pb: {{ section.settings.padding_bottom | default: 48 }}px;
+      --mduo-overlay-rgb: {{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }};
+      --mduo-overlay-opacity: {{ overlay_opacity }};
+    "
+    {{ section.shopify_attributes }}
+  >
+    <div class="media-duo__inner">
+      <div class="media-duo__grid" data-animate="stagger-up" data-stagger-delay="0.08">
+        {% for block in section.blocks %}
+          {% case block.type %}
+            {% when 'feature_card' %}
+              {%- liquid
+                assign card_image = block.settings.image
+                assign focal_point = card_image.presentation.focal_point | default: '50% 50%'
+                assign eyebrow = block.settings.eyebrow | strip
+                assign heading = block.settings.heading | strip
+                assign btn_label = block.settings.button_label | strip
+                assign btn_link = block.settings.button_link
+              -%}
+              <article
+                class="media-duo__card media-duo__card--feature"
+                style="--mduo-focal: {{ focal_point }};"
+                {{ block.shopify_attributes }}
+              >
+                <div class="media-duo__media" aria-hidden="true">
+                  {% if card_image != blank %}
+                    {{
+                      card_image
+                      | image_url: width: 1400
+                      | image_tag:
+                        class: 'media-duo__image',
+                        loading: 'lazy',
+                        widths: '550, 750, 1100, 1400',
+                        sizes: '(max-width: 749px) 100vw, 50vw',
+                        alt: ''
+                    }}
+                  {% else %}
+                    {% render 'apparel-placeholder', handle: 'lifestyle-2', class: 'media-duo__placeholder', key: 'media-duo-feature', index: forloop.index0, block_id: block.id %}
+                  {% endif %}
+                </div>
+                <div class="media-duo__overlay" aria-hidden="true"></div>
+
+                <div class="media-duo__content">
+                  {% if eyebrow != blank %}
+                    <p class="media-duo__eyebrow eyebrow">{{ eyebrow | escape }}</p>
+                  {% endif %}
+                  {% if heading != blank %}
+                    <h2 class="media-duo__heading">{{ heading | escape }}</h2>
+                  {% endif %}
+                  {% if btn_label != blank and btn_link != blank %}
+                    <a class="button media-duo__cta" href="{{ btn_link }}">
+                      <span>{{ btn_label | escape }}</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M7 17 17 7"/>
+                        <path d="M7 7h10v10"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                </div>
+              </article>
+
+            {% when 'video_card' %}
+              {%- liquid
+                assign poster_image = block.settings.image
+                if poster_image == blank and block.settings.video != blank
+                  assign poster_image = block.settings.video.preview_image
+                endif
+                assign focal_point = poster_image.presentation.focal_point | default: '50% 50%'
+                assign ring_text = block.settings.ring_text | strip
+                if ring_text == blank
+                  assign ring_text = 'media_duo.fallback_ring_text' | t
+                endif
+                assign play_label = block.settings.play_label | strip
+                if play_label == blank
+                  assign play_label = 'media_duo.play_video' | t
+                endif
+                assign has_video = false
+                if block.settings.video != blank or block.settings.video_url != blank
+                  assign has_video = true
+                endif
+                assign ring_path_id = 'MediaDuoRing-' | append: section.id | append: '-' | append: block.id
+              -%}
+              <editorial-video-card
+                class="media-duo__card media-duo__card--video"
+                style="--mduo-focal: {{ focal_point }};"
+                {{ block.shopify_attributes }}
+              >
+                <div class="media-duo__media" aria-hidden="true">
+                  {% if poster_image != blank %}
+                    {{
+                      poster_image
+                      | image_url: width: 1400
+                      | image_tag:
+                        class: 'media-duo__image',
+                        loading: 'lazy',
+                        widths: '550, 750, 1100, 1400',
+                        sizes: '(max-width: 749px) 100vw, 50vw',
+                        alt: ''
+                    }}
+                  {% else %}
+                    {% render 'apparel-placeholder', handle: 'hero-apparel-1', class: 'media-duo__placeholder', key: 'media-duo-video', index: forloop.index0, block_id: block.id %}
+                  {% endif %}
+                </div>
+                <div class="media-duo__overlay" aria-hidden="true"></div>
+
+                {% if has_video or request.design_mode %}
+                  <button
+                    type="button"
+                    class="media-duo__play-trigger"
+                    aria-label="{{ play_label | escape }}"
+                    {% if has_video %}data-media-duo-trigger{% else %}disabled aria-disabled="true"{% endif %}
+                  >
+                    <svg class="media-duo__ring-svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                      <defs>
+                        <path id="{{ ring_path_id }}" d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"/>
+                      </defs>
+                      <text class="media-duo__ring-text">
+                        <textPath href="#{{ ring_path_id }}" startOffset="0%">{{ ring_text | escape }}</textPath>
+                      </text>
+                    </svg>
+                    <svg class="media-duo__play-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <polygon points="6 4 20 12 6 20 6 4"/>
+                    </svg>
+                  </button>
+                {% endif %}
+
+                {% if has_video %}
+                  <dialog
+                    class="media-duo__dialog"
+                    scroll-lock
+                    aria-label="{{ play_label | escape }}"
+                    data-media-duo-dialog
+                  >
+                    <div class="media-duo__dialog-inner">
+                      <button
+                        type="button"
+                        class="media-duo__dialog-close"
+                        aria-label="{{ 'media_duo.close_video' | t | escape }}"
+                        data-media-duo-close
+                      >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                          <path d="M18 6 6 18"/>
+                          <path d="m6 6 12 12"/>
+                        </svg>
+                      </button>
+                      <div class="media-duo__dialog-body" data-media-duo-dialog-body></div>
+                    </div>
+                  </dialog>
+
+                  <template data-media-duo-template>
+                    {% if block.settings.video != blank %}
+                      {{
+                        block.settings.video
+                        | video_tag: controls: true, autoplay: true, playsinline: 'playsinline'
+                      }}
+                    {% elsif block.settings.video_url.type == 'youtube' %}
+                      <iframe
+                        src="https://www.youtube-nocookie.com/embed/{{ block.settings.video_url.id }}?autoplay=1&rel=0"
+                        title="{{ play_label | escape }}"
+                        allow="autoplay; encrypted-media; picture-in-picture"
+                        allowfullscreen
+                      ></iframe>
+                    {% elsif block.settings.video_url.type == 'vimeo' %}
+                      <iframe
+                        src="https://player.vimeo.com/video/{{ block.settings.video_url.id }}?autoplay=1"
+                        title="{{ play_label | escape }}"
+                        allow="autoplay; fullscreen; picture-in-picture"
+                        allowfullscreen
+                      ></iframe>
+                    {% endif %}
+                  </template>
+                {% endif %}
+              </editorial-video-card>
+          {% endcase %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.editorial_media_duo",
+  "tag": "section",
+  "class": "section-editorial-media-duo",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:labels.overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 40
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "t:labels.overlay_color",
+      "default": "#000000"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.color_scheme.default"
+        },
+        {
+          "value": "surface",
+          "label": "t:options.color_scheme.surface"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "feature_card",
+      "name": "t:general.feature_card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.image"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "t:labels.eyebrow",
+          "default": "Seasonal lookbook"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading",
+          "default": "Our Summer Lookbook"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "t:labels.button_label",
+          "default": "Shop collection"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "t:labels.button_link"
+        }
+      ]
+    },
+    {
+      "type": "video_card",
+      "name": "t:general.video_card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.image"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "t:labels.shopify_hosted_video"
+        },
+        {
+          "type": "video_url",
+          "id": "video_url",
+          "label": "t:labels.external_video_picker",
+          "accept": ["youtube", "vimeo"]
+        },
+        {
+          "type": "text",
+          "id": "ring_text",
+          "label": "t:labels.ring_text",
+          "info": "t:info.ring_badge_text",
+          "default": "CRAFTED TO LAST • QUALITY MATERIALS • "
+        },
+        {
+          "type": "text",
+          "id": "play_label",
+          "label": "t:labels.play_label",
+          "default": "Play brand story video"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.editorial_media_duo",
+      "blocks": [
+        {
+          "type": "feature_card"
+        },
+        {
+          "type": "video_card"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

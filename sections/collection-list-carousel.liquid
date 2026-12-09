@@ -1,0 +1,308 @@
+{{ 'component-product-carousel.css' | asset_url | stylesheet_tag }}
+{{ 'section-collection-list-carousel.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-product-carousel.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign is_hidden_for_collection = false
+  if section.settings.only_on_all_products and request.page_type == 'collection'
+    unless collection.handle == 'all'
+      assign is_hidden_for_collection = true
+    endunless
+  endif
+
+  assign aspect_ratio_css = '1 / 1'
+  assign image_height = 100
+  assign media_half_height_css = '50px'
+  case section.settings.image_ratio
+    when 'portrait'
+      assign aspect_ratio_css = '4 / 5'
+      assign image_height = 125
+      assign media_half_height_css = '62.5px'
+    when 'tall'
+      assign aspect_ratio_css = '3 / 4'
+      assign image_height = 133
+      assign media_half_height_css = '66.67px'
+    when 'landscape'
+      assign aspect_ratio_css = '4 / 3'
+      assign image_height = 75
+      assign media_half_height_css = '37.5px'
+  endcase
+
+  assign eager_image_limit = 6
+  assign max_items = section.settings.collections_to_show | default: 24 | plus: 0
+  assign source_collections = collections
+  if section.settings.collections != blank and section.settings.collections.count > 0
+    assign source_collections = section.settings.collections
+  endif
+
+  assign current_collection_handle = ''
+  if collection != blank
+    assign current_collection_handle = collection.handle
+  endif
+
+  assign track_id = 'CollectionCarouselTrack-' | append: section.id
+  assign rendered_count = 0
+-%}
+
+{%- if is_hidden_for_collection -%}
+  {%- if request.design_mode -%}
+    <div
+      class="collection-carousel__editor-notice"
+      style="--cc-bg: {{ section.settings.color_background | default: '#FFFFFF' }}; --cc-text: {{ section.settings.color_text | default: '#1B1B1B' }};"
+    >
+      <p>{{ 'collections.carousel.all_products_only_notice' | t }}</p>
+    </div>
+  {%- endif -%}
+{%- else -%}
+  {%- capture collection_cards -%}
+    {%- for item_collection in source_collections -%}
+      {%- if rendered_count >= max_items -%}{%- break -%}{%- endif -%}
+      {%- liquid
+        if item_collection.handle == 'all' or item_collection.handle == current_collection_handle
+          continue
+        endif
+        assign item_product_count = item_collection.all_products_count | default: item_collection.products_count | default: 0
+        if section.settings.hide_empty_collections and item_product_count == 0
+          continue
+        endif
+        assign rendered_count = rendered_count | plus: 1
+        assign item_image = item_collection.featured_image
+        if item_image == blank and item_collection.products.size > 0
+          assign item_image = item_collection.products.first.featured_image
+        endif
+        assign focal_point = item_image.presentation.focal_point | default: '50% 50%'
+        assign image_style = 'object-position: ' | append: focal_point | append: ';'
+        assign item_alt = item_image.alt | default: item_collection.title | escape
+        assign image_loading = 'lazy'
+        if section.index == 1 and rendered_count <= eager_image_limit
+          assign image_loading = 'eager'
+        endif
+      -%}
+      <div class="product-carousel__item" role="listitem" data-carousel-item>
+        <a href="{{ item_collection.url }}" class="collection-carousel-card">
+          <div class="collection-carousel-card__media">
+            {%- if item_image != blank -%}
+              {{
+                item_image
+                | image_url: width: 300
+                | image_tag:
+                  class: 'collection-carousel-card__image',
+                  alt: item_alt,
+                  loading: image_loading,
+                  width: 100,
+                  height: image_height,
+                  widths: '100, 200, 300',
+                  sizes: '100px',
+                  style: image_style
+              }}
+            {%- else -%}
+              {%- assign placeholder_idx = rendered_count | minus: 1 | modulo: 4 | plus: 1 -%}
+              {%- assign placeholder_name = 'collection-apparel-' | append: placeholder_idx -%}
+              {% render 'apparel-placeholder', handle: placeholder_name, class: 'collection-carousel-card__placeholder', key: 'collection-list-carousel-1', index: forloop.index0, item_id: nil %}
+            {%- endif -%}
+          </div>
+          <h2 class="collection-carousel-card__title">{{ item_collection.title | escape }}</h2>
+        </a>
+      </div>
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- if rendered_count > 0 or request.design_mode -%}
+    {%- liquid
+      assign effective_count = rendered_count
+      if effective_count == 0
+        assign effective_count = 8
+      endif
+    -%}
+    <div
+      class="collection-carousel-wrapper"
+      style="
+        --cc-bg: {{ section.settings.color_background | default: '#FFFFFF' }};
+        --cc-text: {{ section.settings.color_text | default: '#1B1B1B' }};
+        --cc-pt: {{ section.settings.padding_top | default: 28 }}px;
+        --cc-pb: {{ section.settings.padding_bottom | default: 28 }}px;
+        --cc-aspect-ratio: {{ aspect_ratio_css }};
+        --cc-media-half-height: {{ media_half_height_css }};
+        --cc-track-py: 6px;
+      "
+    >
+      <product-carousel
+        class="product-carousel collection-carousel"
+        role="region"
+        aria-roledescription="carousel"
+        data-section-id="{{ section.id }}"
+        data-autoplay="false"
+        aria-label="{{ 'collections.carousel.label' | t | escape }}"
+      >
+        <div class="product-carousel__inner">
+          <div class="collection-carousel__viewport">
+            <button
+              type="button"
+              class="collection-carousel__nav-btn collection-carousel__nav-btn--prev"
+              data-carousel-prev
+              aria-controls="{{ track_id }}"
+              aria-label="{{ 'collections.carousel.previous' | t | escape }}"
+              disabled
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+
+            <div
+              class="product-carousel__track"
+              id="{{ track_id }}"
+              data-carousel-track
+              data-animate="stagger-up"
+              data-animate-distance="6"
+              data-stagger-delay="0.03"
+              role="list"
+              tabindex="0"
+            >
+              {%- if rendered_count > 0 -%}
+                {{ collection_cards }}
+              {%- else -%}
+                {%- for placeholder_index in (1..8) -%}
+                  {%- assign placeholder_idx = placeholder_index | minus: 1 | modulo: 4 | plus: 1 -%}
+                  {%- assign placeholder_name = 'collection-apparel-' | append: placeholder_idx -%}
+                  <div class="product-carousel__item" role="listitem" data-carousel-item>
+                    <div class="collection-carousel-card">
+                      <div class="collection-carousel-card__media">
+                        {% render 'apparel-placeholder', handle: placeholder_name, class: 'collection-carousel-card__placeholder', key: 'collection-list-carousel-2', index: forloop.index0, item_id: nil %}
+                      </div>
+                      <h2 class="collection-carousel-card__title">{{ 'collections.carousel.placeholder_title' | t }} {{ placeholder_index }}</h2>
+                    </div>
+                  </div>
+                {%- endfor -%}
+              {%- endif -%}
+            </div>
+
+            <button
+              type="button"
+              class="collection-carousel__nav-btn collection-carousel__nav-btn--next"
+              data-carousel-next
+              aria-controls="{{ track_id }}"
+              aria-label="{{ 'collections.carousel.next' | t | escape }}"
+              {% if effective_count <= 1 %}disabled{% endif %}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </product-carousel>
+    </div>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:general.collection_carousel",
+  "tag": "section",
+  "class": "section-collection-list-carousel",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "only_on_all_products",
+      "label": "t:labels.only_on_all_products",
+      "info": "t:info.only_on_all_products",
+      "default": true
+    },
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "t:labels.collections_list",
+      "info": "t:info.collections_list",
+      "limit": 24
+    },
+    {
+      "type": "range",
+      "id": "collections_to_show",
+      "label": "t:labels.collections_to_show",
+      "min": 4,
+      "max": 36,
+      "step": 1,
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_empty_collections",
+      "label": "t:labels.hide_empty_collections",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:labels.image_ratio",
+      "options": [
+        {
+          "value": "square",
+          "label": "t:options.image_ratio.square"
+        },
+        {
+          "value": "portrait",
+          "label": "t:options.image_ratio.portrait"
+        },
+        {
+          "value": "tall",
+          "label": "t:options.image_ratio.tall"
+        },
+        {
+          "value": "landscape",
+          "label": "t:options.image_ratio.landscape"
+        }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
+      "type": "color",
+      "id": "color_background",
+      "label": "t:labels.background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "color_text",
+      "label": "t:labels.text_color",
+      "default": "#1B1B1B"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 8,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.padding_top",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 8,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.padding_bottom",
+      "default": 28
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.collection_carousel",
+      "settings": {
+        "only_on_all_products": false
+      }
+    }
+  ]
+}
+{% endschema %}

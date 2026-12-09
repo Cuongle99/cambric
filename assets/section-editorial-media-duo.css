@@ -1,0 +1,288 @@
+/* Editorial Media Showcase Duo */
+
+.media-duo {
+  --mduo-bg: var(--color-background, #ffffff);
+  --mduo-surface: var(--color-surface, #f4f4f4);
+  --mduo-fg: #ffffff;
+  --mduo-ink: var(--color-foreground, #151413);
+
+  display: block;
+  width: 100%;
+  background-color: var(--mduo-bg);
+  padding-top: var(--mduo-pt, 32px);
+  padding-bottom: var(--mduo-pb, 48px);
+}
+
+.media-duo--bg-surface {
+  --mduo-bg: var(--color-surface, #f4f4f4);
+}
+
+.media-duo__inner {
+  width: min(100% - 48px, 1440px);
+  margin-inline: auto;
+}
+
+.media-duo__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.media-duo__card {
+  position: relative;
+  display: flex;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background-color: #161616;
+  color: var(--mduo-fg);
+}
+
+.media-duo__card--feature {
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.media-duo__card--video {
+  align-items: center;
+  justify-content: center;
+}
+
+.media-duo__media {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.media-duo__image,
+.media-duo__placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--mduo-focal, 50% 50%);
+  display: block;
+  transition: transform 0.65s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .media-duo__card:hover .media-duo__image {
+    transform: scale(1.03);
+  }
+}
+
+.media-duo__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    to top,
+    rgba(var(--mduo-overlay-rgb, 0, 0, 0), calc(var(--mduo-overlay-opacity, 0.45) * 1.35)) 0%,
+    rgba(var(--mduo-overlay-rgb, 0, 0, 0), var(--mduo-overlay-opacity, 0.45)) 50%,
+    rgba(var(--mduo-overlay-rgb, 0, 0, 0), calc(var(--mduo-overlay-opacity, 0.45) * 0.4)) 100%
+  );
+  pointer-events: none;
+}
+
+.media-duo__content {
+  position: relative;
+  z-index: 3;
+  padding: clamp(28px, 4vw, 50px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  max-width: 480px;
+}
+
+.media-duo__eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.media-duo__heading {
+  margin: 0;
+  font-size: var(--font-heading-h2-size);
+  line-height: var(--font-heading-h2-line-height, 1.15);
+  color: #ffffff;
+}
+
+.media-duo__cta {
+  margin-top: 6px;
+  background-color: #ffffff;
+  color: #151413;
+  border-color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .media-duo__cta:hover {
+    background-color: var(--color-accent, #e60012);
+    border-color: var(--color-accent, #e60012);
+    color: #ffffff;
+  }
+}
+
+/* Video Play Badge */
+.media-duo__play-trigger {
+  position: relative;
+  z-index: 3;
+  width: 120px;
+  height: 120px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #ffffff;
+  color: #151413;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  transition: transform var(--duration-normal, 240ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    background-color var(--duration-fast, 160ms) ease,
+    color var(--duration-fast, 160ms) ease;
+}
+
+.media-duo__play-trigger:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .media-duo__play-trigger:hover {
+    transform: scale(1.06);
+    background-color: var(--color-accent, #e60012);
+    color: #ffffff;
+  }
+}
+
+.media-duo__ring-svg {
+  position: absolute;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  animation: media-duo-spin 16s linear infinite;
+  pointer-events: none;
+}
+
+.media-duo__ring-text {
+  font-family: var(--font-label--family, var(--font-primary--family));
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  fill: currentColor;
+}
+
+.media-duo__play-icon {
+  position: relative;
+  z-index: 2;
+  margin-left: 2px;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+@keyframes media-duo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Video Dialog Lightbox */
+.media-duo__dialog {
+  width: min(92vw, 960px);
+  max-width: 960px;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background-color: #111111;
+  color: #ffffff;
+  overflow: visible;
+}
+
+.media-duo__dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.media-duo__dialog-inner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #000000;
+}
+
+.media-duo__dialog-close {
+  position: absolute;
+  top: -48px;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background-color: rgba(17, 17, 17, 0.9);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.media-duo__dialog-close:hover {
+  background-color: var(--color-accent, #e60012);
+  border-color: var(--color-accent, #e60012);
+}
+
+.media-duo__dialog-close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.media-duo__dialog-body,
+.media-duo__dialog-body video,
+.media-duo__dialog-body iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+
+@media (max-width: 749px) {
+  .media-duo {
+    padding-top: min(var(--mduo-pt, 32px), 24px);
+    padding-bottom: min(var(--mduo-pb, 48px), 32px);
+  }
+
+  .media-duo__inner {
+    width: min(100% - 32px, 1440px);
+  }
+
+  .media-duo__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .media-duo__card {
+    aspect-ratio: 4 / 5;
+  }
+
+  .media-duo__play-trigger {
+    width: 104px;
+    height: 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-duo__image,
+  .media-duo__play-trigger {
+    transition: none;
+  }
+
+  .media-duo__ring-svg {
+    animation: none;
+  }
+}

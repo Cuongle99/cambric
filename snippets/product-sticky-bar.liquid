@@ -1,0 +1,54 @@
+{% doc %}
+  Renders a mobile add to bag shortcut tied to the main product form.
+  @param {product} product - Product to display.
+  @param {variant} variant - Selected variant.
+  @param {string} [inventory_state] - Optional precomputed inventory state.
+  @param {selling_plan_allocation} [selling_plan_allocation] - Optional selected selling plan allocation.
+{% enddoc %}
+{% liquid
+  assign sticky_display_price = variant.price
+  if selling_plan_allocation != blank
+    assign sticky_display_price = selling_plan_allocation.price
+  endif
+  assign status_state = inventory_state | strip
+  if status_state == blank
+    capture status_state
+      render 'product-inventory-state', variant: variant
+    endcapture
+    assign status_state = status_state | strip
+  endif
+  assign is_purchasable = false
+  if variant != blank and variant.available and status_state != 'out-of-stock' and status_state != 'unavailable'
+    assign is_purchasable = true
+  endif
+  case status_state
+    when 'unavailable'
+      assign sticky_label = 'products.unavailable' | t
+    when 'out-of-stock'
+      assign sticky_label = 'products.sold_out' | t
+    when 'backorder'
+      assign sticky_label = 'products.pre_order' | t
+    else
+      assign sticky_label = 'products.sticky_add_to_cart' | t
+  endcase
+%}
+<product-sticky-bar class="pdp__sticky-bar" data-sticky-bar hidden>
+  <div class="pdp__sticky-bar-inner">
+    {% assign sticky_image = variant.featured_media.preview_image | default: product.featured_image %}
+    <span class="pdp__sticky-image" data-sticky-image>
+      {% if sticky_image != blank %}{{ sticky_image | image_url: width: 96 | image_tag: alt: product.title, loading: 'lazy', width: 48, height: 48, sizes: '48px' }}{% else %}{% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'pdp__sticky-placeholder-svg', key: 'product-sticky-bar-1', block_id: block.id, item_id: nil %}{% endif %}
+    </span>
+    <div class="pdp__sticky-details">
+      <strong class="pdp__sticky-title">{{ product.title | escape }}</strong>
+      <div class="pdp__sticky-meta">
+        <span class="pdp__sticky-price" data-sticky-price>{{ sticky_display_price | money }}</span>
+        {% if variant.title != 'Default Title' %}
+          <span class="pdp__sticky-variant" data-sticky-variant>· {{ variant.title | escape }}</span>
+        {% endif %}
+      </div>
+    </div>
+    <button type="button" class="pdp__sticky-button button button--primary" data-sticky-add {% unless is_purchasable %}disabled{% endunless %}>
+      <span data-sticky-add-label>{{ sticky_label }}</span>
+    </button>
+  </div>
+</product-sticky-bar>

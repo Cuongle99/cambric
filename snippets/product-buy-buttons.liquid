@@ -1,0 +1,53 @@
+{% doc %}
+  Renders product form buttons with accelerated checkout and an ergonomic quantity stepper.
+  @param {variant} variant - Selected variant.
+  @param {string} [inventory_state] - Optional precomputed inventory state.
+  @param {form} form - Shopify product form.
+  @param {block} block - Buy button block.
+  @param {block} [quantity_block] - Optional quantity selector block.
+  @param {section} section - Product section.
+{% enddoc %}
+{% liquid
+  assign status_state = inventory_state | strip
+  if status_state == blank
+    capture status_state
+      render 'product-inventory-state', variant: variant
+    endcapture
+    assign status_state = status_state | strip
+  endif
+  assign is_purchasable = false
+  if variant != blank and variant.available and status_state != 'out-of-stock' and status_state != 'unavailable'
+    assign is_purchasable = true
+  endif
+  case status_state
+    when 'unavailable'
+      assign add_label = 'products.unavailable' | t
+    when 'out-of-stock'
+      assign add_label = 'products.sold_out' | t
+    when 'backorder'
+      assign add_label = 'products.pre_order' | t
+    else
+      assign add_label = 'products.add_to_cart' | t
+  endcase
+%}
+<div class="pdp__buy-buttons{% if quantity_block != blank %} pdp__buy-buttons--with-quantity{% endif %}">
+  {% if quantity_block != blank %}
+    <div class="pdp__quantity" {{ quantity_block.shopify_attributes }}>
+      <label class="sr-only" for="ProductQuantity-{{ section.id }}">{{ 'products.quantity' | t }}</label>
+      <div class="pdp__quantity-stepper">
+        <button type="button" class="pdp__qty-btn pdp__qty-btn--minus" data-qty-change="-1" aria-label="{{ 'products.decrease_quantity' | t }}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <input id="ProductQuantity-{{ section.id }}" class="pdp__qty-input" type="number" name="quantity" min="1" step="1" value="1" inputmode="numeric" aria-label="{{ 'products.quantity' | t }}">
+        <button type="button" class="pdp__qty-btn pdp__qty-btn--plus" data-qty-change="1" aria-label="{{ 'products.increase_quantity' | t }}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+    </div>
+  {% endif %}
+  <button class="pdp__add-button" type="submit" name="add" data-main-add {% unless is_purchasable %}disabled{% endunless %}>
+    <span class="pdp__add-btn-spinner" aria-hidden="true" hidden></span>
+    <span class="pdp__add-btn-label" data-add-label>{{ add_label }}</span>
+  </button>
+  {% if block.settings.show_dynamic_checkout %}<div class="pdp__dynamic-checkout">{{ form | payment_button }}</div>{% endif %}
+</div>

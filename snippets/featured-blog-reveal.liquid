@@ -1,0 +1,122 @@
+{% doc %}
+  Renders the Floating Reveal List layout for the blog section.
+
+  @param {blog} blog_obj - The Shopify blog object
+  @param {boolean} has_articles - Whether the blog has articles
+  @param {number} post_limit - Number of articles to render
+  @param {boolean} show_date - Whether to show publication date
+  @param {boolean} show_tags - Whether to show category tags
+  @param {boolean} show_excerpt - Whether to show excerpt
+{% enddoc %}
+
+<div class="featured-blog__list-reveal" data-list-reveal>
+  <div class="featured-blog__list-reveal-items">
+    {% if has_articles %}
+      {% for article in blog_obj.articles limit: post_limit %}
+        {% liquid
+          assign rev_img_url = ''
+          if article.image != blank
+            assign rev_img_url = article.image | image_url: width: 1000
+          endif
+          assign rev_tag = article.tags.first
+          assign rev_date = article.published_at | time_tag: format: 'date'
+        %}
+        <a
+          href="{{ article.url }}"
+          class="featured-blog__reveal-row"
+          data-reveal-row
+          data-image-src="{{ rev_img_url }}"
+          data-image-alt="{{ article.image.alt | default: article.title | escape }}"
+          data-tag-text="{{ rev_tag | escape }}"
+        >
+          <div class="featured-blog__reveal-num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</div>
+          <div class="featured-blog__reveal-title-group">
+            <div class="featured-blog__reveal-meta">
+              {% if show_date %}<span>{{ rev_date }}</span>{% endif %}
+              {% if show_date and show_tags and rev_tag != blank %}<span>•</span>{% endif %}
+              {% if show_tags and rev_tag != blank %}<span>{{ rev_tag }}</span>{% endif %}
+            </div>
+            <h3 class="featured-blog__reveal-title">{{ article.title | escape }}</h3>
+          </div>
+          {% if show_excerpt %}
+            <div class="featured-blog__reveal-excerpt">{{ article.excerpt_or_content | strip_html | truncatewords: 24 }}</div>
+          {% else %}
+            <div></div>
+          {% endif %}
+          <div class="featured-blog__reveal-arrow" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+          </div>
+          {% if article.image != blank %}
+            <div class="featured-blog__reveal-thumb-mobile">
+        {{ article.image | image_url: width: 600 | image_tag: loading: 'lazy', alt: article.title, widths: '320, 480, 600', sizes: '(max-width: 749px) 90vw, 340px' }}
+            </div>
+          {% endif %}
+        </a>
+      {% endfor %}
+    {% else %}
+      {% assign list_limit = post_limit | at_most: 6 %}
+      {% for i in (1..list_limit) %}
+        {% liquid
+          case i
+            when 1
+              assign mock_title = 'Getting Started: A Short Introduction to Our Store'
+              assign mock_tag = 'Innovation'
+              assign mock_excerpt = 'A short introduction to what we do and what you can expect from our store.'
+            when 2
+              assign mock_title = 'Behind the Scenes: How We Choose Our Products'
+              assign mock_tag = 'Materials'
+              assign mock_excerpt = 'A look at how we select products and the standards we hold them to.'
+            when 3
+              assign mock_title = 'Design Notes: Thoughtful Details for Everyday Use'
+              assign mock_tag = 'Culture'
+              assign mock_excerpt = 'Why simple, well-considered details make everyday products better.'
+            when 4
+              assign mock_title = 'Ideas and Inspiration for Every Season'
+              assign mock_tag = 'Style Guide'
+              assign mock_excerpt = 'Fresh ideas and inspiration to help you get more from your products.'
+            when 5
+              assign mock_title = 'Simple Ideas: Making the Most of What You Buy'
+              assign mock_tag = 'Editorial'
+              assign mock_excerpt = 'Practical tips for choosing, using and caring for the things you buy.'
+            else
+              assign mock_title = 'Our Approach: Responsible Choices, Step by Step'
+              assign mock_tag = 'Sustainability'
+              assign mock_excerpt = 'A transparent look at the choices we make and the goals we are working toward.'
+          endcase
+        %}
+        <a
+          href="#"
+          class="featured-blog__reveal-row"
+          data-reveal-row
+          data-image-alt="{{ mock_title }}"
+          data-tag-text="{{ mock_tag }}"
+        >
+          <div class="featured-blog__reveal-num">{{ i | prepend: '0' | slice: -2, 2 }}</div>
+          <div class="featured-blog__reveal-title-group">
+            <div class="featured-blog__reveal-meta">
+              {% if show_date %}<span>{{ 'now' | time_tag: format: 'date' }}</span>{% endif %}
+              {% if show_date and show_tags %}<span>•</span>{% endif %}
+              {% if show_tags %}<span>{{ mock_tag }}</span>{% endif %}
+            </div>
+            <h3 class="featured-blog__reveal-title">{{ mock_title }}</h3>
+          </div>
+          {% if show_excerpt %}
+            <div class="featured-blog__reveal-excerpt">{{ mock_excerpt }}</div>
+          {% else %}
+            <div></div>
+          {% endif %}
+          <div class="featured-blog__reveal-arrow" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+          </div>
+        </a>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <div class="featured-blog__floating-preview" data-floating-preview aria-hidden="true">
+    <div class="featured-blog__floating-preview-inner" data-floating-preview-inner>
+      <div class="featured-blog__floating-img" data-floating-img style="display: none;"></div>
+      <span class="featured-blog__floating-badge" data-floating-badge style="display: none;"></span>
+    </div>
+  </div>
+</div>

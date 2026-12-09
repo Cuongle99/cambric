@@ -1,0 +1,238 @@
+{% doc %}
+  Renders the accessible Size Guide modal/drawer dialog shell.
+  @param {section} section - Current product section.
+  @param {block} [block] - Active size guide block.
+  @param {boolean} show_standalone_trigger - Whether block attributes are on standalone trigger.
+  @param {string} default_unit - Default unit ('cm' or 'inch').
+  @param {string} sg_title - Resolved guide title.
+  @param {string} [sg_raw_table] - Delimited or raw table string.
+  @param {string} [sg_rich_html] - Rich text rendered HTML.
+  @param {page} [sg_page] - Shopify Page object.
+  @param {string} [sg_note] - Plain fit note.
+  @param {string} [sg_note_rich] - Rich text fit note HTML.
+  @param {string} [sg_measure_title] - Measurement tab title.
+  @param {image} [sg_measure_image] - Measurement illustration image.
+  @param {string} [sg_measure_steps] - Plain measurement instructions.
+  @param {string} [sg_measure_steps_rich] - Rich text measurement instructions HTML.
+  @param {string} [sg_recommender_rules] - Size recommender rules string.
+{% enddoc %}
+{% liquid
+  assign has_measure_tab = false
+  if sg_measure_image != blank or sg_measure_steps != blank or sg_measure_steps_rich != blank
+    assign has_measure_tab = true
+  endif
+
+  assign has_finder_tab = false
+  if sg_recommender_rules != blank
+    assign has_finder_tab = true
+  endif
+
+  assign tab_count = 1
+  if has_measure_tab
+    assign tab_count = tab_count | plus: 1
+  endif
+  if has_finder_tab
+    assign tab_count = tab_count | plus: 1
+  endif
+%}
+<size-guide-modal
+  class="sg-host"
+  data-section-id="{{ section.id }}"
+  data-default-unit="{{ default_unit }}"
+  {% if block != blank and show_standalone_trigger == false %}{{ block.shopify_attributes }}{% endif %}
+>
+  <dialog
+    id="SizeGuideModal-{{ section.id }}"
+    class="sg-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="SizeGuideTitle-{{ section.id }}"
+    data-sg-dialog
+  >
+    <div class="sg-panel" data-sg-panel tabindex="-1">
+      <header class="sg-header">
+        <div class="sg-header__copy">
+          <span class="sg-eyebrow eyebrow">{{ 'products.size_guide_modal.eyebrow' | t }}</span>
+          <h2 id="SizeGuideTitle-{{ section.id }}" class="sg-title">{{ sg_title | escape }}</h2>
+        </div>
+        <button
+          type="button"
+          class="sg-close"
+          data-sg-close
+          aria-label="{{ 'products.size_guide_modal.close' | t | escape }}"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <path d="M5 5 19 19M19 5 5 19"/>
+          </svg>
+        </button>
+      </header>
+
+      {% if tab_count > 1 %}
+        <div class="sg-tabs" role="tablist" aria-label="{{ 'products.size_guide_modal.tabs_label' | t | escape }}" data-sg-tablist>
+          <button
+            type="button"
+            id="SgTabChart-{{ section.id }}"
+            class="sg-tab is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="SgPanelChart-{{ section.id }}"
+            data-sg-tab="chart"
+          >
+            {{ 'products.size_guide_modal.tab_chart' | t }}
+          </button>
+          {% if has_measure_tab %}
+            <button
+              type="button"
+              id="SgTabMeasure-{{ section.id }}"
+              class="sg-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="SgPanelMeasure-{{ section.id }}"
+              tabindex="-1"
+              data-sg-tab="measure"
+            >
+              {{ 'products.size_guide_modal.tab_measure' | t }}
+            </button>
+          {% endif %}
+          {% if has_finder_tab %}
+            <button
+              type="button"
+              id="SgTabFinder-{{ section.id }}"
+              class="sg-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="SgPanelFinder-{{ section.id }}"
+              tabindex="-1"
+              data-sg-tab="finder"
+            >
+              {{ 'products.size_guide_modal.tab_finder' | t }}
+            </button>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="sg-scroll" data-sg-scroll>
+        <section
+          id="SgPanelChart-{{ section.id }}"
+          class="sg-tabpanel"
+          role="tabpanel"
+          {% if tab_count > 1 %}aria-labelledby="SgTabChart-{{ section.id }}"{% endif %}
+          data-sg-tabpanel="chart"
+        >
+          <div class="sg-toolbar" data-sg-toolbar>
+            <div class="sg-unit-switch" role="group" aria-label="{{ 'products.size_guide_modal.unit_label' | t | escape }}" data-sg-unit-group hidden>
+              <button type="button" class="sg-unit-btn" data-sg-unit="cm" aria-pressed="true">
+                {{ 'products.size_guide_modal.unit_cm' | t }}
+              </button>
+              <button type="button" class="sg-unit-btn" data-sg-unit="inch" aria-pressed="false">
+                {{ 'products.size_guide_modal.unit_inch' | t }}
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="sg-table-wrap"
+            data-sg-table-host
+            tabindex="0"
+            role="region"
+            aria-label="{{ 'products.size_guide_modal.table_region_label' | t | escape }}"
+          >
+            {% if sg_raw_table != blank %}
+              {% render 'size-guide-table', raw_table: sg_raw_table %}
+            {% elsif sg_rich_html != blank %}
+              <div class="rte sg-rte-content">{{ sg_rich_html }}</div>
+            {% elsif sg_page != blank %}
+              <div class="rte sg-rte-content">{{ sg_page.content }}</div>
+            {% endif %}
+          </div>
+
+          {% if sg_note_rich != blank %}
+            <div class="sg-note rte">{{ sg_note_rich }}</div>
+          {% elsif sg_note != blank %}
+            <p class="sg-note">{{ sg_note | escape | newline_to_br }}</p>
+          {% endif %}
+        </section>
+
+        {% if has_measure_tab %}
+          <section
+            id="SgPanelMeasure-{{ section.id }}"
+            class="sg-tabpanel sg-measure"
+            role="tabpanel"
+            aria-labelledby="SgTabMeasure-{{ section.id }}"
+            data-sg-tabpanel="measure"
+            hidden
+          >
+            <div class="sg-measure__grid{% if sg_measure_image == blank %} sg-measure__grid--text-only{% endif %}">
+              {% if sg_measure_image != blank %}
+                <div class="sg-measure__media">
+                  {% assign measure_alt = sg_measure_image.alt | default: sg_measure_title %}
+                  {{ sg_measure_image | image_url: width: 900 | image_tag: class: 'sg-measure__image', alt: measure_alt, loading: 'lazy', decoding: 'async', widths: '360, 540, 720, 900', sizes: '(max-width: 749px) 90vw, 340px' }}
+                </div>
+              {% endif %}
+              <div class="sg-measure__body">
+                <h3 class="sg-measure__heading">{{ sg_measure_title | escape }}</h3>
+                {% if sg_measure_steps_rich != blank %}
+                  <div class="sg-measure__steps rte">{{ sg_measure_steps_rich }}</div>
+                {% elsif sg_measure_steps != blank %}
+                  <div class="sg-measure__steps rte">
+                    <p>{{ sg_measure_steps | escape | newline_to_br }}</p>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </section>
+        {% endif %}
+
+        {% if has_finder_tab %}
+          <section
+            id="SgPanelFinder-{{ section.id }}"
+            class="sg-tabpanel sg-finder"
+            role="tabpanel"
+            aria-labelledby="SgTabFinder-{{ section.id }}"
+            data-sg-tabpanel="finder"
+            hidden
+          >
+            <div class="sg-finder__intro">
+              <h3 class="sg-finder__title">{{ 'products.size_guide_modal.finder_title' | t }}</h3>
+              <p class="sg-finder__subtitle">{{ 'products.size_guide_modal.finder_subtitle' | t }}</p>
+            </div>
+            <div class="sg-finder__form" data-sg-finder-form></div>
+            <div class="sg-finder__result" data-sg-finder-result aria-live="polite" hidden></div>
+          </section>
+        {% endif %}
+      </div>
+
+      <p class="sr-only" data-sg-live role="status" aria-live="polite"></p>
+    </div>
+
+    {% if has_finder_tab %}
+      <script type="application/json" data-sg-rules>{{ sg_recommender_rules | json }}</script>
+    {% endif %}
+    <script type="application/json" data-sg-i18n>
+      {
+        "selectSize": {{ 'products.size_guide_modal.select_size' | t: size: '__SIZE__' | json }},
+        "selectedSize": {{ 'products.size_guide_modal.selected_size' | t | json }},
+        "soldOutSize": {{ 'products.size_guide_modal.sold_out_size' | t | json }},
+        "variantSelected": {{ 'products.size_guide_modal.variant_selected' | t: size: '__SIZE__' | json }},
+        "variantUnavailable": {{ 'products.size_guide_modal.variant_unavailable' | t: size: '__SIZE__' | json }},
+        "unitCm": {{ 'products.size_guide_modal.unit_cm' | t | json }},
+        "unitInch": {{ 'products.size_guide_modal.unit_inch' | t | json }},
+        "finderHeightLabel": {{ 'products.size_guide_modal.finder_height_label' | t | json }},
+        "finderHeightPlaceholder": {{ 'products.size_guide_modal.finder_height_placeholder' | t | json }},
+        "finderWeightLabel": {{ 'products.size_guide_modal.finder_weight_label' | t | json }},
+        "finderWeightPlaceholder": {{ 'products.size_guide_modal.finder_weight_placeholder' | t | json }},
+        "finderFootLabel": {{ 'products.size_guide_modal.finder_foot_label' | t: unit: '__UNIT__' | json }},
+        "finderFootPlaceholder": {{ 'products.size_guide_modal.finder_foot_placeholder' | t | json }},
+        "finderSubmit": {{ 'products.size_guide_modal.finder_submit' | t | json }},
+        "finderReset": {{ 'products.size_guide_modal.finder_reset' | t | json }},
+        "finderResultPrefix": {{ 'products.size_guide_modal.finder_result_prefix' | t | json }},
+        "finderApply": {{ 'products.size_guide_modal.finder_apply' | t: size: '__SIZE__' | json }},
+        "finderBetween": {{ 'products.size_guide_modal.finder_between' | t: primary: '__PRIMARY__', secondary: '__SECONDARY__' | json }},
+        "finderInvalidApparel": {{ 'products.size_guide_modal.finder_invalid_apparel' | t | json }},
+        "finderInvalidFoot": {{ 'products.size_guide_modal.finder_invalid_foot' | t: min: '__MIN__', max: '__MAX__', unit: '__UNIT__' | json }},
+        "finderInStock": {{ 'products.size_guide_modal.finder_in_stock' | t | json }},
+        "finderSoldOut": {{ 'products.size_guide_modal.finder_sold_out' | t | json }}
+      }
+    </script>
+  </dialog>
+</size-guide-modal>

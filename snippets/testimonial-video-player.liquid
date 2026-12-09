@@ -1,0 +1,42 @@
+{% doc %}
+  Renders a deferred inline player for a testimonial card.
+  @param {object} block - Video block
+  @param {string} section_id - Section identifier
+  @param {string} youtube_id - Parsed YouTube identifier
+  @param {string} vimeo_id - Parsed Vimeo identifier
+  @param {string} raw_url - Direct video URL
+{% enddoc %}
+{% assign video_label = 'testimonials.play_video' | t %}
+<div id="TestimonialVideo-{{ section_id }}-{{ block.id }}" class="testimonial-card__player" data-video-player hidden>
+  <button type="button" class="testimonial-card__close-video" data-video-close aria-label="{{ 'testimonials.close_video' | t | escape }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+      <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <div class="testimonial-card__player-content" data-video-content></div>
+</div>
+<template data-video-template>
+  {% if block.settings.video != blank %}
+    {%- capture player_video_markup -%}
+      {{ block.settings.video | video_tag: controls: true, autoplay: false, playsinline: 'playsinline', preload: 'none' }}
+    {%- endcapture -%}
+    {% assign player_video_alt = block.settings.title | default: 'Video testimonial' %}
+    {% render 'video-fallback-alt', markup: player_video_markup, alt: player_video_alt %}
+  {% elsif youtube_id != blank %}
+    <iframe
+      src="https://www.youtube-nocookie.com/embed/{{ youtube_id | escape }}?autoplay=1&playsinline=1&rel=0"
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowfullscreen
+      title="{{ block.settings.title | default: video_label | escape }}"
+    ></iframe>
+  {% elsif vimeo_id != blank %}
+    <iframe
+      src="https://player.vimeo.com/video/{{ vimeo_id | escape }}?autoplay=1&playsinline=1"
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowfullscreen
+      title="{{ block.settings.title | default: video_label | escape }}"
+    ></iframe>
+  {% else %}
+    <video src="{{ raw_url | escape }}" controls playsinline preload="none" aria-label="{{ block.settings.title | default: video_label | escape }}"></video>
+  {% endif %}
+</template>

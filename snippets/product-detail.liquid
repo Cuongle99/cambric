@@ -1,0 +1,217 @@
+{% doc %}
+  Renders the shared product detail layout for product and featured product sections.
+  @param {product} product - Product to display.
+  @param {section} section - Current product section.
+  @param {boolean} [featured] - Render for a featured product outside the product page.
+{% enddoc %}
+{% liquid
+  assign selected_variant = product.selected_or_first_available_variant
+  assign selected_selling_plan_allocation = product.selected_selling_plan_allocation
+  if selected_selling_plan_allocation == blank and selected_variant != blank
+    if selected_variant.requires_selling_plan or product.requires_selling_plan
+      assign selected_selling_plan_allocation = selected_variant.selling_plan_allocations.first
+    endif
+  endif
+  capture selected_inventory_state
+    render 'product-inventory-state', variant: selected_variant
+  endcapture
+  assign selected_inventory_state = selected_inventory_state | strip
+  assign size_guide_block = blank
+  assign size_guide_match = blank
+  assign size_guide_fallback = blank
+  assign first_size_guide_block = blank
+  assign product_type_key = product.type | default: '' | strip | downcase
+  assign quantity_block = blank
+  assign has_buy_buttons = false
+  assign has_size_option = false
+  assign has_variant_picker = false
+  for block in section.blocks
+    if block.type == 'size_guide'
+      if block.settings.enabled != false
+        if first_size_guide_block == blank
+          assign first_size_guide_block = block
+        endif
+        assign guide_types = block.settings.product_types | default: '' | strip
+        if guide_types == blank
+          if size_guide_fallback == blank
+            assign size_guide_fallback = block
+          endif
+        elsif product_type_key != blank and size_guide_match == blank
+          assign guide_types_arr = guide_types | split: ','
+          for guide_type in guide_types_arr
+            assign guide_type_key = guide_type | strip | downcase
+            if guide_type_key == product_type_key
+              assign size_guide_match = block
+              break
+            endif
+          endfor
+        endif
+      endif
+    elsif block.type == 'quantity_selector'
+      assign quantity_block = block
+    elsif block.type == 'variant_picker'
+      assign has_variant_picker = true
+    elsif block.type == 'buy_buttons'
+      assign has_buy_buttons = true
+    endif
+  endfor
+  if size_guide_match != blank
+    assign size_guide_block = size_guide_match
+  elsif size_guide_fallback != blank
+    assign size_guide_block = size_guide_fallback
+  else
+    assign size_guide_block = first_size_guide_block
+  endif
+  assign breadcrumb_collection = collection
+  if breadcrumb_collection.url == blank
+    assign breadcrumb_collection = blank
+  endif
+  if breadcrumb_collection == blank
+    assign breadcrumb_collection = product.collections.first
+  endif
+  if breadcrumb_collection.url == blank
+    assign breadcrumb_collection = blank
+  endif
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'size' or option_name contains 'kích thước' or option_name contains 'kích cỡ' or option_name contains 'cỡ' or option_name contains 'taille' or option_name contains 'talla' or option_name contains 'größe' or option_name contains 'groesse'
+      assign has_size_option = true
+      break
+    endif
+  endfor
+%}
+<section class="pdp{% if featured %} pdp--featured{% endif %}" id="ProductSection-{{ section.id }}" data-section-id="{{ section.id }}" data-product-url="{{ product.url }}" data-product-id="{{ product.id }}">
+  {% if section.settings.show_breadcrumbs and product != blank %}
+    {% render 'product-breadcrumbs', product: product, breadcrumb_collection: breadcrumb_collection %}
+  {% endif %}
+  <div class="pdp__layout">
+    {% render 'product-media-gallery', product: product, section: section, featured: featured %}
+    <product-info class="pdp__info" data-section-id="{{ section.id }}" data-product-url="{{ product.url }}"{% if featured %} data-featured-product{% endif %} data-adding="{{ 'products.adding' | t | escape }}" data-added="{{ 'products.added_to_cart' | t | escape }}" data-cart-error="{{ 'products.error_adding_to_cart' | t | escape }}" data-variant-error="{{ 'products.variant_error' | t | escape }}" data-share-copied="{{ 'products.share_copied' | t | escape }}">
+      {% form 'product', product, id: section.id, class: 'pdp__form' %}
+        <input type="hidden" name="id" value="{{ selected_variant.id }}" data-variant-id>
+        <div class="pdp__blocks">
+          {% for block in section.blocks %}
+            {% case block.type %}
+              {% when '@app' %}
+                <div class="pdp__block" {{ block.shopify_attributes }}>{% render block %}</div>
+              {% when 'collection_name' %}
+                {% if breadcrumb_collection != blank %}
+                  <p class="pdp__collection pdp__block" {{ block.shopify_attributes }}><a href="{{ breadcrumb_collection.url | escape }}">{{ breadcrumb_collection.title | escape }}</a></p>
+                {% elsif request.design_mode %}
+                  <p class="pdp__collection pdp__block" {{ block.shopify_attributes }}>{{ 'products.collection_name_setup' | t }}</p>
+                {% endif %}
+              {% when 'vendor' %}
+                {% if product.vendor != blank %}<p class="pdp__vendor pdp__block" {{ block.shopify_attributes }}>{{ product.vendor | escape }}</p>{% endif %}
+              {% when 'title' %}
+                {% if featured %}<h2 class="pdp__title pdp__block" {{ block.shopify_attributes }}><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>{% else %}<h1 class="pdp__title pdp__block" {{ block.shopify_attributes }}>{{ product.title | escape }}</h1>{% endif %}
+              {% when 'product_type' %}
+                {% if product.type != blank %}<p class="pdp__product-type pdp__block" {{ block.shopify_attributes }}>{{ product.type | escape }}</p>{% endif %}
+              {% when 'price' %}
+                <div class="pdp__block pdp__block--price" data-price-block {{ block.shopify_attributes }}>
+                  {% render 'product-price', variant: selected_variant, inventory_state: selected_inventory_state, selling_plan_allocation: selected_selling_plan_allocation %}
+                  {{ form | payment_terms }}
+                </div>
+              {% when 'short_description' %}
+                {% assign short_description_metafield = product.metafields.custom.short_description %}
+                {% if block.settings.text != blank or short_description_metafield != blank or product.description != blank or request.design_mode %}
+                  <div class="pdp__short-description pdp__block rte" {{ block.shopify_attributes }}>
+                    {% if block.settings.text != blank %}
+                      {{ block.settings.text }}
+                    {% elsif short_description_metafield != blank %}
+                      {{ short_description_metafield | metafield_tag }}
+                    {% elsif product.description != blank %}
+                      <p>{{ product.description | strip_html | strip | truncatewords: 26 }}</p>
+                    {% else %}
+                      <p>{{ 'products.short_description_setup' | t }}</p>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% when 'variant_picker' %}
+                <div class="pdp__block pdp__block--variants" data-variant-picker {{ block.shopify_attributes }}>
+                  {% render 'product-variant-picker', product: product, section: section, size_guide_block: size_guide_block, current_collection: breadcrumb_collection %}
+                </div>
+              {% when 'size_guide' %}
+                {% if size_guide_block != blank and size_guide_block.id == block.id %}
+                  {% render 'size-guide', product: product, section: section, block: block, current_collection: breadcrumb_collection, output: 'modal', has_size_option: has_size_option, has_variant_picker: has_variant_picker %}
+                {% endif %}
+              {% when 'quantity_selector' %}
+                {% unless has_buy_buttons %}
+                  <div class="pdp__block pdp__quantity pdp__quantity--standalone" {{ block.shopify_attributes }}>
+                    <label class="sr-only" for="ProductQuantity-{{ section.id }}">{{ 'products.quantity' | t }}</label>
+                    <div class="pdp__quantity-stepper">
+                      <button type="button" class="pdp__qty-btn pdp__qty-btn--minus" data-qty-change="-1" aria-label="{{ 'products.decrease_quantity' | t }}">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      </button>
+                      <input id="ProductQuantity-{{ section.id }}" class="pdp__qty-input" type="number" name="quantity" min="1" step="1" value="1" inputmode="numeric" aria-label="{{ 'products.quantity' | t }}">
+                      <button type="button" class="pdp__qty-btn pdp__qty-btn--plus" data-qty-change="1" aria-label="{{ 'products.increase_quantity' | t }}">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      </button>
+                    </div>
+                  </div>
+                {% endunless %}
+              {% when 'buy_buttons' %}
+                <div class="pdp__block pdp__block--buy" data-buy-block {{ block.shopify_attributes }}>
+                  {% if product.gift_card? %}{% render 'product-gift-card-recipient', form: form, section: section %}{% endif %}
+                  <div class="pdp__selling-plan-wrap" data-selling-plan-block>
+                    {% render 'product-selling-plans', product: product, variant: selected_variant, section: section %}
+                  </div>
+                  {% render 'product-buy-buttons', variant: selected_variant, inventory_state: selected_inventory_state, form: form, block: block, quantity_block: quantity_block, section: section %}
+                </div>
+              {% when 'trust_bar' %}
+                {% render 'product-trust-bar', block: block %}
+              {% when 'pickup_availability' %}
+                <div class="pdp__block" data-pickup-block {{ block.shopify_attributes }}>
+                  {% render 'product-pickup-availability', variant: selected_variant %}
+                </div>
+              {% when 'description' %}
+                {% liquid
+                  assign description_heading = block.settings.heading | strip
+                  if description_heading == blank
+                    assign description_heading = 'products.description' | t
+                  endif
+                %}
+                <details class="pdp__accordion pdp__block" data-accordion-block="{{ block.id }}" {{ block.shopify_attributes }} open>
+                  <summary>
+                    <span class="pdp__accordion-title">{{ description_heading | escape }}</span>
+                    <svg class="pdp__accordion-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </summary>
+                  <div class="pdp__accordion-panel" data-accordion-panel>
+                    <div class="pdp__accordion-panel-inner">
+                      {% if product.description != blank %}
+                        <div data-description-limit="{{ block.settings.preview_characters | default: 500 }}">
+                          <div class="rte" id="DescriptionContent-{{ section.id }}-{{ block.id }}" data-description-content data-table-region-label="{{ 'products.collapsible_table_region' | t | escape }}">{{ product.description }}</div>
+                          <button type="button" class="pdp__description-toggle" data-description-toggle aria-controls="DescriptionContent-{{ section.id }}-{{ block.id }}" aria-expanded="false" hidden>
+                            <span data-description-more>{{ 'products.show_more' | t }}</span>
+                            <span data-description-less hidden>{{ 'products.show_less' | t }}</span>
+                          </button>
+                        </div>
+                      {% else %}
+                        <div class="rte" id="DescriptionContent-{{ section.id }}-{{ block.id }}" data-table-region-label="{{ 'products.collapsible_table_region' | t | escape }}">
+                          {% if request.design_mode %}
+                            <p class="pdp__accordion-empty">{{ 'products.description_setup' | t }}</p>
+                          {% else %}
+                            <p class="pdp__accordion-empty">{{ 'products.description_unavailable' | t }}</p>
+                          {% endif %}
+                        </div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </details>
+              {% when 'collapsible_tab' %}
+                {% render 'product-collapsible-tab', block: block, section: section %}
+              {% when 'product_information' %}
+                {% render 'product-information-tab', product: product, variant: selected_variant, block: block %}
+              {% when 'share' %}
+                <div class="pdp__block" {{ block.shopify_attributes }}><button class="pdp__text-button" type="button" data-share data-title="{{ product.title | escape }}" data-url="{% if featured %}{{ product.url | prepend: request.origin | escape }}{% else %}{{ canonical_url | escape }}{% endif %}">{{ 'products.share' | t }}</button></div>
+              {% when 'custom_liquid' %}
+                <div class="pdp__block" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+            {% endcase %}
+          {% endfor %}
+        </div>
+        <p class="pdp__status" data-product-status role="status" aria-live="polite"></p>
+      {% endform %}
+    </product-info>
+  </div>
+  {% if section.settings.show_sticky_bar %}{% render 'product-sticky-bar', product: product, variant: selected_variant, inventory_state: selected_inventory_state, selling_plan_allocation: selected_selling_plan_allocation %}{% endif %}
+</section>
+

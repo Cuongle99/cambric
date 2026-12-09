@@ -1,0 +1,258 @@
+{%- liquid
+  assign valid_count = 0
+  assign initial_limit = section.settings.initial_limit | default: 6
+  for block in section.blocks
+    if block.settings.name != blank or block.settings.address != blank or block.settings.hours != blank or block.settings.phone != blank or block.settings.email != blank or block.settings.directions_url != blank
+      assign valid_count = valid_count | plus: 1
+    endif
+  endfor
+-%}
+{% if valid_count > 0 or request.design_mode %}
+  {{ 'section-store-locator.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'section-store-locator.js' | asset_url }}" defer></script>
+  <store-locator-section
+    class="store-locator store-locator--layout-{{ section.settings.layout_style }} store-locator--ratio-{{ section.settings.image_ratio }} store-locator--bg-{{ section.settings.color_scheme }}{% if section.settings.show_top_divider %} store-locator--divider{% endif %}"
+    data-section-id="{{ section.id }}"
+    data-initial-limit="{{ initial_limit }}"
+    data-load-step="{{ section.settings.load_more_step }}"
+    data-count-template="{{ 'store_locator.showing_count' | t: shown: '__SHOWN__', total: '__TOTAL__' | escape }}"
+    data-filter-all="all"
+    style="--sl-columns: {{ section.settings.columns_desktop }}; --sl-pt: {{ section.settings.padding_top }}px; --sl-pb: {{ section.settings.padding_bottom }}px"
+    role="region"
+    {% if section.settings.heading != blank %}aria-labelledby="StoreLocatorHeading-{{ section.id }}"{% else %}aria-label="{{ 'store_locator.section_label' | t | escape }}"{% endif %}
+  >
+    <div class="store-locator__inner">
+      {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank %}
+        <header class="store-locator__header" data-animate="fade-up">
+          {% if section.settings.eyebrow != blank %}<p class="store-locator__eyebrow eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+          {% if section.settings.heading != blank %}<h2 id="StoreLocatorHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% endif %}
+          {% if section.settings.description != blank %}<p class="store-locator__description">{{ section.settings.description | escape }}</p>{% endif %}
+        </header>
+      {% endif %}
+
+      {% if valid_count > 0 %}
+        {% if section.settings.show_search or section.settings.show_region_filter %}
+          <div class="store-locator__filters">
+            {% if section.settings.show_search %}
+              <div class="store-locator__filter">
+                <label for="StoreSearch-{{ section.id }}">{{ 'store_locator.search_label' | t }}</label>
+                <div class="store-locator__search-wrap">
+                  <input id="StoreSearch-{{ section.id }}" data-store-search type="search" placeholder="{{ 'store_locator.search_placeholder' | t | escape }}" autocomplete="off">
+                  <button type="button" data-clear-search aria-label="{{ 'store_locator.clear_search' | t | escape }}" hidden>×</button>
+                </div>
+              </div>
+            {% endif %}
+            {% if section.settings.show_region_filter %}
+              <div class="store-locator__filter">
+                <label for="StoreRegion-{{ section.id }}">{{ 'store_locator.region_filter_label' | t }}</label>
+                <select id="StoreRegion-{{ section.id }}" data-region-filter><option value="all">{{ 'store_locator.all_regions' | t }}</option></select>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="store-locator__cards">
+          {% for block in section.blocks %}
+            {%- liquid
+              assign name = block.settings.name | strip
+              assign address = block.settings.address | strip
+              assign hours = block.settings.hours | strip
+              assign phone = block.settings.phone | strip
+              assign email = block.settings.email | strip
+              assign raw_url = block.settings.directions_url | strip
+              assign is_valid = false
+              if name != blank or address != blank or hours != blank or phone != blank or email != blank or raw_url != blank
+                assign is_valid = true
+              endif
+              assign safe_url = ''
+              assign url_lower = raw_url | downcase
+              assign url_prefix = url_lower | slice: 0, 8
+              assign url_prefix_http = url_lower | slice: 0, 7
+              assign url_single_line = raw_url | strip_newlines
+              if raw_url != blank and raw_url == url_single_line
+                if url_prefix == 'https://' or url_prefix_http == 'http://'
+                  unless url_lower contains 'javascript:' or url_lower contains 'data:' or raw_url contains '<' or raw_url contains '>' or raw_url contains '"' or raw_url contains "'" or raw_url contains ' '
+                    assign safe_url = raw_url
+                  endunless
+                endif
+              endif
+              if safe_url == blank and address != blank
+                assign address_single_line = address | newline_to_br | replace: '<br />', ' ' | replace: '<br>', ' ' | strip
+                assign encoded_address = address_single_line | url_encode
+                assign safe_url = 'https://www.google.com/maps/search/?api=1&query=' | append: encoded_address
+              endif
+              assign label = block.settings.button_label | default: section.settings.directions_button_label
+              if label == blank
+                assign label = 'store_locator.view_on_map' | t
+              endif
+              assign image = block.settings.image
+              assign focal = image.presentation.focal_point | default: '50% 50%'
+              assign image_alt = image.alt | default: name
+              if image_alt == blank
+                assign image_alt = 'store_locator.unnamed_store' | t
+              endif
+            -%}
+            {% if is_valid %}
+              <article class="store-locator__card{% unless section.settings.show_image %} store-locator__card--no-image{% endunless %}" data-store-card data-region="{{ block.settings.region | strip | escape }}" data-search="{{ name | append: ' ' | append: block.settings.region | append: ' ' | append: address | append: ' ' | append: block.settings.services | strip_newlines | escape }}" {{ block.shopify_attributes }}>
+                {% if section.settings.show_image %}
+                  <div class="store-locator__media" style="--sl-focal: {{ focal }}">
+                    {% if image != blank %}
+                      {{ image | image_url: width: 1100 | image_tag: class: 'store-locator__image', loading: 'lazy', widths: '375, 550, 750, 1100', sizes: '(min-width: 1100px) 33vw, (min-width: 750px) 50vw, 100vw', alt: image_alt }}
+                    {% else %}
+                      {% render 'apparel-placeholder', handle: 'lifestyle-1', class: 'store-locator__placeholder', key: 'store-locator', block_id: block.id %}
+                    {% endif %}
+                    {% if block.settings.badge != blank %}<span class="store-locator__badge">{{ block.settings.badge | escape }}</span>{% endif %}
+                  </div>
+                {% endif %}
+                <div class="store-locator__body">
+                  <div class="store-locator__main">
+                    {% if section.settings.show_image == false and block.settings.badge != blank %}<span class="store-locator__badge store-locator__badge--inline">{{ block.settings.badge | escape }}</span>{% endif %}
+                    {% if block.settings.region != blank %}<p class="store-locator__region">{{ block.settings.region | escape }}</p>{% endif %}
+                    <h3 class="store-locator__name">{% if name != blank %}{{ name | escape }}{% else %}{{ 'store_locator.unnamed_store' | t }}{% endif %}</h3>
+                    {% if address != blank or hours != blank or phone != blank or email != blank %}
+                      <dl class="store-locator__details">
+                        {% if address != blank %}
+                          <div class="store-locator__detail-row">
+                            <dt class="store-locator__detail-label">{% render 'store-locator-icon', icon: 'map-pin' %}<span>{{ 'store_locator.address' | t }}</span></dt>
+                            <dd class="store-locator__detail-value"><address>{{ address | escape | newline_to_br }}</address></dd>
+                          </div>
+                        {% endif %}
+                        {% if hours != blank %}
+                          {% assign hours_lines = hours | newline_to_br | split: '<br />' %}
+                          <div class="store-locator__detail-row">
+                            <dt class="store-locator__detail-label">{% render 'store-locator-icon', icon: 'clock' %}<span>{{ 'store_locator.hours' | t }}</span></dt>
+                            <dd class="store-locator__detail-value">
+                              <ul class="store-locator__hours">
+                                {% for hour_line in hours_lines %}
+                                  {% assign clean_hour = hour_line | strip %}
+                                  {% if clean_hour != blank %}
+                                    <li>{{ clean_hour | escape }}</li>
+                                  {% endif %}
+                                {% endfor %}
+                              </ul>
+                            </dd>
+                          </div>
+                        {% endif %}
+                        {% if phone != blank %}
+                          <div class="store-locator__detail-row">
+                            <dt class="store-locator__detail-label">{% render 'store-locator-icon', icon: 'phone' %}<span>{{ 'store_locator.phone' | t }}</span></dt>
+                            <dd class="store-locator__detail-value"><a href="tel:{{ phone | replace: ' ', '' | escape }}">{{ phone | escape }}</a></dd>
+                          </div>
+                        {% endif %}
+                        {% if email != blank %}
+                          <div class="store-locator__detail-row">
+                            <dt class="store-locator__detail-label">{% render 'store-locator-icon', icon: 'mail' %}<span>{{ 'store_locator.email' | t }}</span></dt>
+                            <dd class="store-locator__detail-value"><a href="mailto:{{ email | escape }}">{{ email | escape }}</a></dd>
+                          </div>
+                        {% endif %}
+                      </dl>
+                    {% endif %}
+                  </div>
+                  {% if block.settings.services != blank or safe_url != blank or request.design_mode %}
+                    <div class="store-locator__aside">
+                      {% if block.settings.services != blank %}
+                        <div class="store-locator__service-wrap">
+                          <p class="store-locator__services-label">{{ 'store_locator.services' | t }}</p>
+                          <ul class="store-locator__services">
+                            {% assign services = block.settings.services | split: ',' %}
+                            {% for service in services %}{% assign service_text = service | strip %}{% if service_text != blank %}<li>{{ service_text | escape }}</li>{% endif %}{% endfor %}
+                          </ul>
+                        </div>
+                      {% endif %}
+                      {% if safe_url != blank %}
+                        <div class="store-locator__actions">
+                          <a class="button button--secondary store-locator__map-btn" href="{{ safe_url | escape }}" target="_blank" rel="noopener noreferrer">
+                            <span>{{ label | escape }}</span>
+                            <span class="sr-only"> ({{ 'store_locator.opens_in_new_tab' | t }})</span>
+                            <svg class="store-locator__map-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                              <path d="M7 17 17 7"/>
+                              <path d="M7 7h10v10"/>
+                            </svg>
+                          </a>
+                        </div>
+                      {% elsif request.design_mode %}
+                        <p class="store-locator__editor-hint">{{ 'store_locator.editor_card_hint' | t }}</p>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                </div>
+              </article>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <div class="store-locator__empty" data-store-empty hidden>
+          <h3>{{ 'store_locator.empty_title' | t }}</h3><p>{{ 'store_locator.empty_description' | t }}</p>
+          <button type="button" class="button button--secondary" data-reset-filters>{{ 'store_locator.reset_filters' | t }}</button>
+        </div>
+        {% if valid_count > initial_limit %}
+        <div class="store-locator__footer" data-store-footer hidden>
+          <div class="store-locator__progress-wrap">
+            <p class="store-locator__count" data-store-count></p>
+            <div class="store-locator__progress-track" aria-hidden="true">
+              <span class="store-locator__progress-fill" data-store-progress></span>
+            </div>
+          </div>
+          {% assign load_label = section.settings.load_more_label %}
+          {% if load_label == blank %}{% assign load_label = 'store_locator.load_more' | t %}{% endif %}
+          <button type="button" class="button button--primary" data-load-more hidden>{{ load_label | escape }}</button>
+        </div>
+        {% endif %}
+        <p class="visually-hidden" aria-live="polite" aria-atomic="true" data-store-live></p>
+      {% elsif request.design_mode %}
+        <p class="store-locator__editor-notice">{{ 'store_locator.editor_empty_notice' | t }}</p>
+      {% endif %}
+    </div>
+  </store-locator-section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.store_locator",
+  "tag": "section",
+  "class": "section-store-locator",
+  "max_blocks": 50,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:labels.eyebrow" },
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Our stores" },
+    { "type": "textarea", "id": "description", "label": "t:labels.description" },
+    { "type": "header", "content": "t:general.layout" },
+    { "type": "select", "id": "layout_style", "label": "t:labels.layout_style", "options": [{ "value": "grid", "label": "t:options.store_locator_layout.grid" }, { "value": "list", "label": "t:options.store_locator_layout.list" }], "default": "grid" },
+    { "type": "range", "id": "columns_desktop", "label": "t:labels.columns_desktop", "min": 2, "max": 4, "step": 1, "default": 3 },
+    { "type": "select", "id": "image_ratio", "label": "t:labels.image_ratio", "options": [{ "value": "landscape", "label": "t:options.store_locator_ratio.landscape" }, { "value": "portrait", "label": "t:options.store_locator_ratio.portrait" }, { "value": "square", "label": "t:options.store_locator_ratio.square" }], "default": "landscape" },
+    { "type": "checkbox", "id": "show_image", "label": "t:labels.show_store_image", "default": true },
+    { "type": "header", "content": "t:general.visibility" },
+    { "type": "range", "id": "initial_limit", "label": "t:labels.initial_stores", "min": 2, "max": 24, "step": 1, "default": 6 },
+    { "type": "range", "id": "load_more_step", "label": "t:labels.stores_per_load", "min": 2, "max": 24, "step": 1, "default": 6 },
+    { "type": "text", "id": "load_more_label", "label": "t:labels.load_more_label" },
+    { "type": "checkbox", "id": "show_search", "label": "t:labels.show_store_search", "default": false },
+    { "type": "checkbox", "id": "show_region_filter", "label": "t:labels.show_region_filter", "default": false },
+    { "type": "header", "content": "t:general.settings" },
+    { "type": "text", "id": "directions_button_label", "label": "t:labels.directions_button_label" },
+    { "type": "checkbox", "id": "show_top_divider", "label": "t:labels.show_top_divider", "default": false },
+    { "type": "select", "id": "color_scheme", "label": "t:labels.color_scheme", "options": [{ "value": "default", "label": "t:options.color_scheme.default" }, { "value": "surface", "label": "t:options.color_scheme.surface" }], "default": "default" },
+    { "type": "range", "id": "padding_top", "label": "t:labels.padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "t:labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 80 }
+  ],
+  "blocks": [{
+    "type": "store_location", "name": "t:general.store_location", "limit": 50,
+    "settings": [
+      { "type": "image_picker", "id": "image", "label": "t:labels.image", "info": "t:info.store_location_image" },
+      { "type": "text", "id": "badge", "label": "t:labels.store_badge" },
+      { "type": "text", "id": "region", "label": "t:labels.store_region" },
+      { "type": "text", "id": "name", "label": "t:labels.store_name" },
+      { "type": "textarea", "id": "address", "label": "t:labels.address" },
+      { "type": "textarea", "id": "hours", "label": "t:labels.opening_hours" },
+      { "type": "text", "id": "phone", "label": "t:labels.store_phone" },
+      { "type": "text", "id": "email", "label": "t:labels.store_email" },
+      { "type": "text", "id": "services", "label": "t:labels.store_services", "info": "t:info.store_services" },
+      { "type": "url", "id": "directions_url", "label": "t:labels.google_maps_url", "info": "t:info.google_maps_url" },
+      { "type": "text", "id": "button_label", "label": "t:labels.override_button_label" }
+    ]
+  }],
+  "presets": [{
+    "name": "t:general.store_locator",
+    "settings": { "heading": "Our stores", "description": "Add store locations, opening hours, and map links to help customers visit your stores." },
+    "blocks": [{ "type": "store_location", "settings": { "name": "Store location" } }, { "type": "store_location", "settings": { "name": "Store location" } }, { "type": "store_location", "settings": { "name": "Store location" } }]
+  }]
+}
+{% endschema %}

@@ -1,0 +1,329 @@
+{{ 'page-banner.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  # Image priority: custom override -> page banner metafield -> fallback image -> dark CSS gradient
+  assign banner_image = blank
+  if section.settings.custom_image != blank
+    assign banner_image = section.settings.custom_image
+  elsif page != blank and page.metafields.custom.banner_image != blank and page.metafields.custom.banner_image.value != blank
+    assign banner_image = page.metafields.custom.banner_image.value
+  elsif section.settings.fallback_image != blank
+    assign banner_image = section.settings.fallback_image
+  endif
+
+  assign has_image = false
+  if banner_image != blank
+    assign has_image = true
+  endif
+
+  assign focal_point = banner_image.presentation.focal_point | default: '50% 50%'
+
+  # Overlay color channels allow uniform or directional gradient opacity in CSS
+  assign overlay_color = section.settings.overlay_color | default: '#000000'
+  assign overlay_r = overlay_color | color_extract: 'red'
+  assign overlay_g = overlay_color | color_extract: 'green'
+  assign overlay_b = overlay_color | color_extract: 'blue'
+  assign overlay_opacity = section.settings.overlay_opacity | default: 35 | times: 0.01
+  assign overlay_style = section.settings.overlay_style | default: 'gradient'
+
+  assign text_alignment = section.settings.text_alignment | default: 'left'
+  assign content_position = section.settings.content_position | default: 'bottom'
+  assign text_color = section.settings.text_color | default: '#FFFFFF'
+
+  assign banner_title = page.title
+  if banner_title == blank
+    assign banner_title = 'pages.general.untitled' | t
+  endif
+
+  assign raw_description = ''
+  if page != blank and page.metafields.custom.description != blank
+    assign raw_description = page.metafields.custom.description.value | default: page.metafields.custom.description
+  elsif section.settings.description != blank
+    assign raw_description = section.settings.description
+  endif
+  assign clean_description = raw_description | strip_html | strip
+
+  assign badge_text = ''
+  if section.settings.show_badge and page != blank and page.metafields.custom.banner_badge != blank
+    assign badge_text = page.metafields.custom.banner_badge.value | default: page.metafields.custom.banner_badge | strip
+  endif
+
+  assign home_url = routes.root_url | prepend: request.origin
+  if canonical_url != blank
+    assign page_full_url = canonical_url
+  elsif page != blank and page.url != blank
+    assign page_full_url = page.url | prepend: request.origin
+  else
+    assign page_full_url = request.origin
+  endif
+-%}
+
+<section
+  class="page-banner page-banner--align-{{ text_alignment }} page-banner--pos-{{ content_position }} page-banner--overlay-{{ overlay_style }}{% if has_image %} page-banner--has-image{% else %} page-banner--no-image{% endif %}"
+  id="PageBannerSection-{{ section.id }}"
+  data-page-banner-section
+  data-section-id="{{ section.id }}"
+  style="
+    --banner-height-desktop: {{ section.settings.height_desktop | default: 360 }}px;
+    --banner-height-mobile: {{ section.settings.height_mobile | default: 240 }}px;
+    --banner-text-color: {{ text_color }};
+    --banner-overlay-rgb: {{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }};
+    --banner-overlay-opacity: {{ overlay_opacity }};
+    --banner-focal-point: {{ focal_point }};
+  "
+  aria-labelledby="PageBannerHeading-{{ section.id }}"
+>
+  {% if has_image %}
+    <div class="page-banner__media" aria-hidden="true">
+      {{
+        banner_image
+        | image_url: width: 2400
+        | image_tag:
+          class: 'page-banner__image',
+          alt: '',
+          loading: 'eager',
+          fetchpriority: 'high',
+          widths: '375, 750, 1100, 1500, 1920, 2400',
+          sizes: '100vw'
+      }}
+      <div class="page-banner__overlay"></div>
+    </div>
+  {% endif %}
+
+  <div class="page-banner__inner">
+    <div class="page-banner__content">
+      {% if section.settings.show_breadcrumbs %}
+        <nav class="page-banner__breadcrumbs" aria-label="{{ 'pages.general.breadcrumbs_label' | t | escape }}">
+          <ol class="page-banner__breadcrumbs-list">
+            <li>
+              <a href="{{ routes.root_url }}">{{ 'products.breadcrumb_home' | t }}</a>
+            </li>
+            <li>
+              <span aria-current="page">{{ banner_title | escape }}</span>
+            </li>
+          </ol>
+        </nav>
+      {% endif %}
+
+      {% if badge_text != blank %}
+        <div class="page-banner__badge-wrap">
+          <span class="page-banner__badge">{{ badge_text | escape }}</span>
+        </div>
+      {% elsif section.settings.eyebrow != blank %}
+        <p class="page-banner__eyebrow eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {% endif %}
+
+      <h1 class="page-banner__title" id="PageBannerHeading-{{ section.id }}">
+        {{ banner_title | escape }}
+      </h1>
+
+      {% if section.settings.show_description and clean_description != blank %}
+        <p class="page-banner__description">
+          {{ clean_description | truncatewords: 45 | escape }}
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if section.settings.show_breadcrumbs %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": {{ 'products.breadcrumb_home' | t | json }},
+          "item": {{ home_url | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ banner_title | json }},
+          "item": {{ page_full_url | json }}
+        }
+      ]
+    }
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:general.page_banner",
+  "tag": "section",
+  "class": "section-page-banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "t:labels.text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:labels.vertical_position",
+      "options": [
+        {
+          "value": "top",
+          "label": "t:options.vertical_position.top"
+        },
+        {
+          "value": "center",
+          "label": "t:options.vertical_position.center"
+        },
+        {
+          "value": "bottom",
+          "label": "t:options.vertical_position.bottom"
+        }
+      ],
+      "default": "bottom"
+    },
+    {
+      "type": "header",
+      "content": "t:general.height"
+    },
+    {
+      "type": "range",
+      "id": "height_desktop",
+      "min": 200,
+      "max": 560,
+      "step": 20,
+      "unit": "px",
+      "label": "t:labels.height_desktop",
+      "default": 360
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "min": 160,
+      "max": 400,
+      "step": 20,
+      "unit": "px",
+      "label": "t:labels.height_mobile",
+      "default": 240
+    },
+    {
+      "type": "header",
+      "content": "t:general.content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:labels.description",
+      "info": "t:info.page_description_banner"
+    },
+    {
+      "type": "header",
+      "content": "t:general.overlay"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "t:labels.overlay_opacity",
+      "default": 35
+    },
+    {
+      "type": "select",
+      "id": "overlay_style",
+      "label": "t:labels.overlay_style",
+      "options": [
+        {
+          "value": "uniform",
+          "label": "t:options.overlay_style.uniform"
+        },
+        {
+          "value": "gradient",
+          "label": "t:options.overlay_style.gradient"
+        }
+      ],
+      "default": "gradient"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "t:labels.overlay_color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "t:general.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "t:labels.show_breadcrumbs",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "t:labels.show_description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "t:labels.show_badge",
+      "info": "t:info.show_badge_page_banner",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:general.image"
+    },
+    {
+      "type": "image_picker",
+      "id": "custom_image",
+      "label": "t:labels.custom_image",
+      "info": "t:info.page_custom_image"
+    },
+    {
+      "type": "image_picker",
+      "id": "fallback_image",
+      "label": "t:labels.fallback_image",
+      "info": "t:info.page_fallback_image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.page_banner"
+    }
+  ]
+}
+{% endschema %}

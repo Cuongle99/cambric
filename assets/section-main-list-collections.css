@@ -1,0 +1,425 @@
+/* Main List Collections — Nexora Editorial Minimalism */
+
+.section-main-list-collections {
+  display: block;
+  width: 100%;
+}
+
+.list-collections-section {
+  display: block;
+  width: 100%;
+  background-color: var(--lc-bg, var(--color-background, #ffffff));
+  color: var(--lc-text, var(--color-foreground, #1b1b1b));
+  padding-top: var(--lc-pt, clamp(48px, 6vw, 96px));
+  padding-bottom: var(--lc-pb, clamp(48px, 6vw, 96px));
+}
+
+.list-collections__inner {
+  width: min(100% - 48px, 1440px);
+  margin-inline: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Header & Breadcrumbs
+   -------------------------------------------------------------------------- */
+.list-collections__header {
+  padding-bottom: clamp(20px, 3vw, 32px);
+  margin-bottom: clamp(28px, 4vw, 44px);
+  border-bottom: 1px solid #e2e2e2;
+}
+
+.list-collections-section--align-center .list-collections__header {
+  text-align: center;
+}
+
+.list-collections__breadcrumbs {
+  margin-bottom: 14px;
+  font-family: var(--font-primary--family, 'Work Sans', sans-serif);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #555555;
+}
+
+.list-collections__breadcrumbs-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list-collections-section--align-center .list-collections__breadcrumbs-list {
+  justify-content: center;
+}
+
+.list-collections__breadcrumbs-list li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.list-collections__breadcrumbs-list li + li::before {
+  content: '/';
+  margin-right: 8px;
+  color: #666666;
+}
+
+.list-collections__breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  transition: color var(--duration-fast, 160ms) ease;
+}
+
+.list-collections__breadcrumbs a:hover {
+  color: var(--color-accent, #e60012);
+  text-decoration: underline;
+}
+
+.list-collections__breadcrumbs a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.list-collections__breadcrumbs-list li:last-child span {
+  color: var(--lc-text, #1b1b1b);
+  font-weight: 500;
+}
+
+.list-collections__eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #555555;
+}
+
+.list-collections__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.list-collections-section--align-center .list-collections__title-row {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.list-collections__title {
+  margin: 0;
+  color: inherit;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.list-collections__total {
+  margin: 0;
+  font-family: var(--font-primary--family, 'Work Sans', sans-serif);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #5c5c5c;
+  white-space: nowrap;
+}
+
+.list-collections__description {
+  margin-top: 14px;
+  max-width: 62ch;
+  font-family: var(--font-primary--family, 'Work Sans', sans-serif);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: #555555;
+}
+
+.list-collections-section--align-center .list-collections__description {
+  margin-inline: auto;
+}
+
+.list-collections__description > :first-child {
+  margin-top: 0;
+}
+
+.list-collections__description > :last-child {
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Collections Grid
+   -------------------------------------------------------------------------- */
+.list-collections__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--lc-cols-desktop, 4), minmax(0, 1fr));
+  gap: clamp(28px, 3vw, 44px) clamp(14px, 1.8vw, 24px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list-collections__item {
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Collection Card
+   -------------------------------------------------------------------------- */
+.collection-card-item {
+  height: 100%;
+  background-color: var(--lc-bg, var(--color-background, #ffffff));
+  border: 1px solid #e2e2e2;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: transform var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color var(--duration-fast, 160ms) ease,
+    box-shadow var(--duration-fast, 160ms) ease;
+}
+
+.collection-card-item__link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.collection-card-item__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.collection-card-item__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--lc-aspect-ratio, 3 / 4);
+  background-color: var(--lc-media-bg, #ffffff);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.list-collections-section--fit-contain .collection-card-item__media {
+  padding: clamp(12px, 1.6vw, 20px);
+}
+
+.collection-card-item__image,
+.collection-card-item__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.list-collections-section--fit-contain .collection-card-item__image {
+  object-fit: contain;
+}
+
+.collection-card-item__image {
+  transition: transform 0.35s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.collection-card-item__placeholder {
+  fill: #999999;
+  background-color: var(--color-surface, #f4f4f4);
+}
+
+.collection-card-item__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px 18px;
+  background-color: var(--color-surface, #f4f4f4);
+  border-top: 1px solid #e2e2e2;
+}
+
+.collection-card-item__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.collection-card-item__title {
+  font-family: var(--font-heading--family, 'Space Grotesk', sans-serif);
+  font-size: clamp(1rem, 1.25vw, 1.1875rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: inherit;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  transition: color var(--duration-fast, 160ms) ease;
+}
+
+.collection-card-item__arrow {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: inherit;
+  opacity: 0.7;
+  transition: transform var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color var(--duration-fast, 160ms) ease,
+    opacity var(--duration-fast, 160ms) ease;
+}
+
+.collection-card-item__count {
+  margin: 0;
+  font-family: var(--font-primary--family, 'Work Sans', sans-serif);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #5c5c5c;
+}
+
+.collection-card-item__description {
+  margin: 4px 0 0;
+  font-family: var(--font-primary--family, 'Work Sans', sans-serif);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #555555;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .collection-card-item:has(a.collection-card-item__link:hover) {
+    transform: translateY(-3px);
+    border-color: #151413;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  }
+
+  a.collection-card-item__link:hover .collection-card-item__image {
+    transform: scale(1.035);
+  }
+
+  a.collection-card-item__link:hover .collection-card-item__title {
+    color: var(--color-accent, #e60012);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  a.collection-card-item__link:hover .collection-card-item__arrow {
+    transform: translateX(4px);
+    color: var(--color-accent, #e60012);
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Empty & Theme Editor States
+   -------------------------------------------------------------------------- */
+.list-collections__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: clamp(48px, 8vw, 96px) 24px;
+  text-align: center;
+  background-color: var(--color-surface, #f4f4f4);
+  border: 1px solid #e2e2e2;
+  border-radius: 4px;
+}
+
+.list-collections__empty-message {
+  margin: 0;
+  max-width: 44ch;
+  font-family: var(--font-primary--family, 'Work Sans', sans-serif);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #555555;
+}
+
+.list-collections__editor-notice {
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border: 1px dashed color-mix(in srgb, currentColor 30%, transparent);
+  background-color: var(--color-surface, #f4f4f4);
+  font-size: 0.875rem;
+  color: inherit;
+}
+
+.list-collections__editor-notice p {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 1199px) {
+  .list-collections__grid {
+    grid-template-columns: repeat(var(--lc-cols-laptop, 4), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 989px) {
+  .list-collections__grid {
+    grid-template-columns: repeat(var(--lc-cols-tablet, 3), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 749px) {
+  .list-collections__inner {
+    width: min(100% - 32px, 1440px);
+  }
+
+  .list-collections__header {
+    margin-bottom: 24px;
+  }
+
+  .list-collections__breadcrumbs {
+    margin-bottom: 10px;
+    font-size: 0.75rem;
+  }
+
+  .list-collections__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+
+  .list-collections-section--fit-contain .collection-card-item__media {
+    padding: 10px;
+  }
+
+  .collection-card-item__body {
+    padding: 12px 12px 14px;
+    gap: 2px;
+  }
+
+  .collection-card-item__arrow {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+  }
+
+  .collection-card-item__count {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 559px) {
+  .list-collections__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  .list-collections__grid {
+    grid-template-columns: repeat(var(--lc-cols-mobile, 2), minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-collections__breadcrumbs a,
+  .collection-card-item,
+  .collection-card-item__image,
+  .collection-card-item__title,
+  .collection-card-item__arrow {
+    transition: none !important;
+  }
+}

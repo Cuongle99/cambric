@@ -1,0 +1,332 @@
+{% doc %}
+  Renders collection or search facet filters for desktop (vertical/horizontal) or drawer context.
+
+  @param {object} results - Collection or search object containing filters and sort options.
+  @param {string} filter_type - Layout mode: 'vertical', 'horizontal', or 'drawer'.
+  @param {boolean} enable_filtering - Whether facet filters are enabled.
+  @param {boolean} enable_sorting - Whether sorting is enabled inside drawer.
+  @param {string} section_id - Parent section ID for unique element IDs.
+  @param {string} context - Render context: 'desktop' or 'drawer'.
+  @param {string} [form_action] - Optional form action URL (used for search progressive enhancement).
+  @param {boolean} [is_search] - Whether the snippet is rendered on the search page.
+  @param {string} [clear_url] - Optional URL for clearing all filters.
+  @param {string} [search_terms] - Optional search query terms to preserve in hidden input.
+  @param {string} [search_type] - Optional search type parameter (e.g. 'product,article,page') to preserve in hidden input.
+{% enddoc %}
+
+{%- liquid
+  assign form_id = 'FacetFiltersForm-' | append: section_id
+  if context == 'drawer'
+    assign form_id = 'FacetFiltersFormDrawer-' | append: section_id
+  endif
+  assign sort_by = results.sort_by | default: results.default_sort_by
+  assign show_drawer_sort = false
+  if context == 'drawer' and enable_sorting
+    assign show_drawer_sort = true
+  endif
+  assign has_filters = false
+  if enable_filtering and results.filters.size > 0
+    assign has_filters = true
+  endif
+  assign resolved_clear_url = clear_url
+  if resolved_clear_url == blank
+    assign resolved_clear_url = results.url | append: '?sort_by=' | append: sort_by | url_encode
+  endif
+-%}
+
+<form
+  id="{{ form_id }}"
+  {% if form_action != blank %}action="{{ form_action }}" method="get"{% endif %}
+  class="facets-form facets-form--{{ filter_type }} facets-form--{{ context }}"
+  data-facets-form="{{ context }}"
+>
+  {% if is_search %}
+    <input type="hidden" name="q" value="{{ search_terms | escape }}">
+    {% if search_type != blank %}
+      <input type="hidden" name="type" value="{{ search_type | escape }}">
+    {% endif %}
+    <input type="hidden" name="options[prefix]" value="last">
+  {% elsif results.current_vendor or results.current_type %}
+    <input type="hidden" name="q" value="{{ results.current_vendor | escape }}{{ results.current_type | escape }}">
+  {% endif %}
+
+  {% if has_filters %}
+    {% if context == 'desktop' and filter_type == 'vertical' %}
+      <div class="facets-sidebar__header">
+        <h2 class="facets-sidebar__title">{{ 'collections.facets.filters' | t }}</h2>
+        {% assign has_active_filters = false %}
+        {% for filter in results.filters %}
+          {% if filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil %}
+            {% assign has_active_filters = true %}
+            {% break %}
+          {% endif %}
+        {% endfor %}
+        {% if has_active_filters %}
+          <a href="{{ resolved_clear_url }}" class="facets__clear-link" data-facet-clear>
+            {{ 'collections.facets.clear_all' | t }}
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% if show_drawer_sort or has_filters %}
+    <div class="facets__groups facets__groups--{{ filter_type }}">
+      {% if show_drawer_sort %}
+        <details
+          class="facets__disclosure facets__disclosure--drawer"
+          data-filter-index="0"
+          data-filter-param="sort_by"
+          open
+        >
+          <summary class="facets__summary">
+            <span class="facets__summary-label">
+              <span>{{ 'collections.facets.sort_by' | t }}</span>
+            </span>
+            <svg class="facets__summary-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
+              <path d="M5 7.5L10 12.5L15 7.5"/>
+            </svg>
+          </summary>
+
+          <div class="facets__panel">
+            <ul class="facets-list facets-list--sort" role="list">
+              {% for option in results.sort_options %}
+                {%- liquid
+                  assign sort_input_id = 'SortBy-' | append: section_id | append: '-' | append: context | append: '-' | append: forloop.index
+                  assign is_selected = false
+                  if option.value == sort_by
+                    assign is_selected = true
+                  endif
+                -%}
+                <li class="facets-list__item">
+                  <label
+                    for="{{ sort_input_id }}"
+                    class="facets-checkbox{% if is_selected %} is-checked{% endif %}"
+                  >
+                    <input
+                      type="radio"
+                      class="facets-checkbox__input"
+                      name="sort_by"
+                      value="{{ option.value | escape }}"
+                      id="{{ sort_input_id }}"
+                      {% if is_selected %}checked{% endif %}
+                      data-facet-sort
+                    >
+                    <span class="facets-checkbox__box" aria-hidden="true">
+                      <svg viewBox="0 0 12 10" width="11" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1.5 5 4.5 8 10.5 2"/>
+                      </svg>
+                    </span>
+                    <span class="facets-checkbox__text">{{ option.name | escape }}</span>
+                  </label>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </details>
+      {% endif %}
+
+      {% if has_filters %}
+        {% for filter in results.filters %}
+          {%- liquid
+            assign is_open = false
+            if context == 'drawer' or filter_type == 'vertical'
+              if forloop.index <= 3 or filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil
+                assign is_open = true
+              endif
+            endif
+          assign filter_key = filter.param_name | handleize
+          assign filter_label_down = filter.label | downcase
+          assign is_swatch_filter = false
+          if filter.presentation == 'swatch'
+            assign is_swatch_filter = true
+          elsif filter_label_down contains 'color' or filter_label_down contains 'colour' or filter_label_down contains 'màu'
+            assign is_swatch_filter = true
+          endif
+          assign active_count = filter.active_values.size
+          if filter.type == 'price_range'
+            if filter.min_value.value != nil or filter.max_value.value != nil
+              assign active_count = 1
+            endif
+          endif
+        -%}
+
+        <details
+          class="facets__disclosure facets__disclosure--{{ filter_type }}"
+          data-filter-index="{{ forloop.index }}"
+          data-filter-param="{{ filter.param_name | escape }}"
+          {% if is_open %}open{% endif %}
+        >
+          <summary class="facets__summary">
+            <span class="facets__summary-label">
+              <span>{{ filter.label | escape }}</span>
+              {% if active_count > 0 %}
+                <span class="facets__summary-badge">{{ active_count }}</span>
+              {% endif %}
+            </span>
+            <svg class="facets__summary-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M5 7.5L10 12.5L15 7.5"/>
+            </svg>
+          </summary>
+
+          <div class="facets__panel">
+            {% if filter_type == 'horizontal' and context == 'desktop' %}
+              <div class="facets__panel-header">
+                <span class="facets__panel-selected">
+                  {% if filter.type == 'price_range' %}
+                    {% assign formatted_max = filter.range_max | money %}
+                    {{ 'collections.facets.max_price' | t: price: formatted_max }}
+                  {% else %}
+                    {{ filter.label | escape }}
+                  {% endif %}
+                </span>
+                {% if active_count > 0 %}
+                  <a href="{{ filter.url_to_remove }}" class="facets__reset-link" data-facet-clear>
+                    {{ 'collections.facets.reset' | t }}
+                  </a>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% case filter.type %}
+              {% when 'price_range' %}
+                {%- liquid
+                  assign range_max_units = filter.range_max | divided_by: 100
+                  assign min_val_units = ''
+                  assign max_val_units = ''
+                  if filter.min_value.value != nil
+                    assign min_val_units = filter.min_value.value | divided_by: 100
+                  endif
+                  if filter.max_value.value != nil
+                    assign max_val_units = filter.max_value.value | divided_by: 100
+                  endif
+                -%}
+                <div class="facets-price" data-price-range>
+                  {% unless filter_type == 'horizontal' and context == 'desktop' %}
+                    {% assign formatted_max = filter.range_max | money %}
+                    <p class="facets-price__hint">{{ 'collections.facets.max_price' | t: price: formatted_max }}</p>
+                  {% endunless %}
+                  <div class="facets-price__inputs">
+                    <div class="facets-price__field">
+                      <label for="Filter-{{ section_id }}-{{ context }}-{{ filter_key }}-GTE" class="facets-price__label">
+                        {{ 'collections.facets.from' | t }}
+                      </label>
+                      <div class="facets-price__input-wrap">
+                        <span class="facets-price__currency" aria-hidden="true">{{ cart.currency.symbol }}</span>
+                        <input
+                          type="number"
+                          inputmode="numeric"
+                          class="facets-price__input"
+                          name="{{ filter.min_value.param_name }}"
+                          id="Filter-{{ section_id }}-{{ context }}-{{ filter_key }}-GTE"
+                          placeholder="0"
+                          min="0"
+                          max="{{ range_max_units }}"
+                          {% if min_val_units != '' %}value="{{ min_val_units }}"{% endif %}
+                        >
+                      </div>
+                    </div>
+                    <span class="facets-price__separator" aria-hidden="true">&ndash;</span>
+                    <div class="facets-price__field">
+                      <label for="Filter-{{ section_id }}-{{ context }}-{{ filter_key }}-LTE" class="facets-price__label">
+                        {{ 'collections.facets.to' | t }}
+                      </label>
+                      <div class="facets-price__input-wrap">
+                        <span class="facets-price__currency" aria-hidden="true">{{ cart.currency.symbol }}</span>
+                        <input
+                          type="number"
+                          inputmode="numeric"
+                          class="facets-price__input"
+                          name="{{ filter.max_value.param_name }}"
+                          id="Filter-{{ section_id }}-{{ context }}-{{ filter_key }}-LTE"
+                          placeholder="{{ range_max_units }}"
+                          min="0"
+                          max="{{ range_max_units }}"
+                          {% if max_val_units != '' %}value="{{ max_val_units }}"{% endif %}
+                        >
+                      </div>
+                    </div>
+                  </div>
+                  {% unless context == 'drawer' %}
+                    <button type="submit" class="button button--secondary button--small facets-price__apply">
+                      {{ 'collections.facets.apply' | t }}
+                    </button>
+                  {% endunless %}
+                </div>
+
+              {% else %}
+                <ul class="facets-list{% if is_swatch_filter %} facets-list--swatch{% endif %}" role="list">
+                  {% for val in filter.values %}
+                    {%- liquid
+                      assign input_id = 'Filter-' | append: section_id | append: '-' | append: context | append: '-' | append: filter_key | append: '-' | append: forloop.index
+                      assign is_disabled = false
+                      if val.count == 0 and val.active == false
+                        assign is_disabled = true
+                      endif
+                      assign swatch_color = ''
+                      if is_swatch_filter
+                        if val.swatch.color != blank
+                          assign swatch_color = val.swatch.color
+                        else
+                          capture resolved_swatch
+                            render 'swatch-color', value: val.label
+                          endcapture
+                          assign resolved_swatch = resolved_swatch | strip
+                          if resolved_swatch != blank
+                            assign swatch_color = resolved_swatch
+                          endif
+                        endif
+                      endif
+                    -%}
+                    <li class="facets-list__item">
+                      <label
+                        for="{{ input_id }}"
+                        class="facets-checkbox{% if is_disabled %} is-disabled{% endif %}{% if val.active %} is-checked{% endif %}"
+                      >
+                        <input
+                          type="checkbox"
+                          class="facets-checkbox__input"
+                          name="{{ val.param_name }}"
+                          value="{{ val.value | escape }}"
+                          id="{{ input_id }}"
+                          {% if val.active %}checked{% endif %}
+                          {% if is_disabled %}disabled{% endif %}
+                        >
+                        {% if is_swatch_filter %}
+                          {% if swatch_color != '' %}
+                            <span
+                              class="facets-checkbox__swatch"
+                              style="background-color: {{ swatch_color | escape }};"
+                              aria-hidden="true"
+                            ></span>
+                          {% else %}
+                            <span class="facets-checkbox__swatch facets-checkbox__swatch--placeholder" title="{{ val.label | escape }}" aria-hidden="true">{% render 'swatch-placeholder' %}</span>
+                          {% endif %}
+                        {% else %}
+                          <span class="facets-checkbox__box" aria-hidden="true">
+                            <svg viewBox="0 0 12 10" width="11" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <polyline points="1.5 5 4.5 8 10.5 2"/>
+                            </svg>
+                          </span>
+                        {% endif %}
+                        <span class="facets-checkbox__text">{{ val.label | escape }}</span>
+                        <span class="facets-checkbox__count">({{ val.count }})</span>
+                      </label>
+                    </li>
+                  {% endfor %}
+                </ul>
+            {% endcase %}
+          </div>
+        </details>
+        {% endfor %}
+      {% endif %}
+    </div>
+    {% if is_search and context == 'noscript' %}
+      <div class="facets__noscript-submit">
+        <button type="submit" class="button button--primary button--small">
+          {{ 'collections.facets.apply' | t }}
+        </button>
+      </div>
+    {% endif %}
+  {% endif %}
+</form>
