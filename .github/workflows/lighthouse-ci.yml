@@ -20,7 +20,7 @@ jobs:
           lhci_github_app_token: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
           product_handle: cloudlite-hooded-puffer-parka
           collection_handle: all
-          pull_theme: "Nexora – Try the Look · Product images"
+          pull_theme: "Cambric"
           lhci_min_score_performance: 0.8
           lhci_min_score_accessibility: 0.9
           theme_root: .
