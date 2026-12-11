@@ -9,7 +9,7 @@
     {% assign initial_media_id = product.selected_or_first_available_variant.featured_media.id | default: product.media.first.id %}
     {% assign media_sizes = '(min-width: 901px) 50vw, 100vw' %}
     {% if product.media.size == 1 %}{% assign media_sizes = '(min-width: 901px) 60vw, 100vw' %}{% endif %}
-    {% if section.settings.gallery_layout == 'stacked_1_col' %}{% assign media_sizes = '(min-width: 901px) 55vw, 100vw' %}{% endif %}
+    {% if section.settings.gallery_layout == 'stacked_1_col' %}{% assign media_sizes = '(min-width: 1536px) 890px, (min-width: 901px) 58vw, 100vw' %}{% endif %}
     <div class="pdp__media-track" data-media-track tabindex="0" role="region" aria-label="{{ 'products.gallery' | t | escape }}">
       {% capture zoom_icon %}
         <span class="pdp__zoom-icon" aria-hidden="true">
@@ -42,10 +42,11 @@
                   media
                   | video_tag:
                     image_size: '1200x',
-                    autoplay: true,
+                    autoplay: false,
                     loop: true,
                     muted: true,
                     controls: false,
+                    preload: 'none',
                     playsinline: 'playsinline',
                     class: 'pdp__media-video'
                 }}

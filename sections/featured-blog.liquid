@@ -24,7 +24,7 @@
 >
   <div
     class="section-featured-blog section-featured-blog--bg-{{ section.settings.color_scheme }}"
-    style="--fb-padding-top: {{ section.settings.padding_top }}px; --fb-padding-bottom: {{ section.settings.padding_bottom }}px; --fb-columns-desktop: {{ desktop_cols }}; --fb-columns-mobile: {{ mobile_cols }};"
+    style="--fb-padding-top: {{ section.settings.padding_top }}px; --fb-padding-bottom: {{ section.settings.padding_bottom }}px;{% unless section.settings.padding_top_mobile == 64 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 64 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %} --fb-columns-desktop: {{ desktop_cols }}; --fb-columns-mobile: {{ mobile_cols }};"
   >
     <div
       class="featured-blog{% if section.settings.full_width %} featured-blog--fullwidth{% endif %}{% if section.settings.enable_edge_blur %} featured-blog--edge-blur{% endif %}"
@@ -456,7 +456,9 @@
       "step": 4,
       "unit": "px",
       "default": 64
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":64},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":64}
   ],
   "presets": [
     {

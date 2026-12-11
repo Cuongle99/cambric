@@ -113,3 +113,8 @@
     gap: 20px;
   }
 }
+
+@media (max-width: 749px) {
+  .editorial-statement[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .editorial-statement[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

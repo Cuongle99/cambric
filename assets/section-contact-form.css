@@ -585,3 +585,8 @@
     transition: none !important;
   }
 }
+
+@media (max-width: 749px) {
+  .contact-form-section[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .contact-form-section[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

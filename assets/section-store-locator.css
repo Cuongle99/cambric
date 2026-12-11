@@ -650,3 +650,8 @@
     }
   }
 }
+
+@media (max-width: 749px) {
+  .store-locator[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .store-locator[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

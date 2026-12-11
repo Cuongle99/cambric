@@ -9,8 +9,20 @@
       this.zoomStage = this.querySelector('[data-zoom-stage]');
       this.zoomVideoStage = this.querySelector('[data-zoom-video-stage]');
       this.active = 0;
+      this.isInView = false;
       const featuredIndex = this.items.findIndex(item => item.classList.contains('is-active'));
       this.setActive(featuredIndex >= 0 ? featuredIndex : 0);
+      if ('IntersectionObserver' in window) {
+        this.mediaObserver = new IntersectionObserver(entries => {
+          this.isInView = entries[0]?.isIntersecting || false;
+          this.syncVideos();
+        }, { threshold: 0.1 });
+        this.mediaObserver.observe(this);
+      } else {
+        this.isInView = true;
+      }
+      this.onVisibilityChange = () => this.syncVideos();
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
       this.mobileBreakpoint = matchMedia('(max-width: 900px)');
       this.onBreakpointChange = () => this.syncLoop();
       this.mobileBreakpoint.addEventListener('change', this.onBreakpointChange);
@@ -102,6 +114,8 @@
       });
     }
     disconnectedCallback() {
+      this.mediaObserver?.disconnect();
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
       this.mobileBreakpoint?.removeEventListener('change', this.onBreakpointChange);
       clearTimeout(this.scrollTimer);
       clearTimeout(this.navTimer);
@@ -142,26 +156,17 @@
       requestAnimationFrame(() => this.jumpTo(this.items[this.active]));
     }
     syncVideos() {
-      const isThumbnailsDesktop = this.dataset.galleryLayout === 'thumbnails' && !this.isCarousel();
       this.items.forEach((node, i) => {
-        const isHidden = isThumbnailsDesktop && i !== this.active;
+        const shouldPlay = i === this.active && this.isInView && !document.hidden;
         node.querySelectorAll('video').forEach(video => {
           video.muted = true;
           video.defaultMuted = true;
           video.loop = true;
           video.playsInline = true;
-          if (isHidden) {
-            if (!video.paused) {
-              video.dataset.pausedByGallery = 'true';
-              video.pause();
-            }
-          } else if (!this.videosInitialized || isThumbnailsDesktop || video.dataset.pausedByGallery === 'true') {
-            delete video.dataset.pausedByGallery;
-            video.play().catch(() => {});
-          }
+          if (shouldPlay && video.paused) video.play().catch(() => {});
+          else if (!shouldPlay && !video.paused) video.pause();
         });
       });
-      this.videosInitialized = true;
     }
     jumpTo(item) {
       if (!item || !this.track) return;
@@ -190,6 +195,19 @@
       if (!item) return;
       this.items.forEach((node, i) => { node.classList.toggle('is-active', i === index); });
       this.querySelectorAll('[data-thumbnail-index]').forEach((button, i) => button.setAttribute('aria-current', String(i === index)));
+      if (this.dataset.galleryLayout === 'thumbnails' && !this.isCarousel()) {
+        const thumbnails = this.querySelector('.pdp__thumbnails');
+        const activeThumbnail = thumbnails?.querySelector(`[data-thumbnail-index="${index}"]`);
+        if (activeThumbnail) {
+          const viewport = thumbnails.getBoundingClientRect();
+          const thumb = activeThumbnail.getBoundingClientRect();
+          const targetTop = thumbnails.scrollTop + (thumb.top + thumb.height / 2) - (viewport.top + viewport.height / 2);
+          if (Math.abs(targetTop - thumbnails.scrollTop) > 1) thumbnails.scrollTo({
+            top: targetTop,
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+          });
+        }
+      }
       if (this.counter) {
         const curStr = String(index + 1).padStart(2, '0');
         const totStr = String(this.items.length).padStart(2, '0');

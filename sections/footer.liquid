@@ -9,11 +9,11 @@
 <footer
   class="footer"
   role="contentinfo"
-  style="--footer-bg: {{ section.settings.bg_color | default: '#f4f4f4' }}; --footer-text: {{ section.settings.text_color | default: '#1b1b1b' }};"
+  style="--footer-bg: {{ section.settings.bg_color | default: '#f4f4f4' }}; --footer-text: {{ section.settings.text_color | default: '#1b1b1b' }};{% unless section.settings.padding_top == 64 %} --section-pt-desktop: {{ section.settings.padding_top }}px;{% endunless %}{% unless section.settings.padding_bottom == 56 %} --section-pb-desktop: {{ section.settings.padding_bottom }}px;{% endunless %}{% unless section.settings.padding_top_mobile == 32 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 36 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}"
   {{ section.shopify_attributes }}
 >
   <div class="footer-top">
-    <div class="footer-top__inner">
+    <div class="footer-top__inner" data-animate="fade-up">
       <div class="footer-top__identity">
         <a class="footer-top__brand" href="{{ routes.root_url }}" aria-label="{{ 'header.home' | t: shop_name: shop.name | escape }}">
           {% if settings.logo != blank %}
@@ -44,7 +44,7 @@
 
   <div class="footer-main{% unless section.settings.enable_newsletter %} footer-main--no-newsletter{% endunless %}">
     <div class="footer-main__inner">
-      <div class="footer-main__columns">
+      <div class="footer-main__columns" data-animate="stagger-up" data-stagger-delay="0.06">
         {% content_for 'blocks' %}
       </div>
       {% render 'footer-newsletter', section: section %}
@@ -237,7 +237,11 @@
       "label": "t:labels.enable_follow_on_shop",
       "info": "t:info.enable_follow_on_shop",
       "default": true
-    }
+    },
+    {"type":"range","id":"padding_top","label":"t:labels.padding_top","min":0,"max":160,"step":4,"unit":"px","default":64},
+    {"type":"range","id":"padding_bottom","label":"t:labels.padding_bottom","min":0,"max":160,"step":4,"unit":"px","default":56},
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":32},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":36}
   ],
   "blocks": [
     {

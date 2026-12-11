@@ -80,11 +80,11 @@
     endif
   endfor
 %}
-<section class="pdp{% if featured %} pdp--featured{% endif %}" id="ProductSection-{{ section.id }}" data-section-id="{{ section.id }}" data-product-url="{{ product.url }}" data-product-id="{{ product.id }}">
+<section class="pdp{% if featured %} pdp--featured{% endif %}" id="ProductSection-{{ section.id }}"{% if featured %} style="--pdp-featured-padding-top: {{ section.settings.padding_top }}px; --pdp-featured-padding-bottom: {{ section.settings.padding_bottom }}px; --pdp-featured-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --pdp-featured-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;"{% else %} style="--pdp-padding-top: {{ section.settings.padding_top }}px; --pdp-padding-bottom: {{ section.settings.padding_bottom }}px; --pdp-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;{% unless section.settings.padding_bottom_mobile == 56 %} --pdp-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}"{% endif %} data-section-id="{{ section.id }}" data-product-url="{{ product.url }}" data-product-id="{{ product.id }}">
   {% if section.settings.show_breadcrumbs and product != blank %}
     {% render 'product-breadcrumbs', product: product, breadcrumb_collection: breadcrumb_collection %}
   {% endif %}
-  <div class="pdp__layout">
+  <div class="pdp__layout pdp__layout--{{ section.settings.gallery_layout }}"{% if featured %} data-animate="fade-up"{% endif %}>
     {% render 'product-media-gallery', product: product, section: section, featured: featured %}
     <product-info class="pdp__info" data-section-id="{{ section.id }}" data-product-url="{{ product.url }}"{% if featured %} data-featured-product{% endif %} data-adding="{{ 'products.adding' | t | escape }}" data-added="{{ 'products.added_to_cart' | t | escape }}" data-cart-error="{{ 'products.error_adding_to_cart' | t | escape }}" data-variant-error="{{ 'products.variant_error' | t | escape }}" data-share-copied="{{ 'products.share_copied' | t | escape }}">
       {% form 'product', product, id: section.id, class: 'pdp__form' %}

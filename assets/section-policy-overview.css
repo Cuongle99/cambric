@@ -91,3 +91,8 @@
   .policy-overview__inner { width: min(100% - 32px, 1440px); }
   .policy-overview__grid { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 749px) {
+  .policy-overview[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .policy-overview[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

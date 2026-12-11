@@ -103,7 +103,7 @@
     data-search-count-other="{{ 'faq.search_results_count.other' | t: count: '__COUNT__' | escape }}"
     style="
       --faq-pt: {{ section.settings.padding_top | default: 48 }}px;
-      --faq-pb: {{ section.settings.padding_bottom | default: 80 }}px;
+      --faq-pb: {{ section.settings.padding_bottom | default: 80 }}px;{% unless section.settings.padding_top_mobile == 48 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 48 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}
     "
     {{ section.shopify_attributes }}
   >
@@ -453,7 +453,9 @@
       "step": 4,
       "unit": "px",
       "default": 80
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":48},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":48}
   ],
   "blocks": [{ "type": "faq-category" }],
   "presets": [

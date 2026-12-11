@@ -11,6 +11,8 @@
   @param {boolean} [show_vendor] - Whether to display product vendor.
   @param {boolean} [show_description] - Whether to include product description for list layout.
   @param {string} [heading_tag] - Heading tag for product title (defaults to h3).
+  @param {boolean} [set_builder] - Show the selected variant price and limit swatches to eligible set variants.
+  @param {string} [block_id] - Unique block ID for galleries used in a set builder.
 {% enddoc %}
 
 {% liquid
@@ -27,6 +29,10 @@
   endif
   assign card_sizes = '(min-width: 1200px) ' | append: desktop_max_width | append: 'px, (min-width: 750px) ' | append: desktop_image_width | append: 'vw, ' | append: mobile_image_width | append: 'vw'
   assign card_variant = card_product.selected_or_first_available_variant | default: card_product.variants.first
+  assign gallery_id = 'CardGallery-' | append: card_product.id
+  if set_builder
+    assign gallery_id = gallery_id | append: '-' | append: section.id | append: '-' | append: block_id
+  endif
   assign compare_price = card_product.compare_at_price_max | default: card_product.compare_at_price
   if card_variant != blank and card_variant.compare_at_price > card_variant.price
     assign compare_price = card_variant.compare_at_price
@@ -90,7 +96,11 @@
       {{ 'products.sold_out' | t }}
     </span>
   {% else %}
-    {% if on_sale %}
+    {% if set_builder %}
+      <span class="product-carousel-card__flag product-carousel-card__flag--sale" data-set-sale{% unless card_variant.compare_at_price > card_variant.price %} hidden{% endunless %}>
+        {{ 'products.sale' | t }} <span class="product-carousel-card__flag-percent" data-set-sale-percent>{% if card_variant.compare_at_price > card_variant.price %}-{{ card_variant.compare_at_price | minus: card_variant.price | times: 100.0 | divided_by: card_variant.compare_at_price | round }}%{% endif %}</span>
+      </span>
+    {% elsif on_sale %}
       <span class="product-carousel-card__flag product-carousel-card__flag--sale">
         {{ 'products.sale' | t }}{% if save_percent > 0 %} <span class="product-carousel-card__flag-percent">-{{ save_percent }}%</span>{% endif %}
       </span>
@@ -125,7 +135,7 @@
           {{ card_flags }}
         </div>
       {% endif %}
-      <div class="product-carousel-card__gallery" id="CardGallery-{{ card_product.id }}">
+      <div class="product-carousel-card__gallery" id="{{ gallery_id }}">
         <div class="product-carousel-card__gallery-track" data-gallery-track>
           {% assign gallery_index = 0 %}
           {% assign rendered_image_ids = '' %}
@@ -186,7 +196,7 @@
         type="button"
         data-gallery-prev
         aria-label="{{ 'accessibility.previous_image' | t | escape }}"
-        aria-controls="CardGallery-{{ card_product.id }}"
+        aria-controls="{{ gallery_id }}"
         disabled
       >
         <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 19l-7-7 7-7"/></svg>
@@ -197,7 +207,7 @@
         type="button"
         data-gallery-next
         aria-label="{{ 'accessibility.next_image' | t | escape }}"
-        aria-controls="CardGallery-{{ card_product.id }}"
+        aria-controls="{{ gallery_id }}"
       >
         <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
       </button>
@@ -215,7 +225,7 @@
         {% if card_image != blank %}
           {{ card_image | image_url: width: 1200 | image_tag: class: 'product-carousel-card__image', alt: card_image_alt, loading: image_loading, fetchpriority: image_priority, widths: '240, 360, 480, 600, 720, 900, 1200', sizes: card_sizes }}
         {% else %}
-          {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'product-carousel-card__placeholder', key: 'product-carousel-card-1', block_id: block.id, item_id: card_product.id %}
+          {% render 'apparel-placeholder', handle: 'product-apparel-1', class: 'product-carousel-card__placeholder', key: 'product-carousel-card-1', block_id: block_id, item_id: card_product.id %}
         {% endif %}
       </a>
       {% render 'product-card-quick-add', card_product: card_product, enable_quick_add: enable_quick_add %}
@@ -261,12 +271,19 @@
               for variant in card_product.variants
                 assign v_color = variant.options[color_index] | default: '' | downcase | strip
                 if v_color == color_key or variant.options[color_index] == color_name
-                  if swatch_variant == null
-                    assign swatch_variant = variant
-                  endif
-                  if variant.available
-                    assign swatch_variant = variant
-                    break
+                  if set_builder
+                    if variant.available and variant.requires_selling_plan == false and variant.quantity_rule.min <= 1 and variant.quantity_rule.increment <= 1
+                      assign swatch_variant = variant
+                      break
+                    endif
+                  else
+                    if swatch_variant == null
+                      assign swatch_variant = variant
+                    endif
+                    if variant.available
+                      assign swatch_variant = variant
+                      break
+                    endif
                   endif
                 endif
               endfor
@@ -335,6 +352,7 @@
               {% if variant_preview_image != blank %}data-image-url="{{ variant_preview_image | image_url: width: 1200 }}" data-image-alt="{{ variant_preview_image.alt | default: card_product.title | escape }}"{% endif %}
               data-variant-url="{% if swatch_variant != null %}{{ card_product.url }}?variant={{ swatch_variant.id }}{% else %}{{ card_product.url }}{% endif %}"
               data-variant-price="{% if swatch_variant != null %}{{ swatch_variant.price | money }}{% else %}{{ card_product.price | money }}{% endif %}"
+              {% if set_builder and swatch_variant == null %}disabled{% endif %}
               {% if swatch_variant != null %}
                 data-variant-id="{{ swatch_variant.id }}"
                 data-variant-compare-price="{% if swatch_variant.compare_at_price > swatch_variant.price %}{{ swatch_variant.compare_at_price | money }}{% endif %}"
@@ -368,14 +386,18 @@
       {% endif %}
     {% endif %}
     <div class="product-carousel-card__price{% if on_sale or offer_text != blank %} product-carousel-card__price--offer{% endif %}">
-      <span class="product-carousel-card__current-price" data-price-varies="{{ card_product.price_varies }}">
-        {% if card_product.price_varies %}
+      <span class="product-carousel-card__current-price" data-price-varies="{{ card_product.price_varies }}"{% if set_builder %} data-price{% endif %}>
+        {% if set_builder %}
+          {{ card_variant.price | money }}
+        {% elsif card_product.price_varies %}
           {{ card_product.price_min | money }} &ndash; {{ card_product.price_max | money }}
         {% else %}
           {{ card_product.price | money }}
         {% endif %}
       </span>
-      {% if on_sale %}
+      {% if set_builder %}
+        <s class="product-carousel-card__compare-price" data-compare-price{% unless card_variant.compare_at_price > card_variant.price %} hidden{% endunless %}>{% if card_variant.compare_at_price > card_variant.price %}{{ card_variant.compare_at_price | money }}{% endif %}</s>
+      {% elsif on_sale %}
         <s class="product-carousel-card__compare-price">{{ compare_price | money }}</s>
       {% else %}
         <s class="product-carousel-card__compare-price" hidden></s>

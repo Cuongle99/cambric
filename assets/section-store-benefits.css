@@ -412,3 +412,8 @@
     border-bottom: 0;
   }
 }
+
+@media (max-width: 749px) {
+  .store-benefits[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .store-benefits[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

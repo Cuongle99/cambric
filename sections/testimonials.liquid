@@ -36,7 +36,7 @@
 {% if section.blocks.size > 0 %}
 <div
   class="section-testimonials section-testimonials--{{ card_style }} section-testimonials--bg-{{ section.settings.color_scheme }} {% if has_bg %}section-testimonials--has-bg{% endif %} {% if section.settings.columns_mobile == 'peek' and is_carousel %}testimonials--mobile-peek{% endif %}"
-  style="--tm-padding-top: {{ section.settings.padding_top }}px; --tm-padding-bottom: {{ section.settings.padding_bottom }}px; --tm-columns-desktop: {{ section.settings.columns_desktop }}; --tm-columns-mobile: {{ section.settings.columns_mobile }}; --tm-overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }}; --tm-overlay-color: {{ section.settings.overlay_color }}; --tm-bento-accent: {{ section.settings.bento_accent_color | default: '#C3F53B' }}; --tm-bento-accent-text: {{ section.settings.bento_accent_text_color | default: '#151413' }};"
+  style="--tm-padding-top: {{ section.settings.padding_top }}px; --tm-padding-bottom: {{ section.settings.padding_bottom }}px;{% unless section.settings.padding_top_mobile == 64 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 64 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %} --tm-columns-desktop: {{ section.settings.columns_desktop }}; --tm-columns-mobile: {{ section.settings.columns_mobile }}; --tm-overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }}; --tm-overlay-color: {{ section.settings.overlay_color }}; --tm-bento-accent: {{ section.settings.bento_accent_color | default: '#C3F53B' }}; --tm-bento-accent-text: {{ section.settings.bento_accent_text_color | default: '#151413' }};"
 >
   {% if has_bg %}
     <div class="section-testimonials__bg" aria-hidden="true">
@@ -819,7 +819,9 @@
       "step": 4,
       "unit": "px",
       "default": 80
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":64},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":64}
   ],
   "blocks": [
     {

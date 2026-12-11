@@ -445,6 +445,7 @@
 /* Card Top: Stars & Verified Badge */
 .testimonial-card__top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -486,7 +487,9 @@
 .testimonial-card__badge {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 5px;
+  white-space: nowrap;
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.03em;
@@ -1400,4 +1403,8 @@
     min-height: auto;
     padding: 8px 4px;
   }
+}
+@media (max-width: 749px) {
+  .section-testimonials[style*="--section-pt-mobile"] .testimonials { padding-top: var(--section-pt-mobile); }
+  .section-testimonials[style*="--section-pb-mobile"] .testimonials { padding-bottom: var(--section-pb-mobile); }
 }

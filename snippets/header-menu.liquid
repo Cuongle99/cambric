@@ -1,7 +1,7 @@
 {% doc %}
   Renders a Shopify navigation menu with up to three levels.
   @param {linklist} menu - The menu selected in the header.
-  @param {object} promo_blocks - The header's promotion blocks.
+  @param {object} promo_blocks - The header's mega menu and promotion blocks.
   @param {string} presentation - Desktop or drawer.
 {% enddoc %}
 
@@ -12,16 +12,23 @@
         {% for link in menu.links %}
           {% assign menu_item_key = link.title | strip | downcase %}
           {% assign has_promos = false %}
+          {% assign is_mega_menu = false %}
+          {% assign mega_block_attributes = blank %}
           {% for block in promo_blocks %}
             {% assign promo_menu_key = block.settings.menu_item | strip | downcase %}
             {% if promo_menu_key != blank and promo_menu_key == menu_item_key %}
-              {% if block.settings.image != blank or block.settings.heading != blank or request.design_mode %}
-                {% assign has_promos = true %}
-                {% break %}
+              {% if block.type == 'mega_menu' %}
+                {% assign is_mega_menu = true %}
+                {% assign mega_block_attributes = block.shopify_attributes %}
+              {% elsif block.type == 'mega_menu_promo' %}
+                {% if block.settings.image != blank or block.settings.heading != blank or request.design_mode %}
+                  {% assign has_promos = true %}
+                  {% assign is_mega_menu = true %}
+                {% endif %}
               {% endif %}
             {% endif %}
           {% endfor %}
-          <li class="header-menu__item{% if link.links != blank %} has-mega-menu{% endif %}"{% if link.links != blank %} data-mega-menu-item="{{ menu_item_key | escape }}"{% endif %}>
+          <li class="header-menu__item{% if link.links != blank %} has-mega-menu{% unless is_mega_menu %} has-dropdown-menu{% endunless %}{% endif %}"{% if link.links != blank %} data-mega-menu-item="{{ menu_item_key | escape }}"{% endif %}{% if is_mega_menu and link.links != blank %} {{ mega_block_attributes }}{% endif %}>
             {% assign mega_menu_id = 'HeaderMegaMenu-' | append: forloop.index %}
             <a
               class="header-menu__link{% if link.current or link.child_active %} is-active{% endif %}"
@@ -45,7 +52,7 @@
             </a>
 
             {% if link.links != blank %}
-              <div class="header-mega-menu" id="{{ mega_menu_id }}" role="region" aria-label="{{ link.title | escape }}">
+              <div class="header-mega-menu{% unless is_mega_menu %} header-mega-menu--dropdown{% endunless %}" id="{{ mega_menu_id }}" role="region" aria-label="{{ link.title | escape }}">
                 <div class="header-mega-menu__container">
                   {% liquid
                     assign has_grandchildren = false
@@ -57,7 +64,7 @@
                     endfor
                   %}
 
-                  <div class="header-mega-menu__content{% if has_promos %} header-mega-menu__content--promos{% endif %}">
+                  <div class="header-mega-menu__content{% if has_promos and is_mega_menu %} header-mega-menu__content--promos{% endif %}">
                     <div class="header-mega-menu__grid{% unless has_grandchildren %} header-mega-menu__grid--simple{% endunless %}">
                     {% for child in link.links %}
                       <div class="header-mega-menu__col">
@@ -94,7 +101,7 @@
                       </div>
                     {% endfor %}
                     </div>
-                    {% if has_promos %}
+                    {% if has_promos and is_mega_menu %}
                       {% render 'header-menu-promos', menu_item_key: menu_item_key, promo_blocks: promo_blocks, presentation: 'desktop' %}
                     {% endif %}
                   </div>
@@ -111,48 +118,114 @@
       <ul class="drawer-menu" role="list">
         {% if menu != blank and menu.links != blank %}
           {% for link in menu.links %}
-            {% assign menu_item_key = link.title | strip | downcase %}
-            {% assign has_promos = false %}
-            {% for block in promo_blocks %}
-              {% assign promo_menu_key = block.settings.menu_item | strip | downcase %}
-              {% if promo_menu_key != blank and promo_menu_key == menu_item_key %}
-                {% if block.settings.image != blank or block.settings.heading != blank or request.design_mode %}
-                  {% assign has_promos = true %}
-                  {% break %}
-                {% endif %}
-              {% endif %}
-            {% endfor %}
             <li class="drawer-menu__item">
               {% if link.links != blank %}
-                <details class="drawer-menu__group" name="drawer-group">
-                  <summary class="drawer-menu__toggle">
-                    <span>{{ link.title | escape }}</span>
-                    <svg class="drawer-menu__arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                      <path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </summary>
-                  <div class="drawer-menu__subpanel">
-                    <a class="drawer-menu__all-link" href="{{ link.url }}">
-                      {{ 'header.view_all' | t: title: link.title }} &rarr;
-                    </a>
-                    <ul class="drawer-menu__sublist" role="list">
-                      {% for child in link.links %}
-                        <li class="drawer-menu__subitem">
-                          {% if child.links != blank %}
-                            <details class="drawer-menu__subgroup">
-                              <summary class="drawer-menu__subtoggle">
-                                <span>{{ child.title | escape }}</span>
-                                <svg class="drawer-menu__arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                                  <path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
-                              </summary>
-                              <div class="drawer-menu__subcontent">
-                                <a class="drawer-menu__group-link" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>
-                                  {{ 'header.view_all' | t: title: child.title }}
-                                </a>
-                                <ul class="drawer-menu__grandlist" role="list">
-                              {% for grandchild in child.links %}
-                                {% unless grandchild.url == child.url or grandchild.url == link.url %}
+                <button
+                  type="button"
+                  class="drawer-menu__trigger{% if link.current or link.child_active %} is-active{% endif %}"
+                  data-drawer-target="submenu-{{ forloop.index }}"
+                  aria-expanded="false"
+                  aria-controls="DrawerSubmenu-{{ forloop.index }}"
+                >
+                  <span>{{ link.title | escape }}</span>
+                  <svg class="drawer-menu__chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                    <path d="m6 3.5 4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              {% else %}
+                <a
+                  class="drawer-menu__link{% if link.current %} is-active{% endif %}"
+                  href="{{ link.url }}"
+                  {% if link.current %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  <span>{{ link.title | escape }}</span>
+                </a>
+              {% endif %}
+            </li>
+          {% endfor %}
+        {% endif %}
+      </ul>
+    </nav>
+
+  {% when 'drawer-submenus' %}
+    {% if menu != blank and menu.links != blank %}
+      {% for link in menu.links %}
+        {% if link.links != blank %}
+          {% assign menu_item_key = link.title | strip | downcase %}
+          {% assign has_promos = false %}
+          {% for block in promo_blocks %}
+            {% assign promo_menu_key = block.settings.menu_item | strip | downcase %}
+            {% if block.type == 'mega_menu_promo' and promo_menu_key != blank and promo_menu_key == menu_item_key %}
+              {% if block.settings.image != blank or block.settings.heading != blank or request.design_mode %}
+                {% assign has_promos = true %}
+                {% break %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+
+          <div
+            class="drawer-panel drawer-panel--sub"
+            id="DrawerSubmenu-{{ forloop.index }}"
+            data-drawer-panel="submenu-{{ forloop.index }}"
+            role="region"
+            aria-label="{{ link.title | escape }}"
+            hidden
+          >
+            <div class="drawer-submenu__head">
+              <button
+                type="button"
+                class="drawer-submenu__back"
+                data-drawer-back
+                aria-label="{{ 'header.back' | t }}"
+              >
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                  <path d="M10 3.5 5.5 8 10 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>{{ 'header.back' | t }}</span>
+              </button>
+              <span class="drawer-submenu__title">{{ link.title | escape }}</span>
+            </div>
+
+            <div class="drawer-panel__scroll">
+              <a
+                class="drawer-menu__all-link{% if link.current %} is-active{% endif %}"
+                href="{{ link.url }}"
+                {% if link.current %}
+                  aria-current="page"
+                {% endif %}
+              >
+                <span>{{ 'header.view_all' | t: title: link.title }}</span>
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M3 8h10m-4-4 4 4-4 4"/>
+                </svg>
+              </a>
+
+              <ul class="drawer-menu__sublist" role="list">
+                {% for child in link.links %}
+                  <li class="drawer-menu__subitem">
+                    {% if child.links != blank %}
+                      <details class="drawer-menu__subgroup">
+                        <summary class="drawer-menu__subtoggle{% if child.current or child.child_active %} is-active{% endif %}">
+                          <span>{{ child.title | escape }}</span>
+                          <svg class="drawer-menu__arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                            <path d="m4.5 6 3.5 3.5L11.5 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                        </summary>
+                        <div class="drawer-menu__subcontent">
+                          <a
+                            class="drawer-menu__group-link{% if child.current %} is-active{% endif %}"
+                            href="{{ child.url }}"
+                            {% if child.current %}
+                              aria-current="page"
+                            {% endif %}
+                          >
+                            {{ 'header.view_all' | t: title: child.title }}
+                          </a>
+                          <ul class="drawer-menu__grandlist" role="list">
+                            {% for grandchild in child.links %}
+                              {% unless grandchild.url == child.url or grandchild.url == link.url %}
                                 <li>
                                   <a
                                     class="drawer-menu__grandlink{% if grandchild.current %} is-active{% endif %}"
@@ -164,44 +237,32 @@
                                     {{ grandchild.title | escape }}
                                   </a>
                                 </li>
-                                {% endunless %}
-                              {% endfor %}
-                                </ul>
-                              </div>
-                            </details>
-                          {% else %}
-                            <a
-                              class="drawer-menu__sublink{% if child.current %} is-active{% endif %}"
-                              href="{{ child.url }}"
-                              {% if child.current %}
-                                aria-current="page"
-                              {% endif %}
-                            >
-                              {{ child.title | escape }}
-                            </a>
-                          {% endif %}
-                        </li>
-                      {% endfor %}
-                    </ul>
-                    {% if has_promos %}
-                      {% render 'header-menu-promos', menu_item_key: menu_item_key, promo_blocks: promo_blocks, presentation: 'drawer' %}
+                              {% endunless %}
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      </details>
+                    {% else %}
+                      <a
+                        class="drawer-menu__sublink{% if child.current %} is-active{% endif %}"
+                        href="{{ child.url }}"
+                        {% if child.current %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        {{ child.title | escape }}
+                      </a>
                     {% endif %}
-                  </div>
-                </details>
-              {% else %}
-                <a
-                  class="drawer-menu__link{% if link.current %} is-active{% endif %}"
-                  href="{{ link.url }}"
-                  {% if link.current %}
-                    aria-current="page"
-                  {% endif %}
-                >
-                  {{ link.title | escape }}
-                </a>
+                  </li>
+                {% endfor %}
+              </ul>
+
+              {% if has_promos %}
+                {% render 'header-menu-promos', menu_item_key: menu_item_key, promo_blocks: promo_blocks, presentation: 'drawer' %}
               {% endif %}
-            </li>
-          {% endfor %}
+            </div>
+          </div>
         {% endif %}
-      </ul>
-    </nav>
+      {% endfor %}
+    {% endif %}
 {% endcase %}

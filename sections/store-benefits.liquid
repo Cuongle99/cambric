@@ -30,12 +30,12 @@
       --store-benefits-icon-color: {{ icon_color }};
       --store-benefits-columns-desktop: {{ desktop_cols }};
       --store-benefits-pt: {{ section.settings.padding_top | default: 48 }}px;
-      --store-benefits-pb: {{ section.settings.padding_bottom | default: 48 }}px;
+      --store-benefits-pb: {{ section.settings.padding_bottom | default: 48 }}px;{% unless section.settings.padding_top_mobile == 32 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 32 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}
     "
   >
     <div class="store-benefits__inner">
       {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank %}
-        <div class="store-benefits__header store-benefits__header--{{ section.settings.header_alignment | default: 'center' }}">
+        <div class="store-benefits__header store-benefits__header--{{ section.settings.header_alignment | default: 'center' }}" data-animate="fade-up">
           {% if section.settings.eyebrow != blank %}
             <span class="store-benefits__eyebrow eyebrow">{{ section.settings.eyebrow | escape }}</span>
           {% endif %}
@@ -48,7 +48,7 @@
         </div>
       {% endif %}
 
-      <div class="store-benefits__grid" role="list"{% if mobile_layout == 'scroll' %} tabindex="0" aria-label="{{ section.settings.heading | default: 'footer.benefits' | t | escape }}"{% endif %}>
+      <div class="store-benefits__grid" role="list" data-animate="stagger-up" data-stagger-delay="0.06"{% if mobile_layout == 'scroll' %} tabindex="0" aria-label="{{ section.settings.heading | default: 'footer.benefits' | t | escape }}"{% endif %}>
         {% for block in section.blocks %}
           {% assign benefit_title = block.settings.title | strip %}
           {% assign benefit_text = block.settings.text | strip %}
@@ -241,7 +241,9 @@
       "step": 4,
       "unit": "px",
       "default": 48
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":32},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":32}
   ],
   "max_blocks": 8,
   "blocks": [

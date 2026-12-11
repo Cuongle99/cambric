@@ -1190,3 +1190,8 @@ html.collection-drawer-open {
     transition: none !important;
   }
 }
+
+@media (max-width: 749px) {
+  .collection-section[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .collection-section[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

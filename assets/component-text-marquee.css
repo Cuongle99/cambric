@@ -325,3 +325,8 @@ text-marquee[data-paused="true"] .marquee__pause-icon {
 text-marquee:not([data-paused="true"]) .marquee__play-icon {
   display: none;
 }
+
+@media (max-width: 749px) {
+  .marquee[style*="--section-pt-mobile"] .marquee__inner { padding-top: var(--section-pt-mobile); }
+  .marquee[style*="--section-pb-mobile"] .marquee__inner { padding-bottom: var(--section-pb-mobile); }
+}

@@ -359,3 +359,8 @@
     border-bottom: 1px solid var(--map-line);
   }
 }
+
+@media (max-width: 749px) {
+  .map-section[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .map-section[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

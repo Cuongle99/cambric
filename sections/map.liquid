@@ -86,7 +86,7 @@
       --map-height-desktop: {{ section.settings.height_desktop | default: 480 }}px;
       --map-height-mobile: {{ section.settings.height_mobile | default: 320 }}px;
       --map-pt: {{ section.settings.padding_top | default: 64 }}px;
-      --map-pb: {{ section.settings.padding_bottom | default: 64 }}px;
+      --map-pb: {{ section.settings.padding_bottom | default: 64 }}px;{% unless section.settings.padding_top_mobile == 48 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 48 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}
       --map-card-focal: {{ card_focal }};
     "
   >
@@ -432,7 +432,9 @@
       "step": 4,
       "unit": "px",
       "default": 64
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":48},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":48}
   ],
   "presets": [
     {

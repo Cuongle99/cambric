@@ -191,3 +191,8 @@ a.logo-marquee__item:focus-visible {
     display: none;
   }
 }
+
+@media (max-width: 749px) {
+  .logo-marquee[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .logo-marquee[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

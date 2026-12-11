@@ -120,7 +120,7 @@
         --cc-bg: {{ section.settings.color_background | default: '#FFFFFF' }};
         --cc-text: {{ section.settings.color_text | default: '#1B1B1B' }};
         --cc-pt: {{ section.settings.padding_top | default: 28 }}px;
-        --cc-pb: {{ section.settings.padding_bottom | default: 28 }}px;
+        --cc-pb: {{ section.settings.padding_bottom | default: 28 }}px;{% unless section.settings.padding_top_mobile == 20 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 20 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}
         --cc-aspect-ratio: {{ aspect_ratio_css }};
         --cc-media-half-height: {{ media_half_height_css }};
         --cc-track-py: 6px;
@@ -294,7 +294,9 @@
       "unit": "px",
       "label": "t:labels.padding_bottom",
       "default": 28
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":20},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":20}
   ],
   "presets": [
     {

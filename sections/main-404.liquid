@@ -10,7 +10,7 @@
   id="Main404-{{ section.id }}"
   style="
     --main-404-pt: {{ section.settings.padding_top | default: 80 }}px;
-    --main-404-pb: {{ section.settings.padding_bottom | default: 80 }}px;
+    --main-404-pb: {{ section.settings.padding_bottom | default: 80 }}px;{% unless section.settings.padding_top_mobile == 48 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 48 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}
   "
   {{ section.shopify_attributes }}
 >
@@ -118,7 +118,9 @@
       "step": 4,
       "unit": "px",
       "default": 80
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":48},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":48}
   ]
 }
 {% endschema %}

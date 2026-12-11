@@ -33,7 +33,7 @@
     --collection-cols-desktop: {{ cols_desktop }};
     --collection-cols-mobile: {{ cols_mobile }};
     --collection-pt: {{ section.settings.padding_top | default: 48 }}px;
-    --collection-pb: {{ section.settings.padding_bottom | default: 80 }}px;
+    --collection-pb: {{ section.settings.padding_bottom | default: 80 }}px;{% unless section.settings.padding_top_mobile == 32 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 56 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}
   "
 >
   <div class="collection-section__inner">
@@ -409,7 +409,9 @@
       "unit": "px",
       "label": "t:labels.padding_bottom",
       "default": 80
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":32},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":56}
   ]
 }
 {% endschema %}

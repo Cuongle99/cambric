@@ -50,7 +50,7 @@
     id="EditorialStatement-{{ section.id }}"
     style="
       --es-pt: {{ section.settings.padding_top | default: 80 }}px;
-      --es-pb: {{ section.settings.padding_bottom | default: 80 }}px;
+      --es-pb: {{ section.settings.padding_bottom | default: 80 }}px;{% unless section.settings.padding_top_mobile == 52 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 52 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}
       --es-max-width: {{ max_width_px }};
       --es-cols: {{ grid_cols }};
     "
@@ -195,7 +195,9 @@
       "step": 4,
       "unit": "px",
       "default": 80
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":52},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":52}
   ],
   "max_blocks": 3,
   "blocks": [

@@ -26,21 +26,27 @@
           </svg>
         </span>
       </summary>
-      {% if has_links %}
-        <ul class="footer-column__list" role="list">
-          {% for link in group_menu.links %}
-            <li class="footer-column__item">
-              <a href="{{ link.url }}" class="footer-column__link">
-                {% if block.settings.show_arrows %}
-                  <span class="footer-column__chevron" aria-hidden="true">&gt;</span>
-                {% endif %}
-                <span class="footer-column__text">{{ link.title | escape }}</span>
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
-      {% elsif request.design_mode %}
-        <p class="footer-column__setup">{{ 'footer.link_group_setup' | t }}</p>
+      {% if has_links or request.design_mode %}
+        <div class="footer-column__panel" data-footer-accordion-panel>
+          <div class="footer-column__panel-inner">
+            {% if has_links %}
+              <ul class="footer-column__list" role="list">
+                {% for link in group_menu.links %}
+                  <li class="footer-column__item">
+                    <a href="{{ link.url }}" class="footer-column__link">
+                      {% if block.settings.show_arrows %}
+                        <span class="footer-column__chevron" aria-hidden="true">&gt;</span>
+                      {% endif %}
+                      <span class="footer-column__text">{{ link.title | escape }}</span>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="footer-column__setup">{{ 'footer.link_group_setup' | t }}</p>
+            {% endif %}
+          </div>
+        </div>
       {% endif %}
     </details>
   </div>

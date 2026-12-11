@@ -12,7 +12,7 @@
       {% break %}
     {% endif %}
     {% assign promo_menu_key = block.settings.menu_item | strip | downcase %}
-    {% if promo_menu_key != blank and promo_menu_key == menu_item_key %}
+    {% if block.type == 'mega_menu_promo' and promo_menu_key != blank and promo_menu_key == menu_item_key %}
       {% if block.settings.image != blank or block.settings.heading != blank or request.design_mode %}
         {% assign promo_count = promo_count | plus: 1 %}
         {% assign promo_alt = block.settings.image.alt | default: block.settings.heading | default: '' %}

@@ -32,15 +32,20 @@
     constructor() {
       this.initialized = false;
       this.triggers = [];
+      this.editorEventsBound = false;
       this.init();
+    }
+
+    isScrollAnimationsEnabled() {
+      return document.documentElement.dataset.scrollAnimations !== 'false';
     }
 
     init() {
       if (this.initialized) return;
       this.initialized = true;
 
-      // Check reduced motion preference
-      if (motionQuery.matches) {
+      // Check reduced motion preference or theme setting
+      if (motionQuery.matches || !this.isScrollAnimationsEnabled()) {
         this.disableAnimations();
         return;
       }
@@ -52,36 +57,29 @@
       this.initScrollAnimations();
       this.initStaggerGroups();
       this.initParallax();
+      this.initScrubScale();
       this.initCounters();
 
       if (pointerQuery.matches) {
         this.initMagnetic();
       }
 
-      this.initEditorEvents();
-      this.initMediaListeners();
+      if (!this.editorEventsBound) {
+        this.initEditorEvents();
+        this.editorEventsBound = true;
+      }
     }
 
     disableAnimations() {
       document.documentElement.classList.remove('animations-enabled');
       document.querySelectorAll('[data-animate]').forEach((el) => {
-        el.classList.add('is-animated');
-        gsap.set(el, { clearProps: 'all' });
+        el.removeAttribute('data-animate-init');
       });
-      if (ScrollTrigger) {
-        ScrollTrigger.getAll().forEach((st) => st.kill());
-      }
-    }
-
-    initMediaListeners() {
-      motionQuery.addEventListener('change', (e) => {
-        if (e.matches) {
-          this.disableAnimations();
-        } else {
-          this.init();
-          if (ScrollTrigger) ScrollTrigger.refresh();
-        }
-      });
+      ScrollTrigger.getAll().forEach((st) => st.kill());
+      const targets = document.querySelectorAll('[data-animate], [data-animate] > *, [data-animate] picture > img');
+      gsap.killTweensOf(targets);
+      gsap.set(targets, { clearProps: 'opacity,transform,clipPath,willChange' });
+      this.initialized = false;
     }
 
     /**
@@ -179,6 +177,34 @@
           }),
         },
         {
+          selector: '[data-animate="slide-left"]:not(.is-animated)',
+          start: 'top 88%',
+          build: (el) => ({
+            from: { opacity: 0, x: parseFloat(el.dataset.animateDistance || 28) },
+            to: {
+              opacity: 1,
+              x: 0,
+              duration: parseFloat(el.dataset.animateDuration || 0.85),
+              delay: parseFloat(el.dataset.animateDelay || 0),
+              ease: 'power2.out',
+            },
+          }),
+        },
+        {
+          selector: '[data-animate="slide-right"]:not(.is-animated)',
+          start: 'top 88%',
+          build: (el) => ({
+            from: { opacity: 0, x: -parseFloat(el.dataset.animateDistance || 28) },
+            to: {
+              opacity: 1,
+              x: 0,
+              duration: parseFloat(el.dataset.animateDuration || 0.85),
+              delay: parseFloat(el.dataset.animateDelay || 0),
+              ease: 'power2.out',
+            },
+          }),
+        },
+        {
           selector: '[data-animate="scale-up"]:not(.is-animated)',
           start: 'top 88%',
           build: (el) => ({
@@ -187,6 +213,20 @@
               opacity: 1,
               scale: 1,
               duration: parseFloat(el.dataset.animateDuration || 0.9),
+              delay: parseFloat(el.dataset.animateDelay || 0),
+              ease: 'power2.out',
+            },
+          }),
+        },
+        {
+          selector: '[data-animate="zoom-in"]:not(.is-animated)',
+          start: 'top 88%',
+          build: (el) => ({
+            from: { opacity: 0, scale: 0.9 },
+            to: {
+              opacity: 1,
+              scale: 1,
+              duration: parseFloat(el.dataset.animateDuration || 0.8),
               delay: parseFloat(el.dataset.animateDelay || 0),
               ease: 'power2.out',
             },
@@ -245,6 +285,21 @@
             },
           }),
         },
+        {
+          selector: '[data-animate="stagger-scale"]:not(.is-animated)',
+          start: 'top 88%',
+          build: (group) => ({
+            from: { opacity: 0, scale: 0.95, y: parseFloat(group.dataset.animateDistance || 16) },
+            to: {
+              opacity: 1,
+              scale: 1,
+              y: 0,
+              duration: parseFloat(group.dataset.animateDuration || 0.75),
+              stagger: parseFloat(group.dataset.staggerDelay || 0.07),
+              ease: 'power2.out',
+            },
+          }),
+        },
       ];
 
       groups.forEach(({ selector, start, build }) => {
@@ -280,6 +335,35 @@
               start: 'top bottom',
               end: 'bottom top',
               scrub: 0.6,
+            },
+          }
+        );
+      });
+    }
+
+    /**
+     * Scroll-scrubbed subtle scale settle for editorial/campaign media
+     */
+    initScrubScale(container = document) {
+      if (motionQuery.matches || !ScrollTrigger) return;
+
+      container.querySelectorAll('[data-animate="scrub-scale"]').forEach((wrapper) => {
+        if (wrapper.closest('[hidden]') || wrapper.dataset.animateInit === 'true') return;
+        wrapper.dataset.animateInit = 'true';
+        const media = wrapper.querySelector('img, picture, video') || wrapper;
+        const startScale = parseFloat(wrapper.dataset.scrubScale || 1.07);
+
+        gsap.fromTo(
+          media,
+          { scale: startScale },
+          {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: wrapper,
+              start: 'top bottom',
+              end: 'center center',
+              scrub: 0.5,
             },
           }
         );
@@ -373,10 +457,11 @@
         if (mode) element.dataset.mode = mode;
 
         if (element.id === 'drawer') {
+          const startX = (mode || element.dataset.mode) === 'menu' ? -100 : 100;
           gsap.fromTo(
             element,
-            { xPercent: 100 },
-            { xPercent: 0, duration: 0.45, ease: 'power3.out', overwrite: 'auto' }
+            { xPercent: startX },
+            { xPercent: 0, duration: 0.4, ease: 'power3.out', overwrite: 'auto' }
           );
         } else if (element.id === 'searchPanel') {
           gsap.fromTo(
@@ -411,7 +496,8 @@
 
       if (element) {
         if (element.id === 'drawer') {
-          tl.to(element, { xPercent: 100, duration: 0.3, ease: 'power3.in' }, 0);
+          const endX = element.dataset.mode === 'menu' ? -100 : 100;
+          tl.to(element, { xPercent: endX, duration: 0.28, ease: 'power3.in' }, 0);
         } else if (element.id === 'searchPanel') {
           tl.to(element, { y: -15, opacity: 0, duration: 0.25, ease: 'power2.in' }, 0);
         }
@@ -446,7 +532,7 @@
      * Refresh all ScrollTriggers
      */
     refresh() {
-      if (ScrollTrigger) {
+      if (this.initialized) {
         ScrollTrigger.refresh();
       }
     }
@@ -455,10 +541,11 @@
      * Reinitialize a section for dynamic theme updates
      */
     initSection(sectionElement) {
-      if (!sectionElement || motionQuery.matches) return;
+      if (!sectionElement || !this.initialized || motionQuery.matches || !this.isScrollAnimationsEnabled()) return;
       this.initScrollAnimations(sectionElement);
       this.initStaggerGroups(sectionElement);
       this.initParallax(sectionElement);
+      this.initScrubScale(sectionElement);
       this.initCounters(sectionElement);
       if (pointerQuery.matches) {
         this.initMagnetic(sectionElement);

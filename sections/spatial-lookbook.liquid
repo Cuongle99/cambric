@@ -25,6 +25,7 @@
   data-msg-soldout="{{ 'spatial.sold_out' | t | escape }}"
   style="
     --rw-max: none;
+    {% unless section.settings.padding_top == 0 %} --section-pt-desktop: {{ section.settings.padding_top }}px;{% endunless %}{% unless section.settings.padding_bottom == 0 %} --section-pb-desktop: {{ section.settings.padding_bottom }}px;{% endunless %}{% unless section.settings.padding_top_mobile == 0 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 0 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}
     --rw-c-stage: {{ section.settings.color_stage | default: '#ffffff' }};
     --rw-c-panel: {{ section.settings.color_panel | default: '#ffffff' }};
     --rw-c-text: {{ section.settings.color_text | default: '#151413' }};
@@ -49,7 +50,7 @@
   <div class="rw__sticky">
     <div class="rw__grid">
       <div class="rw__left">
-        <div class="rw__head">
+        <div class="rw__head" data-animate="fade-up">
           <div class="rw__intro">
             <h2 class="rw__title">{{ section.settings.heading | default: "Try the Look." | escape }}</h2>
             <p class="rw__sub">{{ section.settings.intro | default: "Six looks, styled head to toe. Tap a pin to see the piece." | escape }}</p>
@@ -789,7 +790,11 @@
       "id": "color_line",
       "label": "t:labels.divider_line_color",
       "default": "#e2e2e2"
-    }
+    },
+    {"type":"range","id":"padding_top","label":"t:labels.padding_top","min":0,"max":160,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom","label":"t:labels.padding_bottom","min":0,"max":160,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":0}
   ],
   "blocks": [
     {

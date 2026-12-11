@@ -14,30 +14,47 @@
   html.animations-enabled [data-animate="fade-up"]:not(.is-animated),
   html.animations-enabled [data-animate="fade-down"]:not(.is-animated),
   html.animations-enabled [data-animate="fade-in"]:not(.is-animated),
+  html.animations-enabled [data-animate="slide-left"]:not(.is-animated),
+  html.animations-enabled [data-animate="slide-right"]:not(.is-animated),
   html.animations-enabled [data-animate="scale-up"]:not(.is-animated),
+  html.animations-enabled [data-animate="zoom-in"]:not(.is-animated),
   html.animations-enabled [data-animate="stagger-up"]:not(.is-animated) > *,
-  html.animations-enabled [data-animate="stagger-fade"]:not(.is-animated) > * {
+  html.animations-enabled [data-animate="stagger-fade"]:not(.is-animated) > *,
+  html.animations-enabled [data-animate="stagger-scale"]:not(.is-animated) > * {
     opacity: 0;
     will-change: transform, opacity;
   }
 
+  /* Scrubbed scale media containers */
+  html.animations-enabled [data-animate="scrub-scale"] {
+    overflow: hidden;
+  }
+
+  html.animations-enabled [data-animate="scrub-scale"] > img,
+  html.animations-enabled [data-animate="scrub-scale"] > picture,
+  html.animations-enabled [data-animate="scrub-scale"] > picture > img,
+  html.animations-enabled [data-animate="scrub-scale"] > video {
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+  }
+
   /* Parallax media containers */
-  [data-animate="parallax"]:not(.campaign-media) {
+  html.animations-enabled [data-animate="parallax"]:not(.campaign-media) {
     overflow: hidden;
     position: relative;
   }
 
-  [data-animate="parallax"]:not(.campaign-media) > img,
-  [data-animate="parallax"]:not(.campaign-media) > picture,
-  [data-animate="parallax"]:not(.campaign-media) > picture > img,
-  [data-animate="parallax"]:not(.campaign-media) > video,
-  [data-animate="parallax"]:not(.campaign-media) .parallax-media {
+  html.animations-enabled [data-animate="parallax"]:not(.campaign-media) > img,
+  html.animations-enabled [data-animate="parallax"]:not(.campaign-media) > picture,
+  html.animations-enabled [data-animate="parallax"]:not(.campaign-media) > picture > img,
+  html.animations-enabled [data-animate="parallax"]:not(.campaign-media) > video,
+  html.animations-enabled [data-animate="parallax"]:not(.campaign-media) .parallax-media {
     will-change: transform;
     transform: translate3d(0, 0, 0);
   }
 
   /* Magnetic button subtle touch */
-  [data-magnetic] {
+  html.animations-enabled [data-magnetic] {
     will-change: transform;
     touch-action: manipulation;
   }
@@ -48,7 +65,7 @@
   }
 
   /* Smooth clip reveal */
-  [data-animate="clip-reveal"] {
+  html.animations-enabled [data-animate="clip-reveal"] {
     clip-path: inset(100% 0 0 0);
     will-change: clip-path;
   }

@@ -22,7 +22,7 @@
             "button_label": "Explore Collection",
             "button_link": "",
             "collection": "",
-            "image": "shopify://shop_images/Camel_coat_in_concrete_city.png"
+            "image": "shopify://shop_images/banner-hero-3.webp"
           }
         },
         "col_men": {
@@ -35,7 +35,7 @@
             "button_label": "Explore Collection",
             "button_link": "",
             "collection": "",
-            "image": "shopify://shop_images/Quiet_luxury_in_a_winter_city.png"
+            "image": "shopify://shop_images/banner-hero-1.webp"
           }
         },
         "col_kids": {
@@ -48,7 +48,7 @@
             "button_label": "Explore Collection",
             "button_link": "",
             "collection": "",
-            "image": "shopify://shop_images/Playful_winter_layers_in_courtyard_light.png"
+            "image": "shopify://shop_images/banner-hero-2.webp"
           }
         },
         "col_baby": {
@@ -61,7 +61,7 @@
             "button_label": "Explore Collection",
             "button_link": "",
             "collection": "",
-            "image": "shopify://shop_images/Tender_beginnings_in_cream_and_blush.png"
+            "image": "shopify://shop_images/banner-hero-4.webp"
           }
         }
       },
@@ -75,7 +75,11 @@
         "heading": "Editorial Collection",
         "active_flex": 12,
         "autoplay": true,
-        "autoplay_interval": 5
+        "autoplay_interval": 5,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
       }
     },
     "text_marquee": {
@@ -149,14 +153,20 @@
         "border_bottom": true,
         "padding_top": 16,
         "padding_bottom": 16,
-        "accessibility_label": "Promotional announcements"
+        "accessibility_label": "Promotional announcements",
+        "padding_top_mobile": 16,
+        "padding_bottom_mobile": 16
       }
     },
     "categories": {
       "type": "category-grid",
       "settings": {
         "heading": "Search by category",
-        "button_label": "SEE ALL CATEGORIES"
+        "button_label": "SEE ALL CATEGORIES",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
       }
     },
     "campaign_outerwear": {
@@ -180,11 +190,14 @@
       ],
       "settings": {
         "heading": "Outerwear Collection",
-        "desktop_image": "shopify://shop_images/outerwear-desktop.jpg",
-        "mobile_image": "shopify://shop_images/outerwear.jpg",
+        "desktop_image": "shopify://shop_images/winter-outerwear-couple-street-banner.jpg",
         "link": "",
         "content_position": "bottom-left",
-        "bottom_spacing": "default"
+        "bottom_spacing": "default",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
       }
     },
     "outerwear_products": {
@@ -212,7 +225,11 @@
         "show_image_carousel": true,
         "enable_quick_add": true,
         "autoplay": false,
-        "autoplay_interval": 5
+        "autoplay_interval": 5,
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
       }
     },
     "campaign_winter": {
@@ -240,7 +257,11 @@
         "mobile_image": "shopify://shop_images/winter.jpg",
         "link": "",
         "content_position": "bottom-left",
-        "bottom_spacing": "default"
+        "bottom_spacing": "default",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
       }
     },
     "spatial_lookbook": {
@@ -397,7 +418,11 @@
         "color_text": "#151413",
         "color_muted": "#555555",
         "color_accent": "#e60012",
-        "color_line": "#e2e2e2"
+        "color_line": "#e2e2e2",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
       }
     },
     "campaign_holiday": {
@@ -421,12 +446,14 @@
       ],
       "settings": {
         "heading": "Holiday Gift Guide is Here",
-        "desktop_image": "shopify://shop_images/knitwear.avif",
-        "mobile_image": "shopify://shop_images/knitwear.avif",
-        "video": "shopify://files/videos/holiday-desktop.mp4",
+        "video": "shopify://files/videos/holiday_commercial_muted_compressed.mp4",
         "link": "",
         "content_position": "bottom-left",
-        "bottom_spacing": "default"
+        "bottom_spacing": "default",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
       }
     },
     "featured_product_qpAtih": {
@@ -495,7 +522,11 @@
         "product": "essential-drop-shoulder-zip-hoodie",
         "show_breadcrumbs": false,
         "gallery_layout": "stacked_2_col",
-        "show_sticky_bar": false
+        "show_sticky_bar": false,
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
       }
     },
     "campaign_knitwear": {
@@ -523,7 +554,11 @@
         "mobile_image": "shopify://shop_images/knitwear.avif",
         "link": "",
         "content_position": "bottom-left",
-        "bottom_spacing": "default"
+        "bottom_spacing": "default",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
       }
     },
     "knitwear_products": {
@@ -549,7 +584,11 @@
         "show_image_carousel": true,
         "enable_quick_add": true,
         "autoplay": false,
-        "autoplay_interval": 5
+        "autoplay_interval": 5,
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
       }
     },
     "campaign_thermal": {
@@ -577,34 +616,117 @@
         "mobile_image": "shopify://shop_images/heattech.jpg",
         "link": "",
         "content_position": "bottom-left",
-        "bottom_spacing": "default"
+        "bottom_spacing": "default",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
       }
     },
-    "fleece_products": {
-      "type": "product-carousel",
+    "product_set_builder_H7hgHC": {
+      "type": "product-set-builder",
+      "blocks": {
+        "product_set_slot_dFczki": {
+          "type": "_product-set-slot",
+          "settings": {
+            "title": "Tops & Layers",
+            "products": [
+              "fine-ribbed-cropped-cardigan",
+              "soft-fine-knit-crewneck-sweater",
+              "cropped-fine-knit-crewneck",
+              "fitted-smooth-cotton-crew-tee",
+              "cropped-tailored-blazer",
+              "cropped-lightweight-zip-bomber",
+              "compact-raglan-hooded-jacket",
+              "cloudlite-hooded-puffer-parka"
+            ],
+            "collection": "tops",
+            "min_qty": 1,
+            "max_qty": 1,
+            "product_limit": 12
+          },
+          "blocks": {}
+        },
+        "product_set_slot_gKhegp": {
+          "type": "_product-set-slot",
+          "settings": {
+            "title": "Trousers & Denim",
+            "products": [
+              "pleated-wide-leg-trousers",
+              "high-waist-wide-cotton-trousers",
+              "high-rise-wide-straight-jeans",
+              "high-rise-straight-jeans",
+              "classic-straight-leg-jeans",
+              "daily-high-waist-straight-jeans"
+            ],
+            "collection": "bottoms",
+            "min_qty": 1,
+            "max_qty": 1,
+            "product_limit": 12
+          },
+          "blocks": {}
+        },
+        "product_set_slot_4PMNwY": {
+          "type": "_product-set-slot",
+          "settings": {
+            "title": "Footwear",
+            "products": [
+              "low-profile-leather-suede-sneakers",
+              "minimalist-leather-low-top-sneakers",
+              "suede-toe-minimalist-sneakers",
+              "retro-low-profile-sneakers",
+              "gum-sole-leather-sneakers"
+            ],
+            "collection": "footwear",
+            "min_qty": 1,
+            "max_qty": 1,
+            "product_limit": 12
+          },
+          "blocks": {}
+        },
+        "product_set_slot_n6BJfE": {
+          "type": "_product-set-slot",
+          "name": "Slot",
+          "settings": {
+            "title": "Winter Accessories",
+            "products": [
+              "soft-matte-winter-scarf",
+              "classic-rib-wool-blend-beanie",
+              "fleece-lined-rib-cuff-mittens"
+            ],
+            "collection": "accessories",
+            "min_qty": 1,
+            "max_qty": 1,
+            "product_limit": 12
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "product_set_slot_dFczki",
+        "product_set_slot_gKhegp",
+        "product_set_slot_4PMNwY",
+        "product_set_slot_n6BJfE"
+      ],
+      "name": "Product set builder",
       "settings": {
-        "eyebrow": "Everyday comfort & softness",
-        "heading": "Fleece & Layering Essentials",
-        "description": "Plush textures, relaxed fits, and thermal innovation designed for effortless everyday comfort indoors and out.",
-        "text_alignment": "left",
-        "products": [
-          "fleece-lined-rib-cuff-mittens",
-          "soft-matte-winter-scarf",
-          "suede-toe-minimalist-sneakers",
-          "retro-low-profile-sneakers",
-          "minimalist-leather-low-top-sneakers",
-          "low-profile-leather-suede-sneakers",
-          "gum-sole-leather-sneakers"
-        ],
-        "collection": "",
-        "products_to_show": 8,
-        "show_view_all": false,
-        "desktop_columns": 4,
+        "layout": "split",
+        "eyebrow": "Everyday Capsule",
+        "heading": "Build Your Everyday Set",
+        "description": "Pair a knit or outerwear layer with tailored trousers, minimalist footwear, and cold-weather accessories to create a cohesive uniform.",
+        "set_name": "Everyday Capsule Set",
+        "desktop_columns": 3,
         "mobile_columns": "1.3",
-        "show_image_carousel": true,
-        "enable_quick_add": true,
-        "autoplay": false,
-        "autoplay_interval": 5
+        "accent": "#151413",
+        "button_text": "#ffffff",
+        "summary_background": "#f4f4f4",
+        "summary_text": "#151413",
+        "corner_radius": 4,
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48,
+        "cart_action": "drawer"
       }
     },
     "campaign_sale": {
@@ -632,7 +754,11 @@
         "mobile_image": "shopify://shop_images/sale-desktop.jpg",
         "link": "",
         "content_position": "bottom-left",
-        "bottom_spacing": "none"
+        "bottom_spacing": "none",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
       }
     },
     "store_benefits": {
@@ -702,10 +828,13 @@
         "subtext_color": "#555555",
         "icon_bg_color": "#f4f4f4",
         "icon_color": "#151413",
+        "layout_style": "cards",
         "columns_desktop": 4,
         "mobile_layout": "scroll",
         "padding_top": 48,
-        "padding_bottom": 48
+        "padding_bottom": 48,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 32
       }
     },
     "testimonials_iXWAwi": {
@@ -873,7 +1002,9 @@
         "autoplay_interval": 5,
         "color_scheme": "default",
         "padding_top": 80,
-        "padding_bottom": 80
+        "padding_bottom": 80,
+        "padding_top_mobile": 64,
+        "padding_bottom_mobile": 64
       }
     },
     "campaign_miami": {
@@ -901,7 +1032,11 @@
         "mobile_image": "shopify://shop_images/miami-desktop.avif",
         "link": "",
         "content_position": "bottom-left",
-        "bottom_spacing": "none"
+        "bottom_spacing": "none",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
       }
     },
     "featured_blog": {
@@ -931,7 +1066,9 @@
         "show_read_more": true,
         "color_scheme": "default",
         "padding_top": 64,
-        "padding_bottom": 64
+        "padding_bottom": 64,
+        "padding_top_mobile": 64,
+        "padding_bottom_mobile": 64
       }
     }
   },
@@ -948,7 +1085,7 @@
     "campaign_knitwear",
     "knitwear_products",
     "campaign_thermal",
-    "fleece_products",
+    "product_set_builder_H7hgHC",
     "campaign_sale",
     "store_benefits",
     "testimonials_iXWAwi",

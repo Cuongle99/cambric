@@ -286,3 +286,8 @@
     animation: none;
   }
 }
+
+@media (max-width: 749px) {
+  .media-duo[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .media-duo[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

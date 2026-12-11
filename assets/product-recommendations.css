@@ -9,3 +9,12 @@
 .section-product-carousel + .section-product-carousel .product-carousel {
   padding-top: 0;
 }
+
+@media (min-width: 750px) {
+  .pdp-recommendations[style*="--section-pt-desktop"] .product-carousel { padding-top: var(--section-pt-desktop); }
+  .pdp-recommendations[style*="--section-pb-desktop"] .product-carousel { padding-bottom: var(--section-pb-desktop); }
+}
+@media (max-width: 749px) {
+  .pdp-recommendations[style*="--section-pt-mobile"] .product-carousel { padding-top: var(--section-pt-mobile); }
+  .pdp-recommendations[style*="--section-pb-mobile"] .product-carousel { padding-bottom: var(--section-pb-mobile); }
+}

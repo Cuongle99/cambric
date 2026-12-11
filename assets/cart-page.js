@@ -54,6 +54,7 @@
         this.qtyTimers = new Map();
         this.pendingQtyTargets = new Map();
         this.noteTimer = null;
+        this.discountPending = false;
         this.allowCheckoutSubmit = false;
         this.lastSavedNote = this.querySelector('[data-cart-note-input]')?.value || '';
 
@@ -254,6 +255,15 @@
         if (active.matches('[data-cart-checkout]')) {
           return { kind: 'checkout' };
         }
+        if (active.matches('[data-cart-discount-input]')) {
+          return { kind: 'discount-input' };
+        }
+        if (active.matches('[data-cart-discount-apply]')) {
+          return { kind: 'discount-apply' };
+        }
+        if (active.matches('[data-cart-discount-remove]')) {
+          return { kind: 'discount-remove', code: active.dataset.code };
+        }
         if (active.matches('.cart-page__item-link')) {
           return {
             kind: 'item-link',
@@ -342,6 +352,14 @@
           target = this.querySelector('.cart-page__note-summary');
         } else if (focusDesc.kind === 'checkout') {
           target = this.querySelector('[data-cart-checkout]');
+        } else if (focusDesc.kind === 'discount-input') {
+          target = this.querySelector('[data-cart-discount-input]');
+        } else if (focusDesc.kind === 'discount-apply') {
+          target = this.querySelector('[data-cart-discount-apply]');
+        } else if (focusDesc.kind === 'discount-remove') {
+          target = Array.from(this.querySelectorAll('[data-cart-discount-remove]'))
+            .find((button) => button.dataset.code === focusDesc.code)
+            || this.querySelector('[data-cart-discount-input]');
         }
 
         if (!target) return;
@@ -556,6 +574,28 @@
         return exact?.available ? exact : null;
       }
 
+      sameLineProperties(left, right) {
+        const entries = (properties) => Object.entries(properties || {})
+          .filter(([, value]) => value != null && value !== '')
+          .sort(([a], [b]) => a.localeCompare(b));
+        return JSON.stringify(entries(left)) === JSON.stringify(entries(right));
+      }
+
+      findMatchingVariantLine(sourceItem, variantId, meta) {
+        return Array.from(this.querySelectorAll('[data-cart-item]')).find((item) => {
+          if (item === sourceItem || Number(item.dataset.variantId) !== Number(variantId)) return false;
+          const script = item.querySelector('[data-cart-line-variants]');
+          if (!script) return false;
+          try {
+            const other = JSON.parse(script.textContent);
+            return String(other.sellingPlanId || '') === String(meta.sellingPlanId || '')
+              && this.sameLineProperties(other.properties, meta.properties);
+          } catch (_) {
+            return false;
+          }
+        });
+      }
+
       async swapLineVariant(lineKey, optionIndex, optionValue) {
         return this.enqueueWrite(async () => {
           const itemEl = this.querySelector(`[data-cart-item][data-line-key="${CSS.escape(lineKey)}"]`);
@@ -616,21 +656,39 @@
               itemPayload.selling_plan = Number(meta.sellingPlanId);
             }
 
-            // Add replacement variant first so the existing item is never lost if stock/422 validation fails
-            await this.postJson(this.cartAddUrl, { items: [itemPayload] });
-
-            let data;
-            try {
-              data = await this.postJson(this.cartChangeUrl, {
-                id: lineKey,
-                quantity: 0,
-                sections: this.getSectionIds(),
-                sections_url: this.cartUrl
+            // Reuse an existing matching line; adding the variant can otherwise leave two identical rows.
+            const matchingLine = this.findMatchingVariantLine(itemEl, targetVariant.id, meta);
+            let sourceKey = lineKey;
+            if (matchingLine) {
+              const matchingKey = matchingLine.dataset.lineKey;
+              const matchingTimer = this.qtyTimers.get(matchingKey);
+              const pendingMatchingQty = this.pendingQtyTargets.get(matchingKey);
+              const matchingQty = pendingMatchingQty ?? Number(matchingLine.querySelector('[data-cart-qty-input]')?.dataset.currentQty || 0);
+              const updated = await this.postJson(this.cartChangeUrl, {
+                id: matchingKey,
+                quantity: matchingQty + itemPayload.quantity
               });
-            } catch (removeError) {
-              await this.recoverSectionsByGet().catch(() => {});
-              throw removeError;
+              if (matchingTimer) clearTimeout(matchingTimer);
+              this.qtyTimers.delete(matchingKey);
+              this.pendingQtyTargets.delete(matchingKey);
+              const sourceCandidates = updated.items?.filter((item) => Number(item.variant_id) === Number(meta.currentVariantId)
+                && String(item.selling_plan_allocation?.selling_plan?.id || '') === String(meta.sellingPlanId || '')
+                && this.sameLineProperties(item.properties, meta.properties)) || [];
+              const source = sourceCandidates.find((item) => item.key === lineKey)
+                || (sourceCandidates.length === 1 ? sourceCandidates[0] : null);
+              if (!source) throw new Error(this.strings.updateError);
+              sourceKey = source.key;
+            } else {
+              // Add replacement variant first so stock validation cannot remove the original item.
+              await this.postJson(this.cartAddUrl, { items: [itemPayload] });
             }
+
+            const data = await this.postJson(this.cartChangeUrl, {
+              id: sourceKey,
+              quantity: 0,
+              sections: this.getSectionIds(),
+              sections_url: this.cartUrl
+            });
 
             await this.applyMutationResponse(data, {
               focusVariantId: targetVariant.id,
@@ -640,6 +698,7 @@
             this.announce(this.strings.updated);
             return data;
           } catch (error) {
+            await this.recoverSectionsByGet().catch(() => {});
             this.showError(error.message || this.strings.updateError);
             throw error;
           } finally {
@@ -669,6 +728,94 @@
             throw error;
           }
         });
+      }
+
+      appliedDiscountCodes() {
+        return Array.from(this.querySelectorAll('[data-cart-discount-code]'))
+          .map((item) => item.dataset.cartDiscountCode)
+          .filter(Boolean);
+      }
+
+      showDiscountError(message) {
+        const error = this.querySelector('[data-cart-discount-error]');
+        if (error) {
+          error.textContent = message;
+          error.hidden = false;
+        }
+        this.announce(message);
+      }
+
+      async updateDiscountCodes({ addedCode, removedCode } = {}) {
+        if (this.discountPending) return null;
+        this.discountPending = true;
+        try {
+          await this.flushAllPendingWrites();
+          return await this.enqueueWrite(async () => {
+            this.clearError();
+            const discountError = this.querySelector('[data-cart-discount-error]');
+            if (discountError) discountError.hidden = true;
+            const discountStatus = this.querySelector('[data-cart-discount-status]');
+            if (discountStatus) discountStatus.hidden = true;
+            const applyButton = this.querySelector('[data-cart-discount-apply]');
+            if (applyButton) applyButton.setAttribute('aria-busy', 'true');
+            try {
+              const codes = this.appliedDiscountCodes();
+              if (addedCode && !codes.some((code) => code.toLowerCase() === addedCode.toLowerCase())) codes.push(addedCode);
+              if (removedCode) {
+                for (let index = codes.length - 1; index >= 0; index -= 1) {
+                  if (codes[index].toLowerCase() === removedCode.toLowerCase()) codes.splice(index, 1);
+                }
+              }
+              const data = await this.postJson(this.cartUpdateUrl, {
+                discount: codes.join(','),
+                sections: this.getSectionIds(),
+                sections_url: this.cartUrl
+              });
+              await this.applyMutationResponse(data);
+              if (addedCode) {
+                const applied = this.appliedDiscountCodes().some((code) => code.toLowerCase() === addedCode.toLowerCase());
+                if (!applied) {
+                  const input = this.querySelector('[data-cart-discount-input]');
+                  if (input) input.value = addedCode;
+                  const status = this.querySelector('[data-cart-discount-status]');
+                  if (status) {
+                    status.textContent = this.strings.discountUnconfirmed;
+                    status.hidden = false;
+                  }
+                  this.announce(this.strings.discountUnconfirmed);
+                  return data;
+                }
+                this.announce(this.strings.discountApplied?.replace('__CODE__', addedCode));
+              } else if (removedCode) {
+                this.announce(this.strings.discountRemoved?.replace('__CODE__', removedCode));
+              }
+              return data;
+            } catch (error) {
+              this.showDiscountError(error.message || this.strings.updateError);
+              throw error;
+            } finally {
+              if (applyButton?.isConnected) applyButton.removeAttribute('aria-busy');
+            }
+          });
+        } finally {
+          this.discountPending = false;
+        }
+      }
+
+      applyDiscountCode() {
+        const input = this.querySelector('[data-cart-discount-input]');
+        const code = input?.value.trim() || '';
+        if (!code) {
+          this.showDiscountError(this.strings.discountEmpty);
+          input?.focus();
+          return Promise.resolve(null);
+        }
+        if (code.includes(',')) {
+          this.showDiscountError(this.strings.discountInvalid);
+          input?.focus();
+          return Promise.resolve(null);
+        }
+        return this.updateDiscountCodes({ addedCode: code });
       }
 
       async addItems(items, options = {}) {
@@ -768,6 +915,14 @@
       }
 
       handleClick(event) {
+        const removeDiscount = event.target.closest('[data-cart-discount-remove]');
+        if (removeDiscount) {
+          event.preventDefault();
+          const code = removeDiscount.dataset.code;
+          this.updateDiscountCodes({ removedCode: code }).catch(() => {});
+          return;
+        }
+
         const qtyBtn = event.target.closest('[data-cart-qty-btn]');
         if (qtyBtn) {
           event.preventDefault();
@@ -821,6 +976,14 @@
       }
 
       handleInput(event) {
+        if (event.target.matches('[data-cart-discount-input]')) {
+          const error = this.querySelector('[data-cart-discount-error]');
+          if (error) error.hidden = true;
+          const status = this.querySelector('[data-cart-discount-status]');
+          if (status) status.hidden = true;
+          return;
+        }
+
         const qtyInput = event.target.closest('[data-cart-qty-input]');
         if (qtyInput) {
           const parsed = this.parseQuantityInput(qtyInput);
@@ -931,6 +1094,12 @@
       }
 
       async handleSubmit(event) {
+        if (event.target.matches('[data-cart-discount-form]')) {
+          event.preventDefault();
+          this.applyDiscountCode().catch(() => {});
+          return;
+        }
+
         const form = event.target.closest('[data-cart-form]');
         if (!form) return;
 

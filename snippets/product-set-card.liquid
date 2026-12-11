@@ -1,0 +1,59 @@
+{% liquid
+  assign preferred_variant = product.selected_or_first_available_variant
+  assign first_available = nil
+  assign selectable = false
+  for variant in product.variants
+    if variant.available and variant.requires_selling_plan == false and variant.quantity_rule.min <= 1 and variant.quantity_rule.increment <= 1
+      assign selectable = true
+      if first_available == nil
+        assign first_available = variant
+      endif
+      if variant.id == preferred_variant.id
+        assign first_available = variant
+        break
+      endif
+    endif
+  endfor
+  assign field_id = 'PsbVariant-' | append: section.id | append: '-' | append: block_id | append: '-' | append: product.id
+  assign color_index = -1
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'color' or option_name == 'colour' or option_name == 'màu' or option_name == 'màu sắc'
+      assign color_index = option.position | minus: 1
+      break
+    endif
+  endfor
+%}
+<article class="psb-card" data-card data-product-id="{{ product.id }}" data-product-url="{{ product.url | escape }}" data-title="{{ product.title | escape }}" data-description="{{ product.description | strip_html | strip | truncatewords: 26 | escape }}" {% for option in product.options_with_values %}data-option-name-{{ option.position }}="{{ option.name | escape }}" {% endfor %}>
+  {% render 'product-carousel-card', card_product: product, image_loading: 'lazy', image_priority: 'auto', desktop_columns: section.settings.desktop_columns, mobile_columns: section.settings.mobile_columns, show_image_carousel: true, enable_quick_add: false, heading_tag: 'h3', set_builder: true, block_id: block_id %}
+  {% if product.variants.size == 1 %}
+    <input type="hidden" data-variant value="{{ first_available.id }}" data-price="{{ first_available.price }}" data-compare="{{ first_available.compare_at_price }}" data-unit-price="{% if first_available.unit_price_measurement != blank %}{{ first_available.unit_price | money }} / {% if first_available.unit_price_measurement.reference_value != 1 %}{{ first_available.unit_price_measurement.reference_value }}{% endif %}{{ first_available.unit_price_measurement.reference_unit }}{% endif %}" {% unless selectable %}disabled{% endunless %}>
+  {% else %}
+    <select id="{{ field_id }}" data-variant hidden aria-label="{{ 'product_set.variant_for' | t: title: product.title | escape }}">
+      {% for variant in product.variants %}
+        {% assign variant_selectable = true %}
+        {% if variant.available == false or variant.requires_selling_plan or variant.quantity_rule.min > 1 or variant.quantity_rule.increment > 1 %}
+          {% assign variant_selectable = false %}
+        {% endif %}
+        <option value="{{ variant.id }}" data-price="{{ variant.price }}" data-compare="{{ variant.compare_at_price }}" data-image="{% if variant.featured_image %}{{ variant.featured_image | image_url: width: 900 }}{% elsif product.featured_image %}{{ product.featured_image | image_url: width: 900 }}{% endif %}" data-image-alt="{{ variant.featured_image.alt | default: product.featured_image.alt | default: product.title | escape }}" data-option-1="{{ variant.option1 | escape }}" data-option-2="{{ variant.option2 | escape }}" data-option-3="{{ variant.option3 | escape }}" {% if color_index >= 0 %}data-color="{{ variant.options[color_index] | escape }}"{% endif %} data-unit-price="{% if variant.unit_price_measurement != blank %}{{ variant.unit_price | money }} / {% if variant.unit_price_measurement.reference_value != 1 %}{{ variant.unit_price_measurement.reference_value }}{% endif %}{{ variant.unit_price_measurement.reference_unit }}{% endif %}" {% unless variant_selectable %}disabled{% endunless %} {% if variant.id == first_available.id and variant_selectable %}selected{% endif %}>
+          {{ variant.title | escape }} — {{ variant.price | money }}{% unless variant_selectable %} ({{ 'product_set.unavailable' | t }}){% endunless %}
+        </option>
+      {% endfor %}
+    </select>
+  {% endif %}
+  <div class="psb-card__foot">
+    {% if product.variants.size == 1 %}
+      <button type="button" class="psb-card__choose" data-choose aria-pressed="false" aria-label="{{ 'product_set.add_to_set' | t | escape }}: {{ product.title | escape }}" {% unless selectable %}disabled{% endunless %}>
+        <svg class="psb-card__icon psb-card__icon--action" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+        <svg class="psb-card__icon psb-card__icon--check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <span data-button-label>{% if selectable %}{{ 'product_set.add_to_set' | t }}{% else %}{{ 'product_set.unavailable' | t }}{% endif %}</span>
+      </button>
+    {% else %}
+      <button type="button" class="psb-card__choose" data-open-options aria-haspopup="dialog" aria-pressed="false" aria-label="{{ 'cart.choose_options' | t | escape }}: {{ product.title | escape }}" {% unless selectable %}disabled{% endunless %}>
+        <svg class="psb-card__icon psb-card__icon--action" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3m5 0h8M4 17h10m5 0h1"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="16.5" cy="17" r="2.5"/></svg>
+        <svg class="psb-card__icon psb-card__icon--check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <span data-button-label>{% if selectable %}{{ 'cart.choose_options' | t }}{% else %}{{ 'product_set.unavailable' | t }}{% endif %}</span>
+      </button>
+    {% endif %}
+  </div>
+</article>

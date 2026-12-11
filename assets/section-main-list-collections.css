@@ -423,3 +423,8 @@
     transition: none !important;
   }
 }
+
+@media (max-width: 749px) {
+  .list-collections-section[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .list-collections-section[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

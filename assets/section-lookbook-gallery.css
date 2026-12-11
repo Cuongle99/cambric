@@ -792,3 +792,8 @@
     transition: none !important;
   }
 }
+
+@media (max-width: 749px) {
+  .lookbook-gallery[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .lookbook-gallery[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

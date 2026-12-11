@@ -62,7 +62,7 @@
 {% if should_render %}
   <lookbook-gallery
     class="lookbook-gallery lookbook-gallery--{{ section.settings.color_scheme }}"
-    style="--lookbook-columns: {{ desktop_cols }}; --lookbook-pt: {{ section.settings.padding_top }}px; --lookbook-pb: {{ section.settings.padding_bottom }}px; --lookbook-ratio: {{ card_ratio }};"
+    style="--lookbook-columns: {{ desktop_cols }}; --lookbook-pt: {{ section.settings.padding_top }}px; --lookbook-pb: {{ section.settings.padding_bottom }}px;{% unless section.settings.padding_top_mobile == 32 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 88 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %} --lookbook-ratio: {{ card_ratio }};"
     data-lookbook-source="{{ section.settings.source | default: 'blocks' }}"
     data-untitled="{{ 'lookbook_gallery.untitled_look' | t | escape }}"
     data-view="{{ 'lookbook_gallery.view_details' | t | escape }}"
@@ -493,7 +493,9 @@
       "default": "default"
     },
     { "type": "range", "id": "padding_top", "label": "t:labels.padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 32 },
-    { "type": "range", "id": "padding_bottom", "label": "t:labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 88 }
+    { "type": "range", "id": "padding_bottom", "label": "t:labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 88 },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":32},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":88}
   ],
   "blocks": [
     {

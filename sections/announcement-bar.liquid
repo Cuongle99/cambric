@@ -18,7 +18,7 @@
   data-autoplay="{{ section.settings.autoplay }}"
   data-interval="{{ section.settings.interval | times: 1000 }}"
   data-design-mode="{{ request.design_mode }}"
-  style="--announcement-background: {{ section.settings.background_color }}; --announcement-foreground: {{ section.settings.text_color }};"
+  style="--announcement-background: {{ section.settings.background_color }}; --announcement-foreground: {{ section.settings.text_color }};{% unless section.settings.padding_top == 6 %} --section-pt-desktop: {{ section.settings.padding_top }}px;{% endunless %}{% unless section.settings.padding_bottom == 6 %} --section-pb-desktop: {{ section.settings.padding_bottom }}px;{% endunless %}{% unless section.settings.padding_top_mobile == 6 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 6 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}"
 >
   <div class="announcement-bar__surface">
     <div class="announcement-bar__inner">
@@ -100,7 +100,11 @@
       "step": 1,
       "unit": "s",
       "default": 6
-    }
+    },
+    {"type":"range","id":"padding_top","label":"t:labels.padding_top","min":0,"max":160,"step":2,"unit":"px","default":6},
+    {"type":"range","id":"padding_bottom","label":"t:labels.padding_bottom","min":0,"max":160,"step":2,"unit":"px","default":6},
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":2,"unit":"px","default":6},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":2,"unit":"px","default":6}
   ],
   "blocks": [
     {

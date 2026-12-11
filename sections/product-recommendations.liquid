@@ -3,7 +3,7 @@
 <script src="{{ 'component-product-carousel.js' | asset_url }}" defer></script>
 <script src="{{ 'product-recommendations.js' | asset_url }}" defer></script>
 
-<product-recommendations class="pdp-recommendations"{% if product != blank %} data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.limit }}&intent={{ section.settings.intent }}"{% endif %}{% unless recommendations.performed? and recommendations.products_count > 0 %} hidden{% endunless %}>
+<product-recommendations class="pdp-recommendations"{% if product != blank %} data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.limit }}&intent={{ section.settings.intent }}"{% endif %}{% unless recommendations.performed? and recommendations.products_count > 0 %} hidden{% endunless %} style="{% unless section.settings.padding_top == 72 %} --section-pt-desktop: {{ section.settings.padding_top }}px;{% endunless %}{% unless section.settings.padding_bottom == 72 %} --section-pb-desktop: {{ section.settings.padding_bottom }}px;{% endunless %}{% unless section.settings.padding_top_mobile == 48 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 48 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}">
   {% if recommendations.performed? and recommendations.products_count > 0 %}
     {% capture cards %}
         {% for card_product in recommendations.products %}
@@ -50,7 +50,11 @@
     { "type": "checkbox", "id": "show_image_carousel", "label": "t:labels.show_image_carousel", "default": true },
     { "type": "checkbox", "id": "enable_quick_add", "label": "t:labels.enable_quick_add", "default": true },
     { "type": "checkbox", "id": "autoplay", "label": "t:labels.autoplay", "default": false },
-    { "type": "range", "id": "autoplay_interval", "label": "t:labels.autoplay_interval_seconds", "min": 3, "max": 10, "step": 1, "default": 5 }
+    { "type": "range", "id": "autoplay_interval", "label": "t:labels.autoplay_interval_seconds", "min": 3, "max": 10, "step": 1, "default": 5 },
+    {"type":"range","id":"padding_top","label":"t:labels.padding_top","min":0,"max":160,"step":4,"unit":"px","default":72},
+    {"type":"range","id":"padding_bottom","label":"t:labels.padding_bottom","min":0,"max":160,"step":4,"unit":"px","default":72},
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":48},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":48}
   ],
   "presets": [{ "name": "Product recommendations" }]
 }

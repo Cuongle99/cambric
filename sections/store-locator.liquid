@@ -17,7 +17,7 @@
     data-load-step="{{ section.settings.load_more_step }}"
     data-count-template="{{ 'store_locator.showing_count' | t: shown: '__SHOWN__', total: '__TOTAL__' | escape }}"
     data-filter-all="all"
-    style="--sl-columns: {{ section.settings.columns_desktop }}; --sl-pt: {{ section.settings.padding_top }}px; --sl-pb: {{ section.settings.padding_bottom }}px"
+    style="--sl-columns: {{ section.settings.columns_desktop }}; --sl-pt: {{ section.settings.padding_top }}px; --sl-pb: {{ section.settings.padding_bottom }}px;{% unless section.settings.padding_top_mobile == 40 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 56 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}"
     role="region"
     {% if section.settings.heading != blank %}aria-labelledby="StoreLocatorHeading-{{ section.id }}"{% else %}aria-label="{{ 'store_locator.section_label' | t | escape }}"{% endif %}
   >
@@ -231,7 +231,9 @@
     { "type": "checkbox", "id": "show_top_divider", "label": "t:labels.show_top_divider", "default": false },
     { "type": "select", "id": "color_scheme", "label": "t:labels.color_scheme", "options": [{ "value": "default", "label": "t:options.color_scheme.default" }, { "value": "surface", "label": "t:options.color_scheme.surface" }], "default": "default" },
     { "type": "range", "id": "padding_top", "label": "t:labels.padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
-    { "type": "range", "id": "padding_bottom", "label": "t:labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 80 }
+    { "type": "range", "id": "padding_bottom", "label": "t:labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 80 },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":40},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":56}
   ],
   "blocks": [{
     "type": "store_location", "name": "t:general.store_location", "limit": 50,

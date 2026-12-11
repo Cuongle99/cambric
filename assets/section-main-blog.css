@@ -513,3 +513,8 @@
     transition: none !important;
   }
 }
+
+@media (max-width: 749px) {
+  .main-blog[style*="--section-pt-mobile"] .main-blog__body { padding-top: var(--section-pt-mobile); }
+  .main-blog[style*="--section-pb-mobile"] .main-blog__body { padding-bottom: var(--section-pb-mobile); }
+}

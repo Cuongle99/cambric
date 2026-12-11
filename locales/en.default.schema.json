@@ -9,6 +9,7 @@
  */
 {
   "general": {
+    "animations": "Animations",
     "404": "Not found",
     "lookbook_gallery": "Lookbook gallery",
     "look": "Look",
@@ -45,6 +46,7 @@
     "group": "Group",
     "header": "Header",
     "mega_menu_promo": "Mega menu promotion",
+    "mega_menu": "Mega menu",
     "height": "Height",
     "hello_world": "Hello world",
     "hero_banner": "Hero banner",
@@ -114,6 +116,7 @@
     "store_location": "Store location"
   },
   "info": {
+    "enable_scroll_animations": "Animates sections and elements smoothly as visitors scroll down the page. Honors reduced motion preferences.",
     "body_font_size": "Base size for body text (default: 16px).",
     "footer_brand_social": "Add profile URLs in Theme settings > Social media. Only linked profiles appear in the footer.",
     "product_trust_bar": "Choose an icon or upload an icon image for each item. Select No icon and clear the image to hide an item. Clearing both heading and body text also hides it. Review delivery and return promises so they match your store policies.",
@@ -124,7 +127,8 @@
     "logo": "300 x 80px .png recommended",
     "logo_transparent": "Optional light logo displayed over the hero banner when transparent header is enabled.",
     "show_localization": "Allows customers to select a language and country or currency. Displays automatically when more than one language or country is available.",
-    "header_menu": "Top-level links appear as header tabs. Nested links appear in the menu drawer.",
+    "header_menu": "Top-level links appear in the header. Add a Mega menu or Mega menu promotion block for each top-level item that should open a wide menu on desktop. Other items with children use a compact dropdown. Mobile menus retain all nested links.",
+    "mega_menu_selection": "Enter the exact title of a top-level main menu item with children. Only matching items use a mega menu on desktop.",
     "mega_menu_item": "Enter the exact title of a top-level menu item. The promotion appears only under that item.",
     "heading_h1_size": "Desktop size for H1 page titles (default: 56px). Fluidly scales on mobile.",
     "heading_h2_size": "Desktop size for H2 section headings (default: 44px). Fluidly scales on mobile.",
@@ -209,6 +213,7 @@
     "google_maps_url": "Optional custom link. Leave blank to open the store address on Google Maps automatically."
   },
   "labels": {
+    "enable_scroll_animations": "Reveal elements on scroll",
     "lookbook_source": "Look source",
     "caption": "Caption",
     "lookbook_product_first": "First product",
@@ -432,6 +437,8 @@
     "padding_bottom": "Bottom padding",
     "padding_top_mobile": "Top padding on mobile",
     "padding_bottom_mobile": "Bottom padding on mobile",
+    "desktop_spacing": "Desktop spacing",
+    "mobile_spacing": "Mobile spacing",
     "eyebrow_color": "Eyebrow color",
     "heading_color": "Heading color",
     "body_color": "Body text color",

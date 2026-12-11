@@ -651,3 +651,8 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (max-width: 749px) {
+  .main-search[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .main-search[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

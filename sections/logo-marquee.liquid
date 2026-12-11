@@ -27,13 +27,14 @@
   <text-marquee
     id="LogoMarquee-{{ section.id }}"
     class="logo-marquee logo-marquee--scheme-{{ color_scheme }}{% if section.settings.pause_on_hover %} logo-marquee--pause-hover{% endif %}{% if section.settings.grayscale %} logo-marquee--grayscale{% endif %}{% if section.settings.border_top %} logo-marquee--border-top{% endif %}{% if section.settings.border_bottom %} logo-marquee--border-bottom{% endif %}"
+    data-animate="fade-in"
     role="region"
     aria-label="{{ section.settings.accessibility_label | default: 'logo_marquee.label' | t | escape }}"
     style="
       --lm-speed: {{ speed }}s;
       --lm-logo-height: {{ logo_height }}px;
       --lm-pt: {{ section.settings.padding_top | default: 28 }}px;
-      --lm-pb: {{ section.settings.padding_bottom | default: 28 }}px;
+      --lm-pb: {{ section.settings.padding_bottom | default: 28 }}px;{% unless section.settings.padding_top_mobile == 20 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 20 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}
     "
     {{ section.shopify_attributes }}
   >
@@ -250,7 +251,9 @@
       "step": 4,
       "unit": "px",
       "default": 28
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":20},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":20}
   ],
   "max_blocks": 12,
   "blocks": [

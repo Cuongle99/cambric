@@ -6,10 +6,10 @@
   assign content_pos = section.settings.content_position | default: 'bottom-left'
 %}
 
-<section class="campaigns" aria-label="{{ section.settings.heading | default: shop.name | escape }}">
+<section class="campaigns" aria-label="{{ section.settings.heading | default: shop.name | escape }}" style="{% unless section.settings.padding_top == 0 %} --section-pt-desktop: {{ section.settings.padding_top }}px;{% endunless %}{% unless section.settings.padding_bottom == 0 %} --section-pb-desktop: {{ section.settings.padding_bottom }}px;{% endunless %}{% unless section.settings.padding_top_mobile == 0 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 0 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}">
   <div class="campaign campaign--pos-{{ content_pos }}{% if section.settings.bottom_spacing == 'none' %} campaign--no-margin{% endif %}">
     {% if desktop_img != blank %}
-      <picture class="campaign-media">
+      <picture class="campaign-media" data-animate="scrub-scale">
         {% if mobile_img != blank %}
           <source
             media="(max-width: 1099px)"
@@ -129,7 +129,11 @@
         }
       ],
       "default": "default"
-    }
+    },
+    {"type":"range","id":"padding_top","label":"t:labels.padding_top","min":0,"max":160,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom","label":"t:labels.padding_bottom","min":0,"max":160,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":0}
   ],
   "blocks": [
     {

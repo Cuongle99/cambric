@@ -4,6 +4,8 @@
 {%- liquid
   assign form_id = 'CartForm-' | append: section.id
   assign note_id = 'CartNote-' | append: section.id
+  assign discount_input_id = 'CartDiscount-' | append: section.id
+  assign discount_error_id = 'CartDiscountError-' | append: section.id
   assign status_id = 'CartPageStatus-' | append: section.id
   assign error_id = 'CartPageError-' | append: section.id
   assign summary_title_id = 'CartSummaryTitle-' | append: section.id
@@ -34,7 +36,7 @@
   data-cart-update-url="{{ routes.cart_update_url }}"
   data-root-url="{{ routes.root_url }}"
   {{ section.shopify_attributes }}
->
+ style="{% unless section.settings.padding_top == 40 %} --section-pt-desktop: {{ section.settings.padding_top }}px;{% endunless %}{% unless section.settings.padding_bottom == 64 %} --section-pb-desktop: {{ section.settings.padding_bottom }}px;{% endunless %}{% unless section.settings.padding_top_mobile == 28 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 48 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}">
   <p class="sr-only" id="{{ status_id }}" role="status" aria-live="polite" data-cart-live-status></p>
 
   <div class="cart-page__inner" data-cart-page-content data-cart-item-count="{{ cart.item_count }}">
@@ -433,6 +435,53 @@
               {% endif %}
             </div>
 
+            <div class="cart-page__discount">
+              <form action="{{ routes.cart_update_url }}" method="post" data-cart-discount-form>
+                <label class="cart-page__discount-label" for="{{ discount_input_id }}">{{ 'cart.discount_code_label' | t }}</label>
+                <div class="cart-page__discount-row">
+                  <input
+                    id="{{ discount_input_id }}"
+                    class="cart-page__discount-input"
+                    type="text"
+                    name="discount"
+                    autocomplete="off"
+                    aria-describedby="{{ discount_error_id }}"
+                    data-cart-discount-input
+                  >
+                  <button class="cart-page__discount-apply button button--secondary" type="submit" data-cart-discount-apply>
+                    {{ 'cart.discount_code_apply' | t }}
+                  </button>
+                </div>
+                <p class="cart-page__discount-error" id="{{ discount_error_id }}" role="alert" data-cart-discount-error hidden></p>
+                <p class="cart-page__discount-status" data-cart-discount-status hidden></p>
+              </form>
+
+              {%- assign has_code_discounts = false -%}
+              {%- for discount_application in cart.discount_applications -%}
+                {%- if discount_application.type == 'discount_code' -%}
+                  {%- assign has_code_discounts = true -%}
+                {%- endif -%}
+              {%- endfor -%}
+              <ul class="cart-page__discount-pills" aria-label="{{ 'cart.applied_discounts_label' | t | escape }}" data-cart-discount-pills{% unless has_code_discounts %} hidden{% endunless %}>
+                {%- for discount_application in cart.discount_applications -%}
+                  {%- if discount_application.type == 'discount_code' -%}
+                    <li class="cart-page__discount-pill" data-cart-discount-code="{{ discount_application.title | escape }}">
+                      <span class="cart-page__discount-pill-code">{{ discount_application.title | escape }}</span>
+                      <button
+                        class="cart-page__discount-remove"
+                        type="button"
+                        data-cart-discount-remove
+                        data-code="{{ discount_application.title | escape }}"
+                        aria-label="{{ 'cart.discount_code_remove' | t: code: discount_application.title | escape }}"
+                      >
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+                      </button>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            </div>
+
             {% if settings.enable_cart_note %}
               <details class="cart-page__note" data-cart-note-disclosure{% if cart.note != blank %} open{% endif %}>
                 <summary class="cart-page__note-summary">
@@ -442,7 +491,7 @@
                   </svg>
                 </summary>
                 <div class="cart-page__note-body">
-                  <label class="cart-page__note-label" for="{{ note_id }}">{{ 'cart.order_note' | t }}</label>
+                  <label class="sr-only" for="{{ note_id }}">{{ 'cart.order_note' | t }}</label>
                   <textarea
                     id="{{ note_id }}"
                     class="cart-page__note-input"
@@ -496,6 +545,11 @@
     {
       "updated": {{ 'cart.updated' | t | json }},
       "noteSaved": {{ 'cart.note_saved' | t | json }},
+      "discountApplied": {{ 'cart.discount_code_applied' | t: code: '__CODE__' | json }},
+      "discountRemoved": {{ 'cart.discount_code_removed' | t: code: '__CODE__' | json }},
+      "discountInvalid": {{ 'cart.discount_code_invalid' | t | json }},
+      "discountUnconfirmed": {{ 'cart.discount_code_unconfirmed' | t | json }},
+      "discountEmpty": {{ 'cart.discount_code_empty' | t | json }},
       "updateError": {{ 'cart.update_error' | t | json }},
       "quantityError": {{ 'cart.quantity_error' | t | json }},
       "checkoutPending": {{ 'cart.checkout_pending' | t | json }},
@@ -533,7 +587,11 @@
     {
       "type": "paragraph",
       "content": "t:info.cart_note_setting"
-    }
+    },
+    {"type":"range","id":"padding_top","label":"t:labels.padding_top","min":0,"max":160,"step":4,"unit":"px","default":40},
+    {"type":"range","id":"padding_bottom","label":"t:labels.padding_bottom","min":0,"max":160,"step":4,"unit":"px","default":64},
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":28},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":48}
   ],
   "presets": [
     {

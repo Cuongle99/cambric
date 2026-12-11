@@ -4,8 +4,8 @@
   <script src="{{ 'main-product.js' | asset_url }}" defer></script>
   {% render 'product-detail', product: featured_product, section: section, featured: true %}
 {% else %}
-  <div class="pdp pdp--featured pdp__setup"{% if request.design_mode %} role="status"{% endif %}>
-    {% render 'apparel-placeholder', handle: 'product-apparel-1', key: 'featured-product-1', item_id: nil %}
+  <div class="pdp pdp--featured pdp__setup" style="--pdp-featured-padding-top: {{ section.settings.padding_top }}px; --pdp-featured-padding-bottom: {{ section.settings.padding_bottom }}px; --pdp-featured-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --pdp-featured-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;"{% if request.design_mode %} role="status"{% endif %}>
+    {% render 'apparel-placeholder', handle: 'product-apparel-1', key: 'featured-product-1' %}
     {%- if request.design_mode -%}
       <p>{{ 'products.featured_product_setup' | t }}</p>
     {%- else -%}
@@ -25,7 +25,13 @@
       { "value": "thumbnails", "label": "t:options.thumbnails_and_main_image" },
       { "value": "nike_grid", "label": "t:options.horizontal_carousel" }
     ], "default": "stacked_2_col" },
-    { "type": "checkbox", "id": "show_sticky_bar", "label": "t:labels.show_mobile_add_to_bag_bar", "default": false }
+    { "type": "checkbox", "id": "show_sticky_bar", "label": "t:labels.show_mobile_add_to_bag_bar", "default": false },
+    { "type": "header", "content": "t:labels.desktop_spacing" },
+    { "type": "range", "id": "padding_top", "label": "t:labels.padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "t:labels.padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 88 },
+    { "type": "header", "content": "t:labels.mobile_spacing" },
+    { "type": "range", "id": "padding_top_mobile", "label": "t:labels.padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "t:labels.padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 }
   ],
   "blocks": [
     { "type": "@app" },

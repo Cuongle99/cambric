@@ -50,16 +50,21 @@
       "settings": {
         "bg_color": "#f4f4f4",
         "text_color": "#1b1b1b",
-        "logo_width": 140,
+        "logo_width": 200,
         "tagline": "Thoughtfully crafted everyday essentials designed for comfort, versatility, and lasting wear across every season.",
         "enable_newsletter": true,
         "newsletter_heading": "Fresh ideas for your everyday wardrobe.",
         "newsletter_subtext": "Sign up for new arrivals, styling notes, and store updates.",
         "newsletter_button_text": "Subscribe",
         "show_legal_links": true,
+        "show_cookie_settings": true,
         "copyright_text": "",
         "show_payment_icons": true,
-        "enable_follow_on_shop": true
+        "enable_follow_on_shop": true,
+        "padding_top": 64,
+        "padding_bottom": 56,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 36
       }
     }
   },

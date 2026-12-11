@@ -69,7 +69,7 @@
     --banner-overlay-rgb: {{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }};
     --banner-overlay-opacity: {{ overlay_opacity }};
     --banner-focal-point: {{ focal_point }};
-  "
+  {% unless section.settings.padding_top == 40 %} --section-pt-desktop: {{ section.settings.padding_top }}px;{% endunless %}{% unless section.settings.padding_bottom == 40 %} --section-pb-desktop: {{ section.settings.padding_bottom }}px;{% endunless %}{% unless section.settings.padding_top_mobile == 20 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 20 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}"
   aria-labelledby="CollectionBannerHeading-{{ section.id }}"
 >
   {% if has_image %}
@@ -386,7 +386,11 @@
       "type": "link_list",
       "id": "subcollections_menu",
       "label": "t:labels.subcollections_menu"
-    }
+    },
+    {"type":"range","id":"padding_top","label":"t:labels.padding_top","min":0,"max":160,"step":4,"unit":"px","default":40},
+    {"type":"range","id":"padding_bottom","label":"t:labels.padding_bottom","min":0,"max":160,"step":4,"unit":"px","default":40},
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":20},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":20}
   ],
   "presets": [
     {

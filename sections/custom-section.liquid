@@ -1,4 +1,4 @@
-<section class="reusable-section" {{ section.shopify_attributes }}>
+<section class="reusable-section" {{ section.shopify_attributes }} style="{% unless section.settings.padding_top == 0 %} --section-pt-desktop: {{ section.settings.padding_top }}px;{% endunless %}{% unless section.settings.padding_bottom == 0 %} --section-pb-desktop: {{ section.settings.padding_bottom }}px;{% endunless %}{% unless section.settings.padding_top_mobile == 0 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 0 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}">
   <div class="section-inner">
     {% content_for 'blocks' %}
   </div>
@@ -7,7 +7,12 @@
 {% schema %}
 {
   "name": "Reusable block section",
-  "settings": [],
+  "settings": [
+    {"type":"range","id":"padding_top","label":"t:labels.padding_top","min":0,"max":160,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom","label":"t:labels.padding_bottom","min":0,"max":160,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":0}
+  ],
   "blocks": [
     {
       "type": "@theme"

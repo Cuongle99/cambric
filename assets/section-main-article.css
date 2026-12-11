@@ -891,3 +891,8 @@ body.scrolled .main-article {
     transition: none !important;
   }
 }
+
+@media (max-width: 749px) {
+  .main-article[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .main-article[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}

@@ -319,6 +319,18 @@
     ]
   },
   {
+    "name": "t:general.animations",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "enable_scroll_animations",
+        "label": "t:labels.enable_scroll_animations",
+        "info": "t:info.enable_scroll_animations",
+        "default": true
+      }
+    ]
+  },
+  {
     "name": "t:general.social_media",
     "settings": [
       {

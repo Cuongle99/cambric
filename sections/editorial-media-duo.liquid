@@ -16,7 +16,7 @@
     id="MediaDuo-{{ section.id }}"
     style="
       --mduo-pt: {{ section.settings.padding_top | default: 32 }}px;
-      --mduo-pb: {{ section.settings.padding_bottom | default: 48 }}px;
+      --mduo-pb: {{ section.settings.padding_bottom | default: 48 }}px;{% unless section.settings.padding_top_mobile == 24 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 32 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}
       --mduo-overlay-rgb: {{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }};
       --mduo-overlay-opacity: {{ overlay_opacity }};
     "
@@ -256,7 +256,9 @@
       "step": 4,
       "unit": "px",
       "default": 48
-    }
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":24},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":32}
   ],
   "max_blocks": 4,
   "blocks": [

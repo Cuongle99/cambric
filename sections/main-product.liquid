@@ -13,7 +13,11 @@
       { "value": "thumbnails", "label": "t:options.thumbnails_and_main_image" },
       { "value": "nike_grid", "label": "t:options.horizontal_carousel" }
     ], "default": "stacked_2_col" },
-    { "type": "checkbox", "id": "show_sticky_bar", "label": "t:labels.show_mobile_add_to_bag_bar", "default": true }
+    { "type": "checkbox", "id": "show_sticky_bar", "label": "t:labels.show_mobile_add_to_bag_bar", "default": true },
+    { "type": "range", "id": "padding_top", "label": "t:labels.padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "t:labels.padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_top_mobile", "label": "t:labels.padding_top_mobile", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "t:labels.padding_bottom_mobile", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 56 }
   ],
   "blocks": [
     { "type": "@app" },

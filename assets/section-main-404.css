@@ -32,11 +32,11 @@
 }
 
 .main-404__code {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
   font-family: var(--font-heading--family, 'Space Grotesk', sans-serif);
-  font-size: clamp(3.5rem, 10vw, 5.5rem);
+  font-size: clamp(5.5rem, 16vw, 10rem);
   font-weight: var(--font-heading--weight, 400);
-  line-height: 1;
+  line-height: 0.9;
   letter-spacing: -0.04em;
   color: var(--main-404-fg);
 }
@@ -131,4 +131,9 @@
   .main-404__home-link {
     width: 100%;
   }
+}
+
+@media (max-width: 749px) {
+  .main-404[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .main-404[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
 }

@@ -1,0 +1,79 @@
+{% liquid
+  assign slot_title = block.settings.title
+  if slot_title == blank
+    assign slot_title = 'product_set.slot' | t
+  endif
+  assign min_qty = block.settings.min_qty
+  assign max_qty = block.settings.max_qty
+  if min_qty > max_qty
+    assign min_qty = max_qty
+  endif
+  assign slot_products = block.settings.products
+  if slot_products == blank or slot_products.size == 0
+    assign slot_products = block.settings.collection.products
+  endif
+  assign eligible_count = 0
+  for product in slot_products limit: block.settings.product_limit
+    if product.requires_selling_plan == false
+      assign eligible_count = eligible_count | plus: 1
+    endif
+  endfor
+  assign desktop_cols = section.settings.desktop_columns | default: 4 | plus: 0
+  assign initial_pages = eligible_count | minus: desktop_cols | plus: 1
+  if initial_pages < 1
+    assign initial_pages = 1
+  endif
+  assign track_id = 'PsbTrack-' | append: section.id | append: '-' | append: block.id
+%}
+<div class="psb-slot" data-slot data-slot-id="{{ block.id }}" data-title="{{ slot_title | escape }}" data-min="{{ min_qty }}" data-max="{{ max_qty }}" {{ block.shopify_attributes }}>
+  {% if eligible_count > 0 %}
+    <product-carousel class="product-carousel product-carousel--set-slot" data-section-id="{{ section.id }}" role="region" aria-roledescription="carousel" aria-label="{{ slot_title | escape }}" style="--pc-desktop-columns: {{ section.settings.desktop_columns }}; --pc-mobile-columns: {{ section.settings.mobile_columns }}; --pc-progress-size: {{ 100.0 | divided_by: initial_pages }}%;">
+      <div class="product-carousel__viewport">
+        <div class="product-carousel__track" id="{{ track_id }}" data-carousel-track data-track role="list" tabindex="0" aria-label="{{ slot_title | escape }}">
+          {% for product in slot_products limit: block.settings.product_limit %}
+            {% unless product.requires_selling_plan %}
+              <div class="product-carousel__item" role="listitem" data-carousel-item>
+                {% render 'product-set-card', product: product, block_id: block.id %}
+              </div>
+            {% endunless %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="product-carousel__footer">
+        <div class="product-carousel__counter" aria-live="polite">
+          <span class="product-carousel__counter-current" data-carousel-current>01</span>
+          <span class="product-carousel__counter-divider">/</span>
+          <span class="product-carousel__counter-total" data-carousel-counter-total>{{ initial_pages | prepend: '0' | slice: -2, 2 }}</span>
+        </div>
+        <div class="product-carousel__progress" data-carousel-progress role="progressbar" aria-label="{{ 'products.carousel_progress' | t | escape }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ 100 | divided_by: initial_pages }}">
+          <span class="product-carousel__progress-fill" data-carousel-progress-fill style="width: var(--pc-progress-size);"></span>
+        </div>
+        <div class="product-carousel__controls">
+          <button type="button" class="product-carousel__button product-carousel__button--prev" data-carousel-prev aria-controls="{{ track_id }}" aria-label="{{ 'accessibility.previous_slide' | t | escape }}" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+          </button>
+          <button type="button" class="product-carousel__button product-carousel__button--next" data-carousel-next aria-controls="{{ track_id }}" aria-label="{{ 'accessibility.next_slide' | t | escape }}" {% if eligible_count <= 1 %}disabled{% endif %}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </product-carousel>
+  {% else %}
+    <p class="psb-slot__empty">{% if request.design_mode %}{{ 'product_set.configure' | t }}{% else %}{{ 'product_set.no_products' | t }}{% endif %}</p>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name":"Slot",
+  "settings":[
+    {"type":"text","id":"title","label":"Slot name","default":"Choose a product"},
+    {"type":"product_list","id":"products","label":"Products","limit":24},
+    {"type":"collection","id":"collection","label":"Fallback collection","info":"Used when no products are selected above."},
+    {"type":"range","id":"min_qty","min":0,"max":10,"step":1,"label":"Minimum selections","default":1},
+    {"type":"range","id":"max_qty","min":1,"max":10,"step":1,"label":"Maximum selections","default":1},
+    {"type":"range","id":"product_limit","min":4,"max":24,"step":4,"label":"Products to show","default":12}
+  ],
+  "presets":[{"name":"Slot"}]
+}
+{% endschema %}

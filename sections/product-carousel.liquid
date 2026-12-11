@@ -35,7 +35,7 @@
   data-section-id="{{ section.id }}"
   data-autoplay="{{ section.settings.autoplay }}"
   data-autoplay-interval="{{ section.settings.autoplay_interval | times: 1000 }}"
-  style="--pc-desktop-columns: {{ section.settings.desktop_columns }}; --pc-mobile-columns: {{ section.settings.mobile_columns }}; --pc-progress-size: {{ 100.0 | divided_by: initial_pages }}%;"
+  style="--pc-desktop-columns: {{ section.settings.desktop_columns }}; --pc-mobile-columns: {{ section.settings.mobile_columns }}; --pc-progress-size: {{ 100.0 | divided_by: initial_pages }}%;{% unless section.settings.padding_top == 72 %} --section-pt-desktop: {{ section.settings.padding_top }}px;{% endunless %}{% unless section.settings.padding_bottom == 72 %} --section-pb-desktop: {{ section.settings.padding_bottom }}px;{% endunless %}{% unless section.settings.padding_top_mobile == 48 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 48 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}"
   {% if section.settings.heading != blank %}aria-labelledby="{{ heading_id }}"{% else %}aria-label="{{ 'products.carousel_label' | t | escape }}"{% endif %}
 >
   <div class="product-carousel__inner">
@@ -290,7 +290,11 @@
       "max": 10,
       "step": 1,
       "default": 5
-    }
+    },
+    {"type":"range","id":"padding_top","label":"t:labels.padding_top","min":0,"max":160,"step":4,"unit":"px","default":72},
+    {"type":"range","id":"padding_bottom","label":"t:labels.padding_bottom","min":0,"max":160,"step":4,"unit":"px","default":72},
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":48},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":48}
   ],
   "presets": [
     {

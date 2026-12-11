@@ -255,3 +255,8 @@
     transition: none;
   }
 }
+
+@media (max-width: 749px) {
+  .collection-carousel-wrapper[style*="--section-pt-mobile"] .collection-carousel { padding-top: var(--section-pt-mobile); }
+  .collection-carousel-wrapper[style*="--section-pb-mobile"] .collection-carousel { padding-bottom: var(--section-pb-mobile); }
+}

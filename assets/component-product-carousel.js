@@ -497,6 +497,7 @@ if (!customElements.get('product-carousel-card')) {
       });
 
       this.addEventListener('card:slide-change', (event) => {
+        if (this.closest('.psb-card')) return;
         const swatch = this.swatches.find((item) => Number(item.dataset.targetIndex) === event.detail.index && item.dataset.targetIndex !== undefined);
         if (swatch) this.selectSwatch(swatch);
       }, { signal });
@@ -516,7 +517,7 @@ if (!customElements.get('product-carousel-card')) {
         item.classList.toggle('is-selected', selected);
         item.setAttribute('aria-pressed', String(selected));
       });
-      if (swatch.dataset.variantUrl) {
+      if (swatch.dataset.variantUrl && !this.closest('.psb-card')) {
         const titleLink = this.querySelector('.product-carousel-card__title-link');
         if (titleLink) titleLink.href = swatch.dataset.variantUrl;
         this.querySelectorAll('.product-carousel-card__gallery-slide, .product-carousel-card__media-link, .product-carousel-card__add-btn[href]').forEach((link) => {
@@ -524,7 +525,7 @@ if (!customElements.get('product-carousel-card')) {
         });
       }
       const priceEl = this.querySelector('.product-carousel-card__current-price');
-      const shouldUpdatePrice = !initial || priceEl?.dataset.priceVaries !== 'true';
+      const shouldUpdatePrice = !this.closest('.psb-card') && (!initial || priceEl?.dataset.priceVaries !== 'true');
       if (shouldUpdatePrice && swatch.dataset.variantPrice && priceEl) {
         priceEl.textContent = swatch.dataset.variantPrice;
       }

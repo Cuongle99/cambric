@@ -4,14 +4,14 @@
 {% if section.blocks.size > 0 or request.design_mode %}
 <section
   class="policy-overview policy-overview--{{ section.settings.color_scheme }}"
-  style="--policy-pt: {{ section.settings.padding_top }}px; --policy-pb: {{ section.settings.padding_bottom }}px;"
+  style="--policy-pt: {{ section.settings.padding_top }}px; --policy-pb: {{ section.settings.padding_bottom }}px;{% unless section.settings.padding_top_mobile == 48 %} --section-pt-mobile: {{ section.settings.padding_top_mobile }}px;{% endunless %}{% unless section.settings.padding_bottom_mobile == 64 %} --section-pb-mobile: {{ section.settings.padding_bottom_mobile }}px;{% endunless %}"
   aria-label="{{ 'policy_overview.section_label' | t | escape }}"
 >
   <div class="policy-overview__inner">
     {% if section.blocks.size == 0 and request.design_mode %}
       <p>{{ 'policy_overview_editor.add_card' | t }}</p>
     {% endif %}
-    <div class="policy-overview__grid">
+    <div class="policy-overview__grid" data-animate="stagger-up" data-stagger-delay="0.08">
       {% for block in section.blocks %}
         {% liquid
           assign selected_policy = shop.shipping_policy
@@ -47,7 +47,7 @@
       {% endfor %}
     </div>
     {% if contact_target != blank and contact_target.url != blank %}
-      <div class="policy-overview__support">
+      <div class="policy-overview__support" data-animate="fade-up">
         <p>{{ 'policy_overview_contact.prompt' | t }}</p>
         <a href="{{ contact_target.url }}">{{ 'policy_overview_contact.link' | t }}</a>
       </div>
@@ -74,7 +74,9 @@
       "default": "default"
     },
     { "type": "range", "id": "padding_top", "label": "t:labels.padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
-    { "type": "range", "id": "padding_bottom", "label": "t:labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+    { "type": "range", "id": "padding_bottom", "label": "t:labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    {"type":"range","id":"padding_top_mobile","label":"t:labels.padding_top_mobile","min":0,"max":160,"step":4,"unit":"px","default":48},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:labels.padding_bottom_mobile","min":0,"max":160,"step":4,"unit":"px","default":64}
   ],
   "blocks": [
     {

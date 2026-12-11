@@ -813,3 +813,8 @@
     will-change: auto;
   }
 }
+
+@media (max-width: 749px) {
+  .faq-section[style*="--section-pt-mobile"] { padding-top: var(--section-pt-mobile); }
+  .faq-section[style*="--section-pb-mobile"] { padding-bottom: var(--section-pb-mobile); }
+}
